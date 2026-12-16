@@ -1,0 +1,495 @@
+// World construction: sky, terrain, city, forest, particles
+import * as THREE from 'three'
+import { terrainHeight, noise2, makeRadialTexture, TAU } from './noise'
+
+export function buildSky(scene) {
+  const skyGeo = new THREE.SphereGeometry(400, 32, 20)
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      top: { value: new THREE.Color('#08020f') },
+      mid: { value: new THREE.Color('#3b0f5e') },
+      bottom: { value: new THREE.Color('#83308f') },
+    },
+    vertexShader: `
+      varying vec3 vPos;
+      void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
+    `,
+    fragmentShader: `
+      uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vPos;
+      void main(){
+        float h = normalize(vPos).y;
+        vec3 c = mix(bottom, mid, smoothstep(-0.18, 0.34, h));
+        c = mix(c, top, smoothstep(0.24, 0.92, h));
+        gl_FragColor = vec4(c, 1.0);
+      }
+    `,
+  })
+  scene.add(new THREE.Mesh(skyGeo, skyMat))
+
+  const starGeo = new THREE.BufferGeometry()
+  const stars = []
+  for (let i = 0; i < 1400; i++) {
+    const r = 260 + Math.random() * 100
+    const th = Math.random() * TAU
+    const ph = Math.acos(Math.random() * 0.92)
+    stars.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th))
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(stars, 3))
+  const starField = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({
+      color: '#e9d7ff',
+      size: 1.7,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  )
+  scene.add(starField)
+
+  const moonSprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: makeRadialTexture('rgba(255,246,255,1)', 'rgba(190,120,255,0)'),
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+    })
+  )
+  moonSprite.scale.set(52, 52, 1)
+  moonSprite.position.set(-118, 104, -205)
+  scene.add(moonSprite)
+
+  return { starField, moonSprite }
+}
+
+export function buildTerrain(scene, quality) {
+  const seg = quality === 'high' ? 128 : 84
+  const geo = new THREE.PlaneGeometry(460, 460, seg, seg)
+  geo.rotateX(-Math.PI / 2)
+
+  const pos = geo.attributes.position
+  const colors = []
+  const cGrass = new THREE.Color('#2c5a48')
+  const cGrass2 = new THREE.Color('#3f7a5c')
+  const cPink = new THREE.Color('#8a4a7d')
+  const cRock = new THREE.Color('#463a58')
+  const cPath = new THREE.Color('#6b5a86')
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i)
+    const z = pos.getZ(i)
+    const h = terrainHeight(x, z)
+    pos.setY(i, h)
+    const d = Math.sqrt(x * x + z * z)
+    const n = noise2(x * 0.08, z * 0.08)
+    let c
+    if (d < 30) c = cPath.clone().lerp(cGrass, n * 0.5)
+    else if (h > 3.4) c = cRock.clone().lerp(cPink, n * 0.3)
+    else c = cGrass.clone().lerp(cGrass2, n)
+    if (Math.abs(d - 46) < 9) c.lerp(cPath, 0.55)
+    const shade = 0.86 + n * 0.28
+    colors.push(c.r * shade, c.g * shade, c.b * shade)
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geo.computeVertexNormals()
+
+  const ground = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.02 })
+  )
+  ground.receiveShadow = true
+  scene.add(ground)
+
+  const waterGeo = new THREE.PlaneGeometry(900, 900, 60, 60)
+  waterGeo.rotateX(-Math.PI / 2)
+  const waterMat = new THREE.ShaderMaterial({
+    transparent: true,
+    uniforms: { uTime: { value: 0 }, cA: { value: new THREE.Color('#0b1e3d') }, cB: { value: new THREE.Color('#3f6fd0') } },
+    vertexShader: `
+      uniform float uTime; varying float vW; varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        vec3 p = position;
+        float w = sin(p.x*0.09 + uTime*0.9)*0.34 + sin(p.z*0.13 - uTime*1.25)*0.26 + sin((p.x+p.z)*0.05 + uTime*0.6)*0.2;
+        p.y += w; vW = w;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime; uniform vec3 cA; uniform vec3 cB; varying float vW; varying vec2 vUv;
+      void main(){
+        float s = sin((vUv.x*38.0) + uTime*1.5)*0.5+0.5;
+        float s2 = sin((vUv.y*26.0) - uTime*1.1)*0.5+0.5;
+        float m = s*0.55 + s2*0.45;
+        vec3 c = mix(cA, cB, m*0.65 + vW*0.35);
+        gl_FragColor = vec4(c, 0.9);
+      }
+    `,
+  })
+  const water = new THREE.Mesh(waterGeo, waterMat)
+  water.position.y = -1.6
+  scene.add(water)
+
+  return { ground, waterMat }
+}
+
+const MATS = {}
+
+function cityMats() {
+  if (MATS.stone) return MATS
+  MATS.stone = new THREE.MeshStandardMaterial({ color: '#4a3a5e', roughness: 0.85, metalness: 0.1 })
+  MATS.wood = new THREE.MeshStandardMaterial({ color: '#5a2f3d', roughness: 0.8 })
+  MATS.roof = new THREE.MeshStandardMaterial({ color: '#7a2850', roughness: 0.55, metalness: 0.22 })
+  MATS.gold = new THREE.MeshStandardMaterial({
+    color: '#ffcf70',
+    metalness: 0.85,
+    roughness: 0.25,
+    emissive: new THREE.Color('#5a3a00'),
+    emissiveIntensity: 0.5,
+  })
+  MATS.glow = new THREE.MeshStandardMaterial({
+    color: '#ffd9a8',
+    emissive: new THREE.Color('#ffb35c'),
+    emissiveIntensity: 2.4,
+    roughness: 0.4,
+  })
+  return MATS
+}
+
+function makePagoda(scene, x, z, s, m) {
+  const g = new THREE.Group()
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(5.2 * s, 5.8 * s, 1.2, 12), new THREE.MeshStandardMaterial({ color: '#3d2f50', roughness: 0.9 }))
+  base.position.y = 0.4
+  base.receiveShadow = true
+  g.add(base)
+
+  let y = 1.4
+  ;[4.6, 3.8, 3.0, 2.2].forEach((r) => {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(r * s, r * s * 1.03, 2.1 * s, 12), m.wood)
+    body.position.y = y + 1.05 * s
+    body.castShadow = true
+    g.add(body)
+    const roof = new THREE.Mesh(new THREE.ConeGeometry((r + 0.85) * s, 1.25 * s, 12), m.roof)
+    roof.position.y = y + 2.1 * s + 0.55 * s
+    roof.castShadow = true
+    g.add(roof)
+    const trim = new THREE.Mesh(new THREE.TorusGeometry((r + 0.8) * s, 0.075 * s, 5, 18), m.gold)
+    trim.position.y = y + 2.1 * s
+    trim.rotation.x = Math.PI / 2
+    g.add(trim)
+    y += 2.55 * s
+  })
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(0.3 * s, 2.6 * s, 8), m.gold)
+  spire.position.y = y + 1.6 * s
+  g.add(spire)
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.36 * s, 12, 12), m.glow)
+  orb.position.y = y + 2.9 * s
+  g.add(orb)
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.6 * s, 1.0 * s), m.glow)
+    w.position.set(Math.cos(a) * 4.5 * s, 2.2 * s, Math.sin(a) * 4.5 * s)
+    w.lookAt(new THREE.Vector3(0, 2.2 * s, 0))
+    g.add(w)
+  }
+
+  g.position.set(x, -0.3, z)
+  scene.add(g)
+}
+
+function makeHouse(scene, x, z, s, ry, m) {
+  const g = new THREE.Group()
+  const body = new THREE.Mesh(new THREE.BoxGeometry(5 * s, 3.2 * s, 4.4 * s), m.wood)
+  body.position.y = 1.6 * s
+  body.castShadow = true
+  body.receiveShadow = true
+  g.add(body)
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6 * s, 2.2 * s, 4), m.roof)
+  roof.rotation.y = Math.PI / 4
+  roof.position.y = 4.2 * s
+  roof.castShadow = true
+  g.add(roof)
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.4 * s, 2.1 * s), new THREE.MeshStandardMaterial({ color: '#2a1520' }))
+  door.position.set(0, 1.1 * s, 2.22 * s)
+  g.add(door)
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24 * s, 10, 10), m.glow)
+  lamp.position.set(1.5 * s, 2.6 * s, 2.3 * s)
+  g.add(lamp)
+  g.position.set(x, -0.3, z)
+  g.rotation.y = ry
+  scene.add(g)
+}
+
+function makeTorii(scene, x, z, ry, m) {
+  const g = new THREE.Group()
+  ;[-1, 1].forEach((s) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 6.4, 10), m.roof)
+    p.position.set(s * 3.1, 3.2, 0)
+    p.castShadow = true
+    g.add(p)
+  })
+  const top = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.42, 0.6), m.roof)
+  top.position.y = 6.5
+  g.add(top)
+  const top2 = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.3, 0.5), m.gold)
+  top2.position.y = 6.0
+  g.add(top2)
+  g.position.set(x, -0.3, z)
+  g.rotation.y = ry
+  scene.add(g)
+}
+
+function makeLantern(scene, x, z, m) {
+  const g = new THREE.Group()
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.6, 6), m.wood)
+  post.position.y = 1.3
+  g.add(post)
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), m.glow)
+  lamp.position.y = 2.75
+  g.add(lamp)
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.3, 8), m.wood)
+  cap.position.y = 3.1
+  g.add(cap)
+  g.position.set(x, -0.3, z)
+  scene.add(g)
+}
+
+function makeFloatingIsland(scene, x, y, z, s) {
+  const g = new THREE.Group()
+  const rock = new THREE.Mesh(new THREE.ConeGeometry(7 * s, 8 * s, 8), new THREE.MeshStandardMaterial({ color: '#3a2a4e', roughness: 0.95 }))
+  rock.rotation.x = Math.PI
+  rock.position.y = -4 * s
+  g.add(rock)
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(7.2 * s, 6.6 * s, 1.1 * s, 10), new THREE.MeshStandardMaterial({ color: '#3f6b53', roughness: 0.9 }))
+  g.add(top)
+  const tree = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.1 * s, 0),
+    new THREE.MeshStandardMaterial({ color: '#ff9ecf', roughness: 0.8, emissive: new THREE.Color('#6a1f4a'), emissiveIntensity: 0.4 })
+  )
+  tree.position.y = 2.4 * s
+  g.add(tree)
+  g.position.set(x, y, z)
+  scene.add(g)
+}
+
+export function buildCity(scene, colliders, quality) {
+  const m = cityMats()
+
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(22, 22.6, 0.5, 48), m.stone)
+  plaza.position.y = -0.28
+  plaza.receiveShadow = true
+  scene.add(plaza)
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(18.5, 19.6, 64),
+    new THREE.MeshStandardMaterial({
+      color: '#8a6bb5',
+      emissive: new THREE.Color('#4a2b7a'),
+      emissiveIntensity: 0.55,
+      side: THREE.DoubleSide,
+    })
+  )
+  ring.rotation.x = -Math.PI / 2
+  ring.position.y = -0.01
+  scene.add(ring)
+
+  makePagoda(scene, 0, -2, 1.5, m)
+  colliders.push({ x: 0, z: -2, r: 8 })
+
+  ;[
+    [22, 16, 1.0, 0.5],
+    [-24, 18, 0.95, -0.6],
+    [26, -16, 0.9, 2.4],
+    [-26, -20, 1.05, 1.0],
+    [8, 30, 0.8, 0.2],
+    [-10, -32, 0.85, 0.4],
+    [40, 6, 0.9, 1.6],
+    [-42, 2, 0.88, -1.6],
+  ].forEach(([x, z, s, ry]) => {
+    makeHouse(scene, x, z, s, ry, m)
+    colliders.push({ x, z, r: 3.4 * s })
+  })
+
+  ;[[0, 34, 0], [0, -36, Math.PI], [34, 0, Math.PI / 2], [-34, 0, -Math.PI / 2]].forEach(([x, z, ry]) =>
+    makeTorii(scene, x, z, ry, m)
+  )
+
+  let lights = 0
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * TAU
+    const x = Math.cos(a) * 22
+    const z = Math.sin(a) * 22
+    makeLantern(scene, x, z, m)
+    colliders.push({ x, z, r: 0.7 })
+    if (quality === 'high' && lights < 4 && i % 4 === 0) {
+      const pl = new THREE.PointLight('#ffb35c', 0.85, 15)
+      pl.position.set(x, 2.5, z)
+      scene.add(pl)
+      lights++
+    }
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * TAU + 0.4
+    const br = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 16), m.stone)
+    br.position.set(Math.cos(a) * 30, 0.1, Math.sin(a) * 30)
+    br.rotation.y = -a
+    br.receiveShadow = true
+    scene.add(br)
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * TAU + 0.8
+    const dist = 62 + i * 9
+    makeFloatingIsland(scene, Math.cos(a) * dist, 16 + i * 5, Math.sin(a) * dist, 0.7 + i * 0.12)
+  }
+
+  const wfMat = new THREE.ShaderMaterial({
+    transparent: true,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);} `,
+    fragmentShader: `
+      uniform float uTime; varying vec2 vUv;
+      void main(){
+        float s = sin(vUv.y*42.0 - uTime*4.0)*0.5+0.5;
+        float a = smoothstep(0.0,0.25,vUv.y) * (0.3 + s*0.34);
+        gl_FragColor = vec4(0.65,0.85,1.0,a);
+      }
+    `,
+  })
+  const wf = new THREE.Mesh(new THREE.PlaneGeometry(4, 22), wfMat)
+  wf.position.set(62, 6, 0)
+  wf.rotation.y = -Math.PI / 2
+  scene.add(wf)
+
+  return { waterfallMat: wfMat }
+}
+
+export function buildForest(scene, quality) {
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a2a3a', roughness: 0.9 })
+  const blossomMats = ['#ff9ecf', '#ffb3e0', '#e58cff', '#ffc4e8'].map(
+    (c) =>
+      new THREE.MeshStandardMaterial({
+        color: c,
+        roughness: 0.75,
+        emissive: new THREE.Color(c).multiplyScalar(0.18),
+        emissiveIntensity: 1,
+      })
+  )
+
+  const count = quality === 'high' ? 190 : 110
+  const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.42, 4.2, 6), trunkMat, count)
+  const bloomInst = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 0), blossomMats[0], count * 3)
+  bloomInst.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3 * 3), 3)
+
+  const dummy = new THREE.Object3D()
+  const col = new THREE.Color()
+  let bi = 0
+
+  for (let i = 0; i < count; i++) {
+    let x = 0
+    let z = 0
+    let tries = 0
+    do {
+      const a = Math.random() * TAU
+      const d = 38 + Math.random() * 130
+      x = Math.cos(a) * d
+      z = Math.sin(a) * d
+      tries++
+    } while (tries < 20 && Math.abs(Math.sqrt(x * x + z * z) - 46) < 7)
+
+    const y = terrainHeight(x, z)
+    const sc = 0.75 + Math.random() * 0.7
+    dummy.position.set(x, y + 2.1 * sc, z)
+    dummy.rotation.set(0, Math.random() * TAU, 0)
+    dummy.scale.setScalar(sc)
+    dummy.updateMatrix()
+    trunkInst.setMatrixAt(i, dummy.matrix)
+
+    for (let k = 0; k < 3; k++) {
+      dummy.position.set(
+        x + (Math.random() - 0.5) * 1.9 * sc,
+        y + (3.7 + Math.random() * 1.5) * sc,
+        z + (Math.random() - 0.5) * 1.9 * sc
+      )
+      dummy.rotation.set(Math.random(), Math.random() * TAU, Math.random())
+      dummy.scale.setScalar((0.66 + Math.random() * 0.42) * sc)
+      dummy.updateMatrix()
+      bloomInst.setMatrixAt(bi, dummy.matrix)
+      col.set(blossomMats[Math.floor(Math.random() * blossomMats.length)].color)
+      bloomInst.setColorAt(bi, col)
+      bi++
+    }
+  }
+  trunkInst.castShadow = quality === 'high'
+  trunkInst.instanceMatrix.needsUpdate = true
+  bloomInst.instanceMatrix.needsUpdate = true
+  if (bloomInst.instanceColor) bloomInst.instanceColor.needsUpdate = true
+  scene.add(trunkInst)
+  scene.add(bloomInst)
+}
+
+export function buildPetals(scene, quality) {
+  const n = quality === 'high' ? 1400 : 700
+  const geo = new THREE.BufferGeometry()
+  const arr = new Float32Array(n * 3)
+  const data = []
+  for (let i = 0; i < n; i++) {
+    arr[i * 3] = (Math.random() - 0.5) * 190
+    arr[i * 3 + 1] = Math.random() * 46
+    arr[i * 3 + 2] = (Math.random() - 0.5) * 190
+    data.push({ vy: 0.7 + Math.random() * 1.5, sway: Math.random() * TAU, swaySpd: 0.4 + Math.random() * 1.3 })
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3))
+  const tex = makeRadialTexture('rgba(255,190,230,1)', 'rgba(255,120,200,0)')
+  const points = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      map: tex,
+      color: '#ffc2e8',
+      size: 0.42,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+    })
+  )
+  scene.add(points)
+  return { points, data }
+}
+
+export function buildFireflies(scene) {
+  const n = 240
+  const geo = new THREE.BufferGeometry()
+  const arr = new Float32Array(n * 3)
+  const data = []
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU
+    const d = 8 + Math.random() * 80
+    arr[i * 3] = Math.cos(a) * d
+    arr[i * 3 + 1] = 0.6 + Math.random() * 6
+    arr[i * 3 + 2] = Math.sin(a) * d
+    data.push({ t: Math.random() * TAU, spd: 0.5 + Math.random() * 1.4, base: arr[i * 3 + 1] })
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3))
+  const tex = makeRadialTexture('rgba(255,255,210,1)', 'rgba(255,200,90,0)')
+  const points = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      map: tex,
+      color: '#ffe9a0',
+      size: 0.62,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  )
+  scene.add(points)
+  return { points, data }
+}

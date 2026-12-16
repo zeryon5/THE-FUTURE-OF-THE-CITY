@@ -1,0 +1,105 @@
+import { useEffect, useState } from 'react'
+import { useGame } from './lib/store'
+import LoadingScreen from './components/LoadingScreen'
+import AuthScreen from './components/AuthScreen'
+import CharacterCreate from './components/CharacterCreate'
+import Game from './components/Game'
+import { auth as authStore, getMyPlayer, refreshAuth } from './lib/api'
+
+function Toast() {
+  const toast = useGame((s) => s.toast)
+  if (!toast) return null
+  const tone = {
+    heal: 'from-emerald-500/90 to-teal-500/90',
+    mana: 'from-sky-500/90 to-blue-500/90',
+    warn: 'from-rose-500/90 to-orange-500/90',
+    quest: 'from-amber-400/90 to-orange-500/90',
+    levelup: 'from-fuchsia-500/90 to-purple-600/90',
+    drop: 'from-violet-500/90 to-fuchsia-500/90',
+    info: 'from-purple-600/90 to-fuchsia-600/90',
+  }[toast.type || 'info']
+  return (
+    <div className="pointer-events-none fixed left-1/2 top-[16%] z-[80] -translate-x-1/2">
+      <div
+        key={toast.id}
+        className={`glass-panel rounded-full bg-gradient-to-r ${tone} px-5 py-2.5 text-sm font-bold text-white shadow-neon`}
+        style={{ animation: 'levelUp 2.8s ease-out forwards' }}
+      >
+        {toast.msg}
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  const screen = useGame((s) => s.screen)
+  const setScreen = useGame((s) => s.setScreen)
+  const setUser = useGame((s) => s.setUser)
+  const initCharacter = useGame((s) => s.initCharacter)
+  const [bootText, setBootText] = useState('Đang kết nối máy chủ Hồng Nguyệt...')
+
+  useEffect(() => {
+    let alive = true
+    try {
+      const st = JSON.parse(localStorage.getItem('hn_settings') || 'null')
+      if (st) useGame.setState({ quality: st.quality || 'high', sound: st.sound !== false })
+    } catch {
+      /* ignore */
+    }
+    const boot = async () => {
+      const step = (t) => alive && setBootText(t)
+      step('Đang tải thế giới 3D...')
+      await new Promise((r) => setTimeout(r, 420))
+      const u = authStore.getUser()
+      if (!u || !authStore.getToken()) {
+        step('Sẵn sàng.')
+        await new Promise((r) => setTimeout(r, 260))
+        if (alive) setScreen('auth')
+        return
+      }
+      step('Đang khôi phục nhân vật...')
+      try {
+        const fresh = await refreshAuth()
+        const rec = fresh?.record || u
+        setUser(rec)
+        const p = await getMyPlayer(rec.id)
+        if (p) {
+          initCharacter({
+            id: p.id,
+            name: p.name,
+            cls: p.class,
+            level: p.level,
+            exp: p.exp,
+            gold: p.gold,
+            gems: p.gems,
+            inventory: p.inventory || [],
+            equipment: p.equipment || { weapon: null, armor: null, accessory: null },
+            quests: p.quests || { active: [], completed: [], killCount: {} },
+            guild: p.guild || null,
+            x: p.x ?? 0,
+            z: p.z ?? 16,
+          })
+          if (alive) setScreen('game')
+          return
+        }
+        if (alive) setScreen('create')
+      } catch {
+        if (alive) setScreen('create')
+      }
+    }
+    boot()
+    return () => {
+      alive = false
+    }
+  }, [setScreen, setUser, initCharacter])
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#0b0518] text-foreground">
+      {screen === 'loading' && <LoadingScreen text={bootText} />}
+      {screen === 'auth' && <AuthScreen />}
+      {screen === 'create' && <CharacterCreate />}
+      {screen === 'game' && <Game />}
+      <Toast />
+    </div>
+  )
+}

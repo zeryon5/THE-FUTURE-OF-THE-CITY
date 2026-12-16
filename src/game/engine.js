@@ -1,0 +1,974 @@
+// Core engine: scene, player, mobs, combat, camera, game loop
+import * as THREE from 'three'
+import { terrainHeight, whiteTexture, nameSprite } from './noise'
+import { buildSky, buildTerrain, buildCity, buildForest, buildPetals, buildFireflies } from './world'
+import { buildCharacter, buildMob } from './character'
+import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
+import { sfx } from '../lib/audio'
+
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+
+export class GameEngine {
+  constructor(canvas, opts = {}) {
+    this.canvas = canvas
+    this.opts = opts
+    this.classId = opts.classId || 'swordsman'
+    this.skillList = (CLASSES[this.classId]?.skills || []).map((id) => ({ id, ...(SKILLS[id] || {}) }))
+    this.quality = opts.quality || 'high'
+    this.disposed = false
+    this.elapsed = 0
+    this.clock = new THREE.Clock()
+
+    this.stats = { atk: 40, def: 5, crit: 0.1, hpMax: 400 }
+    this.input = { forward: 0, right: 0, sprint: false }
+    this.joy = { x: 0, y: 0 }
+    this.camYaw = Math.PI
+    this.camPitch = 0.34
+    this.camDist = 7.6
+    this.camLookAt = new THREE.Vector3()
+    this.velocityY = 0
+    this.onGround = true
+    this.attackTimer = 0
+    this.comboIndex = 0
+    this.cds = { 0: 0, 1: 0, 2: 0, 3: 0 }
+    this.buffs = {}
+    this.mobs = []
+    this.remote = new Map()
+    this.colliders = []
+    this.fpsAcc = 0
+    this.fpsFrames = 0
+    this.posAcc = 0
+    this.paused = false
+    this.dead = false
+
+    this.initRenderer()
+    this.initScene()
+    this.buildWorld()
+    this.buildPlayer()
+    this.buildNpcs()
+    this.spawnMobs()
+    this.bindEvents()
+
+    this.loop = this.loop.bind(this)
+    this.raf = requestAnimationFrame(this.loop)
+  }
+
+  // ---------- setup ----------
+  initRenderer() {
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: this.quality !== 'low',
+      powerPreference: 'high-performance',
+    })
+    this.renderer.setSize(window.innerWidth, window.innerHeight)
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.35))
+    this.renderer.shadowMap.enabled = this.quality === 'high'
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.12
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace
+  }
+
+  initScene() {
+    this.scene = new THREE.Scene()
+    this.scene.background = new THREE.Color('#12061f')
+    this.scene.fog = new THREE.FogExp2('#1d0b33', 0.0125)
+
+    this.camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 640)
+    this.camera.position.set(0, 8, 20)
+
+    this.scene.add(new THREE.HemisphereLight('#b57bff', '#1a0b2e', 0.95))
+
+    const moon = new THREE.DirectionalLight('#d9c2ff', 1.35)
+    moon.position.set(-52, 74, 38)
+    moon.castShadow = this.quality === 'high'
+    if (moon.castShadow) {
+      moon.shadow.mapSize.set(1024, 1024)
+      const s = 44
+      moon.shadow.camera.left = -s
+      moon.shadow.camera.right = s
+      moon.shadow.camera.top = s
+      moon.shadow.camera.bottom = -s
+      moon.shadow.camera.far = 220
+      moon.shadow.bias = -0.0009
+    }
+    this.scene.add(moon)
+    this.moonLight = moon
+    this.moonOffset = moon.position.clone()
+
+    const rim = new THREE.DirectionalLight('#ff6fd8', 0.85)
+    rim.position.set(40, 26, -46)
+    this.scene.add(rim)
+
+    const fill = new THREE.PointLight('#8b5cff', 1.0, 60)
+    fill.position.set(0, 12, 0)
+    this.scene.add(fill)
+
+    const sky = buildSky(this.scene)
+    this.starField = sky.starField
+    this.moonSprite = sky.moonSprite
+  }
+
+  buildWorld() {
+    const t = buildTerrain(this.scene, this.quality)
+    this.ground = t.ground
+    this.waterMat = t.waterMat
+    const c = buildCity(this.scene, this.colliders, this.quality)
+    this.waterfallMat = c.waterfallMat
+    buildForest(this.scene, this.quality)
+    const p = buildPetals(this.scene, this.quality)
+    this.petals = p.points
+    this.petalData = p.data
+    const f = buildFireflies(this.scene)
+    this.fireflies = f.points
+    this.fireflyData = f.data
+  }
+
+  buildPlayer() {
+    const { group, parts } = buildCharacter(this.classId)
+    this.player = group
+    this.parts = parts
+    this.player.position.set(0, terrainHeight(0, 16) + 0.1, 16)
+    this.scene.add(this.player)
+    this.walkPhase = 0
+    this.speedNow = 0
+
+    // selection ring for target
+    this.targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.8, 1.0, 28),
+      new THREE.MeshBasicMaterial({ color: '#ff4d8d', transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+    )
+    this.targetRing.rotation.x = -Math.PI / 2
+    this.targetRing.visible = false
+    this.scene.add(this.targetRing)
+  }
+
+  buildNpcs() {
+    this.npcs = []
+    NPCS.forEach((n) => {
+      const g = new THREE.Group()
+      const robe = new THREE.Mesh(
+        new THREE.ConeGeometry(0.5, 1.5, 10),
+        new THREE.MeshStandardMaterial({ color: n.color, roughness: 0.7, emissive: new THREE.Color(n.color), emissiveIntensity: 0.18 })
+      )
+      robe.position.y = 0.75
+      g.add(robe)
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: '#ffe3d2', roughness: 0.85 }))
+      head.position.y = 1.68
+      g.add(head)
+      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.3, 0.16, 10), new THREE.MeshStandardMaterial({ color: n.color }))
+      hat.position.y = 1.86
+      g.add(hat)
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.62, 0.9, 24),
+        new THREE.MeshBasicMaterial({ color: n.color, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
+      )
+      ring.rotation.x = -Math.PI / 2
+      ring.position.y = 0.05
+      g.add(ring)
+      const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameSprite(n.name, '#ffe08a'), transparent: true, depthWrite: false }))
+      tag.scale.set(2.4, 0.45, 1)
+      tag.position.y = 2.4
+      g.add(tag)
+      g.position.set(n.x, terrainHeight(n.x, n.z) + 0.1, n.z)
+      g.traverse((o) => {
+        if (o.isMesh) o.frustumCulled = false
+      })
+      this.scene.add(g)
+      this.colliders.push({ x: n.x, z: n.z, r: 0.9 })
+      this.npcs.push({ ...n, group: g, ring })
+    })
+  }
+
+  spawnMobs() {
+    ;[
+      ['fox', 9, 40, 30],
+      ['wolf', 7, 54, 46],
+      ['golem', 5, 72, 44],
+      ['vampire', 4, 92, 56],
+    ].forEach(([type, count, dist, spread]) => {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * TAU
+        const d = dist + (Math.random() - 0.5) * spread
+        this.spawnMob(type, Math.cos(a) * d, Math.sin(a) * d)
+      }
+    })
+    this.boss = this.spawnMob('boss', 0, -112, true)
+  }
+
+  spawnMob(type, x, z, isBoss = false) {
+    const { group, parts, def } = buildMob(type)
+    group.position.set(x, terrainHeight(x, z), z)
+    this.scene.add(group)
+
+    const w = isBoss ? 4.4 : Math.min(1.8, 1.0 * def.scale)
+    const barH = isBoss ? 0.28 : 0.13
+    const hpBg = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: whiteTexture(), color: '#1a0a20', transparent: true, opacity: 0.8, depthTest: false })
+    )
+    hpBg.scale.set(w + 0.08, barH + 0.06, 1)
+    hpBg.position.y = (isBoss ? 5.6 : 1.9 * def.scale) + 0.45
+    hpBg.renderOrder = 9
+    group.add(hpBg)
+
+    const hpBar = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: whiteTexture(), color: '#ff3d6e', transparent: true, opacity: 0.95, depthTest: false })
+    )
+    hpBar.scale.set(w, barH, 1)
+    hpBar.position.copy(hpBg.position)
+    hpBar.position.z += 0.01
+    hpBar.renderOrder = 10
+    group.add(hpBar)
+
+    const tag = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: nameSprite(`Lv.${def.lv} ${def.name}`, isBoss ? '#ffd166' : '#ffd7ec'), transparent: true, depthWrite: false })
+    )
+    tag.scale.set(isBoss ? 4.2 : 2.2, isBoss ? 0.78 : 0.42, 1)
+    tag.position.copy(hpBg.position)
+    tag.position.y += isBoss ? 0.55 : 0.32
+    group.add(tag)
+
+    const mob = {
+      type,
+      def,
+      group,
+      parts,
+      hp: def.hp,
+      maxHp: def.hp,
+      hpBar,
+      hpBg,
+      barW: w,
+      state: 'idle',
+      spawn: new THREE.Vector3(x, terrainHeight(x, z), z),
+      atkTimer: 0,
+      wanderTimer: Math.random() * 3,
+      moveDir: new THREE.Vector3(),
+      alive: true,
+      respawn: 0,
+      isBoss,
+      lv: def.lv,
+      name: def.name,
+      walkPhase: Math.random() * TAU,
+    }
+    this.mobs.push(mob)
+    return mob
+  }
+
+  setStats(s) {
+    this.stats = { ...this.stats, ...s }
+  }
+
+  setPaused(v) {
+    this.paused = v
+  }
+
+  // ---------- input ----------
+  bindEvents() {
+    this.onResize = () => {
+      const w = window.innerWidth
+      const h = window.innerHeight
+      this.camera.aspect = w / h
+      this.camera.updateProjectionMatrix()
+      this.renderer.setSize(w, h)
+    }
+    window.addEventListener('resize', this.onResize)
+
+    let dragging = false
+    let lx = 0
+    let ly = 0
+    this.onDown = (e) => {
+      if (e.target !== this.canvas) return
+      dragging = true
+      lx = e.clientX
+      ly = e.clientY
+    }
+    this.onMove = (e) => {
+      if (!dragging) return
+      this.camYaw -= (e.clientX - lx) * 0.0055
+      this.camPitch = clamp(this.camPitch + (e.clientY - ly) * 0.004, -0.22, 1.15)
+      lx = e.clientX
+      ly = e.clientY
+    }
+    this.onUp = () => {
+      dragging = false
+    }
+    this.onWheel = (e) => {
+      e.preventDefault()
+      this.camDist = clamp(this.camDist + e.deltaY * 0.0075, 3.4, 16)
+    }
+    this.canvas.addEventListener('pointerdown', this.onDown)
+    window.addEventListener('pointermove', this.onMove)
+    window.addEventListener('pointerup', this.onUp)
+    this.canvas.addEventListener('wheel', this.onWheel, { passive: false })
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+
+    let tid = null
+    let tx = 0
+    let ty = 0
+    this.onTouchStart = (e) => {
+      if (e.touches.length === 1 && e.target === this.canvas) {
+        tid = e.touches[0].identifier
+        tx = e.touches[0].clientX
+        ty = e.touches[0].clientY
+      }
+    }
+    this.onTouchMove = (e) => {
+      if (tid === null) return
+      const t = Array.from(e.touches).find((x) => x.identifier === tid)
+      if (!t) return
+      this.camYaw -= (t.clientX - tx) * 0.0075
+      this.camPitch = clamp(this.camPitch + (t.clientY - ty) * 0.005, -0.22, 1.1)
+      tx = t.clientX
+      ty = t.clientY
+    }
+    this.onTouchEnd = () => {
+      tid = null
+    }
+    this.canvas.addEventListener('touchstart', this.onTouchStart, { passive: true })
+    this.canvas.addEventListener('touchmove', this.onTouchMove, { passive: true })
+    this.canvas.addEventListener('touchend', this.onTouchEnd)
+
+    // keyboard
+    this.keys = {}
+    this.onKeyDown = (e) => {
+      this.keys[e.code] = true
+      if (['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault()
+      if (e.code === 'KeyJ' || e.code === 'Space') this.attack()
+      if (e.code === 'KeyQ') this.useSkill(0)
+      if (e.code === 'KeyE') this.useSkill(1)
+      if (e.code === 'KeyR') this.useSkill(2)
+      if (e.code === 'KeyF') this.useSkill(3)
+    }
+    this.onKeyUp = (e) => {
+      this.keys[e.code] = false
+    }
+    window.addEventListener('keydown', this.onKeyDown)
+    window.addEventListener('keyup', this.onKeyUp)
+  }
+
+  setJoystick(x, y) {
+    this.joy.x = x
+    this.joy.y = y
+  }
+
+  // ---------- combat ----------
+  findTarget(maxDist = 4.2) {
+    const p = this.player.position
+    let best = null
+    let bestD = maxDist
+    for (const m of this.mobs) {
+      if (!m.alive) continue
+      const d = m.group.position.distanceTo(p)
+      if (d < bestD) {
+        bestD = d
+        best = m
+      }
+    }
+    return best
+  }
+
+  attack() {
+    if (this.paused || this.dead) return
+    if (this.attackTimer > 0) return
+    this.attackTimer = 0.46
+    this.comboIndex = (this.comboIndex + 1) % 3
+    sfx.swing()
+    // swing animation
+    this.swingT = 0.3
+    this.swingArm = this.comboIndex % 2 === 0 ? 'armR' : 'armL'
+
+    const target = this.findTarget(this.stats.range || 3.6)
+    if (target) {
+      const crit = Math.random() < (this.stats.crit || 0.1)
+      const base = this.stats.atk || 40
+      const dmg = Math.round(base * (0.85 + Math.random() * 0.35) * (crit ? 1.9 : 1))
+      this.damageMob(target, dmg, crit)
+    }
+  }
+
+  useSkill(idx) {
+    if (this.paused || this.dead) return
+    const cls = CLASSES[this.classId]
+    const sk = this.skillList[idx]
+    if (!sk) return
+    if ((this.cds[idx] || 0) > 0) return
+    if (this.opts.onSpendMp) {
+      const ok = this.opts.onSpendMp(sk.cost || 0)
+      if (!ok) {
+        this.opts.onNotice?.('Khong du linh luc')
+        return
+      }
+    }
+    this.cds[idx] = sk.cd || 3
+    sfx.skill()
+    this.opts.onSkill?.({ skill: sk, index: idx })
+    const color = sk.color || cls?.color || '#ff6fd8'
+    const atk = this.stats.atk || 40
+    const crit = Math.random() < (this.stats.crit || 0.1)
+
+    if (sk.type === 'aoe') {
+      const targets = this.mobs.filter((m) => m.alive && m.group.position.distanceTo(this.player.position) <= (sk.range || 7))
+      this.spawnAoeFx(sk.range || 7, color)
+      targets.forEach((m, i) => {
+        setTimeout(() => {
+          if (this.disposed || !m.alive) return
+          const c2 = Math.random() < (this.stats.crit || 0.1)
+          this.damageMob(m, Math.round(atk * (sk.power || 2) * (c2 ? 1.8 : 1)), c2)
+        }, i * 90)
+      })
+      if (!targets.length) this.opts.onNotice?.('Khong co muc tieu trong tam')
+    } else if (sk.type === 'buff') {
+      this.buffs[sk.id] = sk.duration || 10
+      this.spawnAoeFx(3, color)
+      this.opts.onNotice?.(`${sk.name} kich hoat`)
+    } else if (sk.type === 'dash') {
+      const d = 4.5
+      const p0 = this.player.position
+      p0.x += Math.sin(this.player.rotation.y) * d
+      p0.z += Math.cos(this.player.rotation.y) * d
+      this.spawnAoeFx(2.4, color)
+      const target = this.findTarget(5)
+      if (target) this.damageMob(target, Math.round(atk * (sk.power || 0.6)), false)
+    } else {
+      const target = this.findTarget(sk.range || 4)
+      if (target) {
+        this.damageMob(target, Math.round(atk * (sk.power || 1.5) * (crit ? 1.9 : 1)), crit)
+        this.spawnBeam(target.group.position, color)
+      } else {
+        this.spawnBeam(this.player.position.clone().add(new THREE.Vector3(Math.sin(this.player.rotation.y) * 6, 0, Math.cos(this.player.rotation.y) * 6)), color)
+      }
+    }
+  }
+
+  spawnAoeFx(radius, color) {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 0.6, 40),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })
+    )
+    ring.rotation.x = -Math.PI / 2
+    ring.position.copy(this.player.position)
+    ring.position.y += 0.1
+    this.scene.add(ring)
+    const t0 = performance.now()
+    const grow = () => {
+      if (this.disposed) return
+      const k = (performance.now() - t0) / 520
+      if (k >= 1) {
+        this.scene.remove(ring)
+        ring.geometry.dispose()
+        ring.material.dispose()
+        return
+      }
+      const s = 1 + k * radius * 1.6
+      ring.scale.setScalar(s)
+      ring.material.opacity = 0.9 * (1 - k)
+      requestAnimationFrame(grow)
+    }
+    grow()
+  }
+
+  spawnBeam(from, color) {
+    const geo = new THREE.BufferGeometry().setFromPoints([this.player.position.clone().setY(1.3), from.clone().setY(1.2)])
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 }))
+    this.scene.add(line)
+    let a = 1
+    const fade = () => {
+      if (this.disposed) return
+      a -= 0.08
+      if (a <= 0) {
+        this.scene.remove(line)
+        geo.dispose()
+        line.material.dispose()
+        return
+      }
+      line.material.opacity = a
+      setTimeout(fade, 16)
+    }
+    fade()
+  }
+
+  damageMob(mob, dmg, crit) {
+    if (!mob.alive) return
+    mob.hp -= dmg
+    mob.hitFlash = 0.16
+    mob.state = 'chase'
+    sfx.hit(crit)
+    const ratio = Math.max(0, mob.hp / mob.maxHp)
+    mob.hpBar.scale.x = mob.barW * ratio
+    mob.hpBar.position.x = -(mob.barW * (1 - ratio)) / 2
+    mob.hpBg.visible = true
+    mob.hpBar.visible = true
+
+    const wp = mob.group.position.clone()
+    wp.y += (mob.isBoss ? 5.6 : 1.9 * mob.def.scale) + 0.2
+    const sp = this.toScreen(wp)
+    this.opts.onDamage?.({ ...sp, amount: dmg, crit, kind: 'mob' })
+
+    if (mob.hp <= 0) this.killMob(mob)
+    else if (this.opts.onTargetInfo) this.opts.onTargetInfo({ name: mob.name, lv: mob.lv, hp: mob.hp, maxHp: mob.maxHp })
+  }
+
+  killMob(mob) {
+    mob.alive = false
+    mob.hp = 0
+    mob.state = 'dead'
+    mob.respawn = mob.isBoss ? 90 : 22
+    mob.group.visible = false
+    sfx.kill()
+    this.opts.onKill?.({
+      type: mob.type,
+      name: mob.name,
+      lv: mob.lv,
+      exp: mob.def.exp,
+      gold: mob.def.gold,
+      isBoss: mob.isBoss,
+      drops: this.rollDrops(mob),
+    })
+    if (this.targetMob === mob) {
+      this.targetMob = null
+      this.targetRing.visible = false
+    }
+  }
+
+  rollDrops(mob) {
+    const pool = mob.def.drops || []
+    const out = []
+    pool.forEach((d) => {
+      if (Math.random() < (d.chance || 0)) out.push(d.id)
+    })
+    if (!out.length && Math.random() < 0.5) out.push('p_hp_s')
+    return out
+  }
+
+  toScreen(v3) {
+    const p = v3.project(this.camera)
+    return {
+      x: (p.x * 0.5 + 0.5) * window.innerWidth,
+      y: (-p.y * 0.5 + 0.5) * window.innerHeight,
+      visible: p.z < 1,
+    }
+  }
+
+  // ---------- remote players ----------
+  syncRemote(players, selfId) {
+    const seen = new Set()
+    players.forEach((pl) => {
+      if (pl.id === selfId) return
+      seen.add(pl.id)
+      let entry = this.remote.get(pl.id)
+      if (!entry) {
+        const { group } = buildCharacter(pl.cls || 'swordsman', true)
+        const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameSprite(pl.name || 'Player', '#9fe8ff'), transparent: true, depthWrite: false }))
+        tag.scale.set(2.6, 0.48, 1)
+        tag.position.y = 2.35
+        group.add(tag)
+        group.position.set(pl.x || 0, terrainHeight(pl.x || 0, pl.z || 0), pl.z || 0)
+        this.scene.add(group)
+        entry = { group, target: new THREE.Vector3(pl.x || 0, 0, pl.z || 0), targetRot: 0, walk: 0 }
+        this.remote.set(pl.id, entry)
+      }
+      entry.target.set(pl.x || 0, 0, pl.z || 0)
+      entry.targetRot = pl.rot || 0
+      entry.lastY = pl.y || 0
+    })
+    ;[...this.remote.keys()].forEach((id) => {
+      if (!seen.has(id)) {
+        const e = this.remote.get(id)
+        this.scene.remove(e.group)
+        this.remote.delete(id)
+      }
+    })
+  }
+
+  // ---------- minimap ----------
+  getMinimap() {
+    const p = this.player.position
+    return {
+      px: p.x,
+      pz: p.z,
+      rot: this.player.rotation.y,
+      mobs: this.mobs.filter((m) => m.alive && m.group.position.distanceTo(p) < 95).map((m) => ({
+        x: m.group.position.x,
+        z: m.group.position.z,
+        boss: !!m.isBoss,
+        type: m.type,
+      })),
+      npcs: this.npcs.map((n) => ({ x: n.x, z: n.z, color: n.color })),
+      others: [...this.remote.values()].map((r) => ({ x: r.group.position.x, z: r.group.position.z })),
+    }
+  }
+
+  nearestNpc() {
+    const p = this.player.position
+    let best = null
+    let bd = 5
+    this.npcs.forEach((n) => {
+      const d = Math.hypot(n.x - p.x, n.z - p.z)
+      if (d < bd) {
+        bd = d
+        best = n
+      }
+    })
+    return best
+  }
+
+  // ---------- loop ----------
+  loop() {
+    if (this.disposed) return
+    this.raf = requestAnimationFrame(this.loop)
+    const dt = Math.min(0.05, this.clock.getDelta())
+    this.elapsed += dt
+    this.update(dt)
+    this.renderer.render(this.scene, this.camera)
+
+    this.fpsAcc += dt
+    this.fpsFrames++
+    if (this.fpsAcc >= 0.5) {
+      this.opts.onFps?.(Math.round(this.fpsFrames / this.fpsAcc))
+      this.fpsAcc = 0
+      this.fpsFrames = 0
+    }
+  }
+
+  update(dt) {
+    const p = this.player.position
+
+    // ---- buffs / cooldowns ----
+    Object.keys(this.buffs).forEach((k) => {
+      this.buffs[k] -= dt
+      if (this.buffs[k] <= 0) delete this.buffs[k]
+    })
+    Object.keys(this.cds).forEach((k) => {
+      if (this.cds[k] > 0) this.cds[k] = Math.max(0, this.cds[k] - dt)
+    })
+    if (this.attackTimer > 0) this.attackTimer -= dt
+
+    // ---- movement ----
+    let fwd = 0
+    let right = 0
+    if (!this.paused && !this.dead) {
+      if (this.keys) {
+        if (this.keys.KeyW || this.keys.ArrowUp) fwd += 1
+        if (this.keys.KeyS || this.keys.ArrowDown) fwd -= 1
+        if (this.keys.KeyA || this.keys.ArrowLeft) right -= 1
+        if (this.keys.KeyD || this.keys.ArrowRight) right += 1
+      }
+      if (this.joy.x || this.joy.y) {
+        right += this.joy.x
+        fwd += this.joy.y
+      }
+    }
+    const mag = Math.hypot(fwd, right)
+    if (mag > 1) {
+      fwd /= mag
+      right /= mag
+    }
+    const sprint = this.keys && (this.keys.ShiftLeft || this.keys.ShiftRight)
+    const speedMul = this.buffs.speed ? 1.45 : 1
+    const speed = (sprint ? 11.5 : 7.2) * speedMul
+    let moving = false
+    if (mag > 0.05) {
+      const sinY = Math.sin(this.camYaw)
+      const cosY = Math.cos(this.camYaw)
+      const dx = right * cosY - fwd * sinY
+      const dz = -right * sinY - fwd * cosY
+      const nx = p.x + dx * speed * dt
+      const nz = p.z + dz * speed * dt
+      const dist = Math.hypot(nx, nz)
+      const capped = dist > 172 ? 172 / dist : 1
+      let tx = nx * capped
+      let tz = nz * capped
+      // collider push-out
+      for (const c of this.colliders) {
+        const ddx = tx - c.x
+        const ddz = tz - c.z
+        const d = Math.hypot(ddx, ddz)
+        if (d < c.r + 0.4 && d > 0.001) {
+          tx = c.x + (ddx / d) * (c.r + 0.4)
+          tz = c.z + (ddz / d) * (c.r + 0.4)
+        }
+      }
+      p.x = tx
+      p.z = tz
+      this.player.rotation.y = Math.atan2(dx, dz)
+      moving = true
+      this.walkPhase += dt * (sprint ? 13 : 9)
+      this.speedNow = 1
+    } else {
+      this.speedNow += (0 - this.speedNow) * Math.min(1, dt * 10)
+    }
+
+    // ---- gravity / ground ----
+    const gh = terrainHeight(p.x, p.z)
+    const onPlaza = Math.hypot(p.x, p.z) < 22 ? -0.03 : gh
+    const groundY = Math.max(onPlaza, gh)
+    if (!this.onGround) {
+      this.velocityY -= 26 * dt
+      p.y += this.velocityY * dt
+      if (p.y <= groundY) {
+        p.y = groundY
+        this.onGround = true
+        this.velocityY = 0
+      }
+    } else {
+      p.y += (groundY - p.y) * Math.min(1, dt * 14)
+      if (this.keys && this.keys.Space && !this.paused && !this.dead) {
+        this.onGround = false
+        this.velocityY = 9.4
+        this.keys.Space = false
+      }
+    }
+
+    // ---- character anim ----
+    const w = Math.sin(this.walkPhase)
+    const sp = this.speedNow
+    if (this.parts) {
+      this.parts.legL.rotation.x = w * 0.72 * sp
+      this.parts.legR.rotation.x = -w * 0.72 * sp
+      this.parts.armL.rotation.x = -w * 0.62 * sp
+      this.parts.armR.rotation.x = w * 0.62 * sp + (this.attackTimer > 0.15 ? -1.9 : 0)
+      if (this.attackTimer > 0.15) this.parts.armR.rotation.x = -2.0
+      this.parts.head.rotation.y = Math.sin(this.elapsed * 1.2) * 0.08 * (1 - sp)
+      this.parts.tailL.rotation.z = Math.sin(this.elapsed * 2.1) * 0.12
+      this.parts.tailR.rotation.z = -Math.sin(this.elapsed * 2.1 + 0.4) * 0.12
+      if (this.parts.aura) {
+        this.parts.aura.material.opacity = 0.22 + Math.sin(this.elapsed * 2.4) * 0.1
+        this.parts.aura.rotation.z += dt * 0.6
+      }
+      if (this.parts.orb) this.parts.orb.rotation.y += dt * 2
+    }
+    this.player.position.set(p.x, p.y, p.z)
+
+    // ---- camera ----
+    const cp = this.camPitch
+    const horiz = Math.cos(cp) * this.camDist
+    const desired = new THREE.Vector3(
+      p.x + Math.sin(this.camYaw) * horiz,
+      p.y + 1.55 + Math.sin(cp) * this.camDist,
+      p.z + Math.cos(this.camYaw) * horiz
+    )
+    desired.y = Math.max(desired.y, terrainHeight(desired.x, desired.z) + 1.1)
+    this.camera.position.lerp(desired, Math.min(1, dt * 7))
+    this.camLookAt.lerp(new THREE.Vector3(p.x, p.y + 1.4, p.z), Math.min(1, dt * 9))
+    this.camera.lookAt(this.camLookAt)
+
+    // shadow follow
+    if (this.moonLight) {
+      this.moonLight.position.copy(p).add(this.moonOffset)
+      this.moonLight.target.position.copy(p)
+      this.moonLight.target.updateMatrixWorld()
+      this.scene.add(this.moonLight.target)
+    }
+
+    // ---- mobs ----
+    for (const m of this.mobs) {
+      if (!m.alive) {
+        m.respawn -= dt
+        if (m.respawn <= 0) {
+          m.alive = true
+          m.hp = m.maxHp
+          m.group.visible = true
+          m.group.position.copy(m.spawn)
+          m.hpBar.scale.x = m.barW
+          m.hpBar.position.x = 0
+          m.state = 'idle'
+        }
+        continue
+      }
+      const mp = m.group.position
+      const dPlayer = Math.hypot(mp.x - p.x, mp.z - p.z)
+      const aggroR = m.isBoss ? 16 : m.def.aggro
+      if (m.hitFlash > 0) {
+        m.hitFlash -= dt
+        m.group.scale.setScalar(m.def.scale * (1 + m.hitFlash * 0.7))
+      }
+
+      if (this.dead) {
+        m.state = 'idle'
+      } else if (dPlayer < aggroR) {
+        m.state = 'chase'
+      } else if (m.state === 'chase' && dPlayer > aggroR * 1.9) {
+        m.state = 'return'
+      }
+
+      if (m.state === 'chase') {
+        const atkRange = m.def.atkRange || 2.0
+        if (dPlayer > atkRange) {
+          const dx = (p.x - mp.x) / dPlayer
+          const dz = (p.z - mp.z) / dPlayer
+          const sp2 = m.def.speed
+          mp.x += dx * sp2 * dt
+          mp.z += dz * sp2 * dt
+          mp.y = terrainHeight(mp.x, mp.z)
+          m.group.rotation.y = Math.atan2(dx, dz)
+          m.walkPhase += dt * 7
+          this.animMob(m, dt, 1)
+        } else {
+          this.animMob(m, dt, 0)
+          m.atkTimer -= dt
+          if (m.atkTimer <= 0) {
+            m.atkTimer = m.def.atkCd || 1.6
+            const dmg = Math.round(m.def.atk * (0.85 + Math.random() * 0.4))
+            this.opts.onPlayerHit?.({ amount: dmg, from: m.name })
+            sfx.playerHurt()
+            if (m.parts && m.parts.tail) m.parts.tail.rotation.x = -1.4
+          }
+        }
+      } else if (m.state === 'return') {
+        const dx = m.spawn.x - mp.x
+        const dz = m.spawn.z - mp.z
+        const d = Math.hypot(dx, dz)
+        if (d < 0.6) m.state = 'idle'
+        else {
+          mp.x += (dx / d) * m.def.speed * 0.8 * dt
+          mp.z += (dz / d) * m.def.speed * 0.8 * dt
+          mp.y = terrainHeight(mp.x, mp.z)
+          m.group.rotation.y = Math.atan2(dx, dz)
+          m.walkPhase += dt * 6
+          this.animMob(m, dt, 1)
+        }
+        if (m.hp < m.maxHp) {
+          m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.05 * dt)
+          m.hpBar.scale.x = m.barW * (m.hp / m.maxHp)
+        }
+      } else {
+        // idle wander
+        m.wanderTimer -= dt
+        if (m.wanderTimer <= 0) {
+          m.wanderTimer = 2.5 + Math.random() * 4
+          const a = Math.random() * TAU
+          m.moveDir.set(Math.cos(a), 0, Math.sin(a))
+          m.wanderActive = Math.random() > 0.35
+        }
+        if (m.wanderActive && m.moveDir.length() > 0) {
+          const nx = mp.x + m.moveDir.x * m.def.speed * 0.35 * dt
+          const nz = mp.z + m.moveDir.z * m.def.speed * 0.35 * dt
+          if (Math.hypot(nx - m.spawn.x, nz - m.spawn.z) < 12) {
+            mp.x = nx
+            mp.z = nz
+            mp.y = terrainHeight(nx, nz)
+            m.group.rotation.y = Math.atan2(m.moveDir.x, m.moveDir.z)
+            m.walkPhase += dt * 5
+            this.animMob(m, dt, 0.6)
+          }
+        } else {
+          this.animMob(m, dt, 0)
+        }
+      }
+    }
+
+    // ---- target ring ----
+    const nt = this.findTarget(6)
+    if (nt) {
+      this.targetMob = nt
+      this.targetRing.visible = true
+      const rr = nt.isBoss ? 1.9 : 0.95
+      this.targetRing.scale.setScalar(rr)
+      this.targetRing.position.set(nt.group.position.x, nt.group.position.y + 0.05, nt.group.position.z)
+      this.targetRing.rotation.z += dt * 0.8
+    } else {
+      this.targetMob = null
+      this.targetRing.visible = false
+    }
+
+    // ---- npc idle ----
+    this.npcs?.forEach((n) => {
+      n.ring.material.opacity = 0.3 + Math.sin(this.elapsed * 2 + n.x) * 0.15
+      n.group.position.y = terrainHeight(n.x, n.z) + 0.1 + Math.sin(this.elapsed * 1.4 + n.z) * 0.04
+    })
+
+    // ---- remote players ----
+    this.remote.forEach((r) => {
+      r.group.position.lerp(new THREE.Vector3(r.target.x, terrainHeight(r.target.x, r.target.z), r.target.z), Math.min(1, dt * 6))
+      r.group.rotation.y += ((r.targetRot - r.group.rotation.y + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 8)
+    })
+
+    // ---- particles ----
+    if (this.petals) {
+      const arr = this.petals.geometry.attributes.position.array
+      for (let i = 0; i < this.petalData.length; i++) {
+        const d = this.petalData[i]
+        arr[i * 3 + 1] -= d.vy * dt
+        arr[i * 3] += Math.sin(this.elapsed * d.swaySpd + d.sway) * dt * 0.9
+        if (arr[i * 3 + 1] < -1) {
+          arr[i * 3 + 1] = 44
+          arr[i * 3] = p.x + (Math.random() - 0.5) * 120
+          arr[i * 3 + 2] = p.z + (Math.random() - 0.5) * 120
+        }
+      }
+      this.petals.geometry.attributes.position.needsUpdate = true
+    }
+    if (this.fireflies) {
+      const arr = this.fireflies.geometry.attributes.position.array
+      for (let i = 0; i < this.fireflyData.length; i++) {
+        const f = this.fireflyData[i]
+        arr[i * 3 + 1] = f.base + Math.sin(this.elapsed * f.spd + f.t) * 0.7
+      }
+      this.fireflies.geometry.attributes.position.needsUpdate = true
+    }
+    if (this.waterMat) this.waterMat.uniforms.uTime.value = this.elapsed
+    if (this.waterfallMat) this.waterfallMat.uniforms.uTime.value = this.elapsed
+    if (this.starField) this.starField.rotation.y += dt * 0.004
+
+    // ---- sanitize (guard against undefined coords) ----
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) {
+      if (!Number.isFinite(p.x)) p.x = 0
+      if (!Number.isFinite(p.z)) p.z = 16
+      if (!Number.isFinite(p.y)) p.y = terrainHeight(p.x, p.z) + 0.1
+      this.player.position.set(p.x, p.y, p.z)
+    }
+
+    // ---- emit position ----
+    this.posAcc += dt
+    if (this.posAcc > 0.12) {
+      this.posAcc = 0
+      this.opts.onPos?.({
+        x: +p.x.toFixed(2),
+        y: +p.y.toFixed(2),
+        z: +p.z.toFixed(2),
+        rot: +this.player.rotation.y.toFixed(2),
+      })
+    }
+  }
+
+  animMob(m, dt, amount) {
+    if (!m.parts) return
+    const s = Math.sin(m.walkPhase) * amount
+    if (m.parts.tail) m.parts.tail.rotation.x = -0.85 + s * 0.2
+    if (m.parts.aura) m.parts.aura.rotation.z += dt * 0.5
+    if (amount > 0.5) m.group.position.y = terrainHeight(m.group.position.x, m.group.position.z) + Math.abs(s) * 0.06
+  }
+
+  respawnPlayer() {
+    this.dead = false
+    this.player.position.set(0, terrainHeight(0, 16) + 0.1, 16)
+  }
+
+  setDead(v) {
+    this.dead = v
+  }
+
+  dispose() {
+    this.disposed = true
+    cancelAnimationFrame(this.raf)
+    window.removeEventListener('resize', this.onResize)
+    window.removeEventListener('pointermove', this.onMove)
+    window.removeEventListener('pointerup', this.onUp)
+    window.removeEventListener('keydown', this.onKeyDown)
+    window.removeEventListener('keyup', this.onKeyUp)
+    this.canvas.removeEventListener('pointerdown', this.onDown)
+    this.canvas.removeEventListener('wheel', this.onWheel)
+    this.canvas.removeEventListener('touchstart', this.onTouchStart)
+    this.canvas.removeEventListener('touchmove', this.onTouchMove)
+    this.canvas.removeEventListener('touchend', this.onTouchEnd)
+    this.scene.traverse((o) => {
+      if (o.geometry) o.geometry.dispose()
+      if (o.material) {
+        if (Array.isArray(o.material)) o.material.forEach((mm) => mm.dispose())
+        else o.material.dispose()
+      }
+    })
+    this.renderer.dispose()
+  }
+}
