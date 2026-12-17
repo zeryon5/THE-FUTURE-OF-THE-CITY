@@ -76,9 +76,9 @@ export class GameEngine {
   initScene() {
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color('#071321')
-    this.scene.fog = new THREE.FogExp2('#10283d', 0.0085)
+    this.scene.fog = new THREE.FogExp2('#10283d', 0.0019)
 
-    this.camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 640)
+    this.camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 2200)
     this.camera.position.set(0, 8, 20)
 
     this.scene.add(new THREE.HemisphereLight('#a9dfff', '#14263a', 1.15))
