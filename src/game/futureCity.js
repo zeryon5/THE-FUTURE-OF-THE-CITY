@@ -128,6 +128,100 @@ export function buildFutureCity(scene, colliders, quality = 'high') {
     traffic.push({ car, axis, lane, offset: i / trafficCount * 360, speed: 8 + i % 4 * 2 })
   }
 
+  // Tokyo identity: sakura avenues, a vermilion torii gate and a compact temple.
+  const bark = standard('#624044', '#180b12', 0.05, 0.12)
+  const blossomMats = [
+    standard('#ffb7d4', '#ff6fae', 0.75, 0.08),
+    standard('#ffd4e5', '#ff9fc8', 0.55, 0.08),
+    standard('#f48fbd', '#ed4f9b', 0.7, 0.08),
+  ]
+  const sakuraTrees = []
+  const treePositions = []
+  for (let i = 0; i < 30; i++) {
+    const side = i % 2 ? 1 : -1
+    const laneIndex = Math.floor(i / 2)
+    const x = side * (18 + (laneIndex % 5) * 3.2)
+    const z = -150 + laneIndex * 20
+    if (Math.hypot(x, z) < 27) continue
+    treePositions.push([x, z])
+    const tree = new THREE.Group()
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 5.8, 8), bark)
+    trunk.position.y = 2.9
+    tree.add(trunk)
+    for (let b = 0; b < 5; b++) {
+      const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.7, 6), bark)
+      branch.position.set(Math.cos(b * 1.25) * 0.8, 4.2 + (b % 2) * 0.45, Math.sin(b * 1.25) * 0.8)
+      branch.rotation.z = Math.cos(b * 1.25) * 0.65
+      branch.rotation.x = Math.sin(b * 1.25) * 0.65
+      tree.add(branch)
+    }
+    for (let k = 0; k < 9; k++) {
+      const cluster = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15 + (k % 3) * 0.22, 1), blossomMats[k % 3])
+      cluster.position.set(Math.cos(k * 2.4) * (0.9 + k % 2), 5.1 + Math.sin(k * 1.7) * 1.05, Math.sin(k * 2.4) * (0.9 + k % 2))
+      cluster.scale.y = 0.72
+      tree.add(cluster)
+    }
+    tree.position.set(x, terrainHeight(x, z), z)
+    scene.add(tree)
+    sakuraTrees.push(tree)
+  }
+
+  // A Japanese shrine gate and lantern-lit garden near the eastern park.
+  const shrine = new THREE.Group()
+  const vermilion = standard('#bd2639', '#6f071b', 0.25, 0.28)
+  const gatePostGeo = new THREE.CylinderGeometry(0.42, 0.52, 8, 12)
+  for (const x of [-5.5, 5.5]) {
+    const post = new THREE.Mesh(gatePostGeo, vermilion)
+    post.position.set(x, 4, 0)
+    shrine.add(post)
+  }
+  const crossbar = new THREE.Mesh(new THREE.BoxGeometry(16, 0.75, 1.2), vermilion)
+  crossbar.position.y = 8
+  shrine.add(crossbar)
+  const topBeam = new THREE.Mesh(new THREE.BoxGeometry(18, 0.6, 1.8), dark)
+  topBeam.position.y = 8.8
+  shrine.add(topBeam)
+  const plaque = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.6, 0.35), amber)
+  plaque.position.set(0, 6.9, 0.8)
+  shrine.add(plaque)
+  shrine.position.set(112, terrainHeight(112, -34), -34)
+  scene.add(shrine)
+
+  const lanterns = []
+  for (let i = 0; i < 12; i++) {
+    const x = 96 + (i % 6) * 6
+    const z = -52 + Math.floor(i / 6) * 34
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 2.3, 7), dark)
+    post.position.set(x, terrainHeight(x, z) + 1.15, z)
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.1, 1.05), amber)
+    lamp.position.set(x, terrainHeight(x, z) + 2.55, z)
+    scene.add(post, lamp)
+    lanterns.push(lamp)
+    if (quality === 'high') {
+      const glow = new THREE.PointLight('#ffad69', 0.65, 8)
+      glow.position.copy(lamp.position)
+      scene.add(glow)
+    }
+  }
+
+  // Falling cherry-blossom petals: lightweight point particles, animated every frame.
+  const petalCount = quality === 'high' ? 520 : 180
+  const petalPositions = new Float32Array(petalCount * 3)
+  const petalData = []
+  for (let i = 0; i < petalCount; i++) {
+    petalPositions[i * 3] = (Math.random() - 0.5) * 260
+    petalPositions[i * 3 + 1] = 3 + Math.random() * 34
+    petalPositions[i * 3 + 2] = (Math.random() - 0.5) * 300
+    petalData.push({ fall: 1.1 + Math.random() * 1.8, sway: Math.random() * Math.PI * 2, drift: 0.35 + Math.random() * 0.9 })
+  }
+  const petalGeometry = new THREE.BufferGeometry()
+  petalGeometry.setAttribute('position', new THREE.BufferAttribute(petalPositions, 3))
+  const petalPoints = new THREE.Points(petalGeometry, new THREE.PointsMaterial({
+    color: '#ffb5d2', size: quality === 'high' ? 0.34 : 0.27,
+    transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true,
+  }))
+  scene.add(petalPoints)
+
   // Floating holographic signs and luminous street lamps.
   const signs = []
   for (let i = 0; i < 10; i++) {
@@ -157,7 +251,22 @@ export function buildFutureCity(scene, colliders, quality = 'high') {
     }
   }
 
-  const update = (time) => {
+  const update = (time, dt = 0.016) => {
+    const positions = petalGeometry.attributes.position.array
+    for (let i = 0; i < petalCount; i++) {
+      const p = petalData[i]
+      positions[i * 3 + 1] -= p.fall * dt
+      positions[i * 3] += Math.sin(time * p.drift + p.sway) * dt * 1.25
+      positions[i * 3 + 2] += Math.cos(time * p.drift * 0.7 + p.sway) * dt * 0.45
+      if (positions[i * 3 + 1] < 0) {
+        positions[i * 3] = (Math.random() - 0.5) * 260
+        positions[i * 3 + 1] = 30 + Math.random() * 12
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 300
+      }
+    }
+    petalGeometry.attributes.position.needsUpdate = true
+    sakuraTrees.forEach((tree, i) => { tree.rotation.z = Math.sin(time * 0.45 + i) * 0.018 })
+    lanterns.forEach((lamp, i) => { lamp.material.emissiveIntensity = 1.1 + Math.sin(time * 2.2 + i) * 0.25 })
     halo.rotation.z = time * 0.28
     crystal.rotation.y = time * 0.55
     crystal.position.y = 20 + Math.sin(time * 1.7) * 0.5
@@ -174,5 +283,5 @@ export function buildFutureCity(scene, colliders, quality = 'high') {
     signs.forEach((sign, i) => { sign.material.opacity = 0.75 + Math.sin(time * 2 + i) * 0.2; sign.material.transparent = true })
     bulbs.forEach((bulb, i) => bulb.scale.setScalar(0.9 + Math.sin(time * 2.4 + i) * 0.12))
   }
-  return { update, towers, traffic }
+  return { update, towers, traffic, sakuraTrees, petalPoints }
 }
