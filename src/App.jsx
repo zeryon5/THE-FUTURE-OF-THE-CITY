@@ -60,7 +60,11 @@ export default function App() {
       step('Đang khôi phục nhân vật...')
       try {
         const fresh = await refreshAuth()
-        const rec = fresh?.record || u
+        if (!fresh?.record) {
+          if (alive) setScreen('auth')
+          return
+        }
+        const rec = fresh.record
         setUser(rec)
         const p = await getMyPlayer(rec.id)
         if (p) {
