@@ -167,19 +167,19 @@ export default function CharacterCreate() {
   const c = CLASSES[cls]
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-y-auto">
+    <div className="character-create-screen relative flex h-full w-full flex-col overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,#552070_0%,#1c0b2e_50%,#07020f_100%)]" />
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6">
-        <div className="mb-4 text-center">
+      <div className="character-create-content relative z-10 mx-auto flex w-full max-w-7xl min-h-0 flex-1 flex-col px-4 py-4">
+        <div className="character-create-heading mb-3 shrink-0 text-center">
           <p className="text-[10px] uppercase tracking-[0.5em] text-fuchsia-200/50">Bước 2 / 2</p>
           <h1 className="mt-1 font-display text-2xl font-black">
             <span className="grad-text">Tạo Nhân Vật</span>
           </h1>
         </div>
 
-        <div className="grid flex-1 gap-5 md:grid-cols-[1fr_1.1fr]">
+        <div className="character-create-layout grid min-h-0 flex-1 gap-4 md:grid-cols-[0.95fr_1.05fr]">
           {/* preview */}
-          <div className="glass-panel relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-3xl p-4">
+          <div className="character-preview glass-panel relative flex min-h-[300px] min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-4">
             <div className="flex items-center justify-between">
               <span className="hud-chip" style={{ borderColor: c.color + '88', color: c.color }}>
                 {c.name}
@@ -192,14 +192,14 @@ export default function CharacterCreate() {
               alt=""
               className="pointer-events-none absolute inset-x-0 bottom-0 h-[78%] w-full object-cover object-top opacity-45 [mask-image:linear-gradient(to_top,transparent_2%,black_45%)]"
             />
-            <div ref={holderRef} className="relative z-10 h-[300px] w-full">
+            <div ref={holderRef} className="character-preview-canvas relative z-10 min-h-[180px] w-full flex-1">
               <canvas ref={canvasRef} className="h-full w-full touch-none" />
             </div>
             <p className="rounded-xl bg-black/25 px-3 py-2 text-[11px] leading-relaxed text-fuchsia-100/60">{c.desc}</p>
           </div>
 
           {/* options */}
-          <div className="space-y-4">
+          <div className="character-options no-scrollbar min-h-0 space-y-4 overflow-y-auto pr-1">
             <div>
               <label className="panel-title mb-2 block">Tên nhân vật</label>
               <input
@@ -213,14 +213,14 @@ export default function CharacterCreate() {
 
             <div>
               <label className="panel-title mb-2 block">Chọn môn phái</label>
-              <div className="grid gap-2.5">
+              <div className="character-class-list grid gap-2.5">
                 {Object.values(CLASSES).map((k) => {
                   const active = k.id === cls
                   return (
                     <button
                       key={k.id}
                       onClick={() => setCls(k.id)}
-                      className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition ${
+                      className={`character-class-option flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition ${
                         active
                           ? 'border-fuchsia-300/80 bg-gradient-to-r from-fuchsia-500/25 to-purple-600/15 shadow-[0_0_24px_-6px_rgba(230,120,255,0.8)]'
                           : 'border-white/10 bg-white/[0.03] hover:border-fuchsia-300/40'
@@ -263,7 +263,7 @@ export default function CharacterCreate() {
 
             {err && <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-200">{err}</p>}
 
-            <button onClick={start} disabled={busy} className="btn-mystic flex w-full items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-60">
+            <button onClick={start} disabled={busy} className="character-start-button btn-mystic flex w-full items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-60">
               {busy ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />}
               {busy ? 'Đang tạo nhân vật...' : 'Bắt đầu hành trình'}
             </button>
