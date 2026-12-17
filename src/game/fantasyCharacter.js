@@ -10,7 +10,7 @@ const addMesh = (parent, geo, material, pos=[0,0,0], scale=[1,1,1], rot=[0,0,0])
 }
 const capsule = (r, len) => new THREE.CapsuleGeometry(r, len, 5, 10)
 
-export function buildFantasyCharacter() {
+export function buildFantasyCharacter({ classId = 'swordsman' } = {}) {
   const root = new THREE.Group()
   const rig = { root }
   const skin = M('#f6d9d9', 0, .82), hair = M('#d8c5ef', .18, .42), hairShade = M('#9c7ac5', .2, .48)
@@ -54,6 +54,36 @@ export function buildFantasyCharacter() {
     // flowing sleeve
     addMesh(shoulder,new THREE.ConeGeometry(.11,.48,8,1,true),lilac,[s*.015,-.31,-.015],[1,1,.7],[0,0,s*.08]).material.side=THREE.DoubleSide
   }
+  // Class-specific starter weapon, attached to the right hand so it follows the rig.
+  const weapon = new THREE.Group()
+  weapon.name = 'starter-weapon'
+  const weaponMetal = M('#dce4ff', .86, .2)
+  const weaponDark = M('#39284f', .55, .3)
+  if (classId === 'mage') {
+    addMesh(weapon, new THREE.CylinderGeometry(.018,.025,.82,10), weaponDark, [0,.34,0])
+    addMesh(weapon, new THREE.TorusGeometry(.09,.012,8,24), gold, [0,.76,0])
+    addMesh(weapon, new THREE.OctahedronGeometry(.105), gem, [0,.88,0], [1,1.25,1])
+    addMesh(weapon, new THREE.SphereGeometry(.035,12,10), M('#ffffff',.1,.12), [0,.91,.075])
+  } else if (classId === 'archer') {
+    const bow = addMesh(weapon, new THREE.TorusGeometry(.28,.018,8,24,Math.PI*1.05), gold, [0,.3,0], [1,1.35,1], [0,0,-Math.PI*.52])
+    bow.rotation.z = -Math.PI*.52
+    addMesh(weapon, new THREE.CylinderGeometry(.003,.003,.74,5), ivory, [0,.3,.012])
+    addMesh(weapon, new THREE.CylinderGeometry(.012,.012,.13,8), weaponDark, [0,.3,.018])
+  } else {
+    addMesh(weapon, new THREE.BoxGeometry(.055,.72,.025), weaponMetal, [0,.48,0], [1,.9,1], [0,0,-.08])
+    addMesh(weapon, new THREE.ConeGeometry(.045,.2,4), weaponMetal, [0,.94,0], [1,1,1], [0,0,Math.PI])
+    addMesh(weapon, new THREE.CylinderGeometry(.025,.025,.19,8), gold, [0,.08,0])
+    addMesh(weapon, new THREE.BoxGeometry(.2,.035,.045), gold, [0,.15,0])
+    addMesh(weapon, new THREE.SphereGeometry(.045,12,10), gem, [0,.05,0])
+  }
+  const weaponHand = rig.handR
+  if (weaponHand) {
+    weapon.position.set(.015,-.16,.015)
+    weapon.rotation.z = classId === 'archer' ? -.12 : -.18
+    weaponHand.add(weapon)
+  }
+  rig.weapon = weapon
+
   // neck and head joint
   const neck=new THREE.Group(); neck.position.y=.48; torso.add(neck); rig.neck=neck
   addMesh(neck,new THREE.CylinderGeometry(.045,.052,.1,12),skin)
@@ -158,6 +188,10 @@ export function animateFantasyCharacter(parts, time, mode = 'idle') {
   if (parts.elbowR) parts.elbowR.rotation.x = attack ? -1.15 : moving ? -.22 : jump ? -.25 : -.04
   if (parts.handL) parts.handL.rotation.z = attack ? -.35 : moving ? Math.sin(phase) * .08 : Math.sin(time * 1.7) * .025
   if (parts.handR) parts.handR.rotation.z = attack ? .2 : moving ? -Math.sin(phase) * .08 : -Math.sin(time * 1.7) * .025
+  if (parts.weapon) {
+    parts.weapon.rotation.x = attack ? -1.25 + Math.sin(time * 18) * .08 : moving ? Math.sin(phase) * .08 : 0
+    parts.weapon.rotation.z = attack ? -.35 : 0
+  }
 
   if (parts.hipL) parts.hipL.rotation.x = moving ? swing * .52 : jump ? -.25 : attack ? -.12 : Math.sin(time * 1.4) * .012
   if (parts.hipR) parts.hipR.rotation.x = moving ? -swing * .52 : jump ? -.25 : attack ? .18 : -Math.sin(time * 1.4) * .012
