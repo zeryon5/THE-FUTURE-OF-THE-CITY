@@ -276,8 +276,73 @@ function makeFloatingIsland(scene, x, y, z, s) {
   scene.add(g)
 }
 
+
+function buildTokyoSkyline(scene, quality) {
+  // Procedural Tokyo skyline: shared materials and modest geometry counts for mobile.
+  const count = quality === 'high' ? 32 : 14
+  const towerMats = [
+    new THREE.MeshStandardMaterial({ color: '#17233f', roughness: 0.3, metalness: 0.72, emissive: '#07182b', emissiveIntensity: 0.28 }),
+    new THREE.MeshStandardMaterial({ color: '#252044', roughness: 0.34, metalness: 0.62, emissive: '#130b28', emissiveIntensity: 0.25 }),
+    new THREE.MeshStandardMaterial({ color: '#18364a', roughness: 0.28, metalness: 0.68, emissive: '#08202a', emissiveIntensity: 0.3 }),
+  ]
+  const neonMats = [
+    new THREE.MeshBasicMaterial({ color: '#55dcff' }),
+    new THREE.MeshBasicMaterial({ color: '#ff70d7' }),
+    new THREE.MeshBasicMaterial({ color: '#ffc77d' }),
+  ]
+  const seed = (n) => {
+    const v = Math.sin(n * 127.1 + 311.7) * 43758.5453
+    return v - Math.floor(v)
+  }
+
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU + (seed(i + 4) - 0.5) * 0.16
+    const radius = 76 + seed(i + 20) * 66
+    const x = Math.cos(a) * radius
+    const z = Math.sin(a) * radius
+    const width = 4 + seed(i + 40) * 4.8
+    const depth = 4 + seed(i + 60) * 4.8
+    const height = 14 + seed(i + 80) * (quality === 'high' ? 38 : 22)
+    const group = new THREE.Group()
+    const body = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), towerMats[i % towerMats.length])
+    body.position.y = height / 2
+    body.castShadow = quality === 'high'
+    body.receiveShadow = true
+    group.add(body)
+
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.07, height * 0.76, 0.05), neonMats[i % neonMats.length])
+    strip.position.set(width * 0.28, height * 0.53, depth / 2 + 0.035)
+    group.add(strip)
+    if (i % 3 === 0) {
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(width * 0.42, 1.1, depth * 0.42), neonMats[(i + 1) % neonMats.length])
+      crown.position.y = height + 0.55
+      group.add(crown)
+    }
+    group.position.set(x, terrainHeight(x, z) - 0.1, z)
+    group.rotation.y = a * 0.18
+    scene.add(group)
+  }
+
+  // Tokyo Tower-inspired landmark with a luminous observation ring.
+  const landmark = new THREE.Group()
+  const red = new THREE.MeshStandardMaterial({ color: '#e36a52', roughness: 0.32, metalness: 0.62, emissive: '#52121d', emissiveIntensity: 0.42 })
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 3.2, 32, 8), red)
+  tower.position.y = 16
+  landmark.add(tower)
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.16, 8, 48), new THREE.MeshBasicMaterial({ color: '#ff75d8' }))
+  ring.rotation.x = Math.PI / 2
+  ring.position.y = 10
+  landmark.add(ring)
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff0bd' }))
+  beacon.position.y = 32.4
+  landmark.add(beacon)
+  landmark.position.set(-108, terrainHeight(-108, -55), -55)
+  scene.add(landmark)
+}
+
 export function buildCity(scene, colliders, quality) {
   const m = cityMats()
+  buildTokyoSkyline(scene, quality)
 
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(22, 22.6, 0.5, 48), m.stone)
   plaza.position.y = -0.28
