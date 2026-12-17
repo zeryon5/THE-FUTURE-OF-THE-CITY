@@ -6,7 +6,7 @@ export default function Panel({ title, subtitle, icon: Icon, onClose, children, 
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} />
       <div
         className={`glass-panel relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl sm:max-h-[86vh] sm:rounded-3xl ${
-          wide ? 'sm:w-[720px]' : 'sm:w-[480px]'
+          wide ? 'sm:w-[min(1100px,96vw)]' : 'sm:w-[480px]'
         }`}
         style={{ animation: 'panelIn .28s cubic-bezier(.22,1,.36,1)' }}
       >
