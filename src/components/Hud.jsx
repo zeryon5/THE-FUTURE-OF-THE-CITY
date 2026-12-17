@@ -176,7 +176,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
 
       {/* ---------- bottom left: minimap + chat ---------- */}
-      <div className="absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
+      <div className="absolute right-3 top-[86px] flex flex-col items-end gap-1.5 sm:right-4 sm:top-[96px]">
         <div className="hidden max-w-[180px] space-y-0.5 text-right sm:block">
           {lastChat.map((m) => (
             <p key={m._k || m.id} className="truncate text-[9px] leading-tight text-fuchsia-100/55">
