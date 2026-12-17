@@ -32,7 +32,7 @@ function saveSession(d) {
   return { token: d.access_token, record: d.user, user: d.user }
 }
 export async function register(email, password, name) {
-  const d = await req('/auth/v1/signup', { method: 'POST', token: KEY, body: { email, password, data: { display_name: name || 'Đạo Hữu' } } })
+  const d = await req('/auth/v1/signup', { method: 'POST', body: { email, password, data: { display_name: name || 'Đạo Hữu' } } })
   if (d?.access_token && d?.user?.id) return saveSession(d)
   try { return await login(email, password) }
   catch (e) {
@@ -65,7 +65,7 @@ export async function updatePlayer(id, payload) {
   return first(await req(path('players', `id=eq.${encodeURIComponent(id)}&${sel()}`), { method: 'PATCH', body: { ...payload, updated_at: new Date().toISOString() }, prefer: 'return=representation' }))
 }
 export async function listOnlinePlayers() {
-  return (await req(path('players', `${sel('id,user_id,name,class,level,guild,x,z,online')}&online=eq.true&limit=40`))) || []
+  return (await req(path('online_players', `${sel('id,user_id,name,class,level,guild,x,z,online')}&limit=40`))) || []
 }
 export async function sendChat({ user, name, channel, text, guild }) {
   return first(await req(path('chat', sel()), { method: 'POST', body: { user_id: user, name, channel, text, guild: guild || '' }, prefer: 'return=representation' }))
