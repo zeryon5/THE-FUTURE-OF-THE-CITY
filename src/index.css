@@ -51,6 +51,22 @@
   * {
     @apply border-border;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  html, body, #root, button, a {
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  body, #root {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   html,
@@ -300,4 +316,10 @@
   .crit-number {
     font-size: 20px;
   }
+}
+
+
+/* Mobile MMORPG: landscape-first, no accidental double-tap zoom */
+@media (max-width: 900px) and (orientation: landscape) {
+  html, body, #root { width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
 }
