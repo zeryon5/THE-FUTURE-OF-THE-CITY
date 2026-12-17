@@ -302,7 +302,7 @@ export default function Game() {
   const AtkPanel = s.panel ? PANELS[s.panel] : null
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#0b0414]">
+    <div className="tfc-game-world fixed inset-0 overflow-hidden bg-[#080513]"><div className="pointer-events-none absolute inset-0 z-[2]" style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(139,45,210,.16), transparent 55%), linear-gradient(180deg, rgba(12,5,28,.12), transparent 35%, rgba(8,3,20,.2))" }} /><div className="pointer-events-none absolute right-4 top-3 z-[3] hidden sm:block text-right" style={{ textShadow: "0 0 14px rgba(195,95,255,.8)" }}><p className="text-[10px] font-black tracking-[.28em] text-fuchsia-100/65">THE FUTURE</p><p className="text-[9px] tracking-[.35em] text-violet-200/45">OF THE CITY</p></div>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full touch-none" />
 
       {/* hit flash */}
