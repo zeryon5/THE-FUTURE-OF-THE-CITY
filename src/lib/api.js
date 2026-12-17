@@ -1,219 +1,96 @@
-// ============================================================
-// API layer — PocketBase REST (same-origin /api)
-// ============================================================
-
-const BASE = (import.meta.env.VITE_API_URL || 'https://the-future-of-the-city-api.onrender.com').replace(/\\/$/, '') + '/api'
-const TOKEN_KEY = 'hn4d_token'
-const USER_KEY = 'hn4d_user'
+// Supabase Auth + REST API for THE FUTURE OF THE CITY.
+const URL = (import.meta.env.VITE_SUPABASE_URL || 'https://jjhdpkyvcgahfippznnm.supabase.co').replace(/\/$/, '')
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ZbZqUUvOLMsBP2ivPuovXA_v47kVvC8'
+const TK = 'hn4d_token', RK = 'hn4d_refresh_token', UK = 'hn4d_user'
+const read = (k) => { try { return localStorage.getItem(k) || '' } catch { return '' } }
+const write = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k) } catch {} }
+const parse = (s) => { try { return s ? JSON.parse(s) : null } catch { return null } }
 
 export const auth = {
-  getToken() {
-    try {
-      return localStorage.getItem(TOKEN_KEY) || ''
-    } catch {
-      return ''
-    }
-  },
-  getUser() {
-    try {
-      const raw = localStorage.getItem(USER_KEY)
-      return raw ? JSON.parse(raw) : null
-    } catch {
-      return null
-    }
-  },
-  save(token, user) {
-    try {
-      if (token) localStorage.setItem(TOKEN_KEY, token)
-      if (user) localStorage.setItem(USER_KEY, JSON.stringify(user))
-    } catch {
-      /* ignore */
-    }
-  },
-  clear() {
-    try {
-      localStorage.removeItem(TOKEN_KEY)
-      localStorage.removeItem(USER_KEY)
-    } catch {
-      /* ignore */
-    }
-  },
+  getToken: () => read(TK), getRefreshToken: () => read(RK), getUser: () => parse(read(UK)),
+  save(token, user, refresh) { write(TK, token); write(UK, JSON.stringify(user)); if (refresh) write(RK, refresh) },
+  clear() { write(TK, ''); write(RK, ''); write(UK, '') },
 }
 
-function headers(extra = {}) {
-  const h = { 'Content-Type': 'application/json', ...extra }
-  const t = auth.getToken()
-  if (t) h.Authorization = t
-  return h
-}
-
-async function req(path, options = {}) {
-  const res = await fetch(BASE + path, {
-    ...options,
-    headers: headers(options.headers || {}),
-  })
-  const text = await res.text()
-  let data = null
-  try {
-    data = text ? JSON.parse(text) : null
-  } catch {
-    data = { raw: text }
-  }
+async function req(path, { method = 'GET', body, token, prefer } = {}) {
+  const headers = { apikey: KEY, Authorization: `Bearer ${token || auth.getToken() || KEY}`, 'Content-Type': 'application/json' }
+  if (prefer) headers.Prefer = prefer
+  let res
+  try { res = await fetch(URL + path, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }) }
+  catch { throw new Error('Không kết nối được Supabase. Kiểm tra mạng và Project URL.') }
+  const raw = await res.text()
+  const data = parse(raw) || (raw ? { message: raw } : null)
   if (!res.ok) {
-    const msg =
-      data?.message ||
-      data?.data?.message ||
-      (res.status === 401 ? 'Phiên đăng nhập đã hết hạn' : `Lỗi máy chủ (${res.status})`)
-    const err = new Error(msg)
-    err.status = res.status
-    err.data = data
-    throw err
+    const e = new Error(data?.msg || data?.message || data?.error_description || data?.hint || `Supabase lỗi ${res.status}`)
+    e.status = res.status; e.data = data; throw e
   }
   return data
 }
-
-// ---------------- AUTH ----------------
+function saveSession(d) {
+  if (!d?.access_token || !d?.user?.id) throw new Error('Supabase chưa trả phiên đăng nhập hợp lệ. Kiểm tra xác minh email trong Supabase Auth.')
+  auth.save(d.access_token, d.user, d.refresh_token)
+  return { token: d.access_token, record: d.user, user: d.user }
+}
 export async function register(email, password, name) {
-  await req('/collections/users/records', {
-    method: 'POST',
-    body: JSON.stringify({ email, password, passwordConfirm: password, name }),
-  })
-  return login(email, password)
-}
-
-export async function login(identity, password) {
-  const data = await req('/collections/users/auth-with-password', {
-    method: 'POST',
-    body: JSON.stringify({ identity, password }),
-  })
-
-  // A successful HTTP response can still contain an empty or invalid body.
-  // Never access token/record until the auth payload has been validated.
-  if (!data || typeof data !== 'object') {
-    throw new Error('Máy chủ xác thực không trả dữ liệu. Kiểm tra lại địa chỉ API và máy chủ game.')
+  const d = await req('/auth/v1/signup', { method: 'POST', token: KEY, body: { email, password, data: { display_name: name || 'Đạo Hữu' } } })
+  if (d?.access_token && d?.user?.id) return saveSession(d)
+  try { return await login(email, password) }
+  catch (e) {
+    if (/email not confirmed|confirm your email/i.test(e.message)) throw new Error('Tài khoản đã tạo. Hãy xác minh email rồi quay lại đăng nhập.')
+    throw e
   }
-  if (typeof data.token !== 'string' || !data.token || !data.record || !data.record.id) {
-    const detail = data.message || data.error || data.raw
-    throw new Error(
-      typeof detail === 'string' && detail
-        ? detail
-        : 'Máy chủ chưa trả token đăng nhập. API xác thực chưa hoạt động đúng.'
-    )
-  }
-
-  auth.save(data.token, data.record)
-  return data
 }
-
-export function logout() {
-  auth.clear()
+export async function login(email, password) {
+  return saveSession(await req('/auth/v1/token?grant_type=password', { method: 'POST', token: KEY, body: { email: email.trim().toLowerCase(), password } }))
 }
-
+export function logout() { auth.clear() }
 export async function refreshAuth() {
-  const t = auth.getToken()
-  if (!t) return null
-  try {
-    const data = await req('/collections/users/auth-refresh', { method: 'POST' })
-    if (!data || typeof data.token !== 'string' || !data.token || !data.record) {
-      auth.clear()
-      return null
-    }
-    auth.save(data.token, data.record)
-    return data
-  } catch {
-    auth.clear()
-    return null
-  }
+  const refresh_token = auth.getRefreshToken()
+  if (!refresh_token) { auth.clear(); return null }
+  try { return saveSession(await req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', token: KEY, body: { refresh_token } })) }
+  catch { auth.clear(); return null }
 }
+const path = (table, query = '') => `/rest/v1/${table}${query ? '?' + query : ''}`
+const sel = (fields = '*') => 'select=' + encodeURIComponent(fields)
+const first = (d) => Array.isArray(d) ? d[0] || null : d
 
-// ---------------- PLAYERS (save data) ----------------
 export async function getMyPlayer(userId) {
-  const data = await req(
-    `/collections/players/records?filter=${encodeURIComponent(`user="${userId}"`)}&perPage=1&fields=id,user,name,class,level,exp,gold,gems,stats,equipment,inventory,quests,x,z,guild,playtime,created,updated`
-  )
-  return data.items?.[0] || null
+  return first(await req(path('players', `${sel()}&user_id=eq.${encodeURIComponent(userId)}&limit=1`)))
 }
-
 export async function createPlayer(payload) {
-  return req('/collections/players/records', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  })
+  const { user, ...rest } = payload
+  return first(await req(path('players', sel()), { method: 'POST', body: { ...rest, user_id: user }, prefer: 'return=representation' }))
 }
-
 export async function updatePlayer(id, payload) {
-  return req(`/collections/players/records/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify(payload),
-  })
+  return first(await req(path('players', `id=eq.${encodeURIComponent(id)}&${sel()}`), { method: 'PATCH', body: { ...payload, updated_at: new Date().toISOString() }, prefer: 'return=representation' }))
 }
-
 export async function listOnlinePlayers() {
-  const data = await req(
-    '/collections/players/records?perPage=40&sort=-updated&fields=id,name,class,level,guild,x,z,online'
-  )
-  return data.items || []
+  return (await req(path('players', `${sel('id,user_id,name,class,level,guild,x,z,online')}&online=eq.true&limit=40`))) || []
 }
-
-// ---------------- CHAT ----------------
 export async function sendChat({ user, name, channel, text, guild }) {
-  return req('/collections/chat/records', {
-    method: 'POST',
-    body: JSON.stringify({ user, name, channel, text, guild: guild || '' }),
-  })
+  return first(await req(path('chat', sel()), { method: 'POST', body: { user_id: user, name, channel, text, guild: guild || '' }, prefer: 'return=representation' }))
 }
-
 export async function listChat(limit = 40) {
-  const data = await req(
-    `/collections/chat/records?perPage=${limit}&sort=-created&fields=id,user,name,channel,text,guild,created`
-  )
-  return (data.items || []).slice().reverse()
+  const rows = await req(path('chat', `${sel('id,user_id,name,channel,text,guild,created_at')}&order=created_at.desc&limit=${Math.min(100, Math.max(1, limit))}`))
+  return (rows || []).reverse().map(x => ({ ...x, user: x.user_id, created: x.created_at }))
 }
-
 export async function listAdminLogs(limit = 30) {
-  const data = await req(`/collections/admin_logs/records?perPage=${limit}&sort=-created&fields=id,user,action,note,created`)
-  return data.items || []
+  return (await req(path('admin_logs', `${sel('id,user_id,action,note,created_at')}&order=created_at.desc&limit=${limit}`))) || []
 }
-
 export async function fetchChat(channel, guild) {
-  const filters = [`channel="${channel}"`]
-  if (channel === 'guild' && guild) filters.push(`guild="${guild}"`)
-  const data = await req(
-    `/collections/chat/records?perPage=40&sort=created&fields=id,name,channel,text,guild,created&filter=${encodeURIComponent(
-      filters.join(' && ')
-    )}`
-  )
-  return data.items || []
+  let q = `${sel('id,user_id,name,channel,text,guild,created_at')}&channel=eq.${encodeURIComponent(channel)}&order=created_at.asc&limit=40`
+  if (channel === 'guild' && guild) q += `&guild=eq.${encodeURIComponent(guild)}`
+  return ((await req(path('chat', q))) || []).map(x => ({ ...x, user: x.user_id, created: x.created_at }))
 }
-
-// ---------------- GUILDS ----------------
 export async function listGuilds() {
-  const data = await req('/collections/guilds/records?perPage=30&sort=-level&fields=id,name,owner,level,notice,members')
-  return data.items || []
+  return (await req(path('guilds', `${sel('id,name,owner,level,notice,members')}&order=level.desc&limit=30`))) || []
 }
-
 export async function createGuild({ name, owner, notice }) {
-  return req('/collections/guilds/records', {
-    method: 'POST',
-    body: JSON.stringify({ name, owner, notice, level: 1, members: 1 }),
-  })
+  return first(await req(path('guilds', sel()), { method: 'POST', body: { name, owner, notice, level: 1, members: 1 }, prefer: 'return=representation' }))
 }
-
 export async function updateGuild(id, payload) {
-  return req(`/collections/guilds/records/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify(payload),
-  })
+  return first(await req(path('guilds', `id=eq.${encodeURIComponent(id)}&${sel()}`), { method: 'PATCH', body: payload, prefer: 'return=representation' }))
 }
-
-// ---------------- ADMIN LOG ----------------
 export async function logAdmin({ user, action, note }) {
-  try {
-    await req('/collections/admin_logs/records', {
-      method: 'POST',
-      body: JSON.stringify({ user, action, note }),
-    })
-  } catch {
-    /* silent */
-  }
+  try { await req(path('admin_logs'), { method: 'POST', body: { user_id: user, action, note } }) } catch {}
 }
