@@ -49,9 +49,10 @@ export default function AuthScreen() {
       }
     } catch (ex) {
       const m = String(ex?.message || '')
+      const networkFailure = /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(m)
       setErr(
-        m.includes('Failed to fetch') || m.includes('Lỗi máy chủ')
-          ? 'Không kết nối được máy chủ, thử lại sau'
+        networkFailure
+          ? 'Máy chủ tài khoản chưa kết nối hoặc đang ngoại tuyến. Website hiện tải được, nhưng API đăng ký/đăng nhập chưa phản hồi.'
           : m || 'Có lỗi xảy ra'
       )
     } finally {
