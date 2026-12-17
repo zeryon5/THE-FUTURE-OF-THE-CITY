@@ -28,16 +28,28 @@ export function buildLunarElfCharacter(isRemote = false) {
     return mesh
   }
 
-  // Legs and heeled boots.
+  // Articulated leg rig: hip -> knee -> ankle. Visible geometry follows the joints.
+  const rigBones = []
   ;[-1, 1].forEach((side) => {
-    const leg = new THREE.Group()
-    leg.position.set(side * 0.105, 0.82, 0)
-    add(leg, new THREE.CapsuleGeometry(0.075, 0.48, 5, 10), skin, [0, -0.25, 0], [0.9, 1, 0.92])
-    add(leg, new THREE.CylinderGeometry(0.075, 0.09, 0.25, 12), pearl, [0, -0.62, 0.015])
-    add(leg, new THREE.SphereGeometry(0.09, 12, 10), pearl, [0, -0.75, 0.075], [1, 0.45, 1.45])
-    add(leg, new THREE.TorusGeometry(0.078, 0.012, 6, 16), gold, [0, -0.53, 0], [1, 1, 1], [Math.PI / 2, 0, 0])
-    root.add(leg)
-    parts[side < 0 ? 'legL' : 'legR'] = leg
+    const hip = new THREE.Bone()
+    hip.name = side < 0 ? 'Hip_L' : 'Hip_R'
+    hip.position.set(side * 0.105, 0.82, 0)
+    const knee = new THREE.Bone()
+    knee.name = side < 0 ? 'Knee_L' : 'Knee_R'
+    knee.position.set(0, -0.5, 0)
+    const ankle = new THREE.Bone()
+    ankle.name = side < 0 ? 'Ankle_L' : 'Ankle_R'
+    ankle.position.set(0, -0.22, 0)
+    hip.add(knee); knee.add(ankle); root.add(hip)
+    rigBones.push(hip, knee, ankle)
+    add(hip, new THREE.CapsuleGeometry(0.075, 0.48, 5, 10), skin, [0, -0.25, 0], [0.9, 1, 0.92])
+    add(knee, new THREE.SphereGeometry(0.071, 12, 10), skin, [0, 0, 0], [1, 0.9, 0.85])
+    add(knee, new THREE.CylinderGeometry(0.075, 0.09, 0.25, 12), pearl, [0, -0.12, 0.015])
+    add(ankle, new THREE.SphereGeometry(0.09, 12, 10), pearl, [0, -0.03, 0.075], [1, 0.45, 1.45])
+    add(knee, new THREE.TorusGeometry(0.078, 0.012, 6, 16), gold, [0, -0.04, 0], [1, 1, 1], [Math.PI / 2, 0, 0])
+    parts[side < 0 ? 'legL' : 'legR'] = hip
+    parts[side < 0 ? 'kneeL' : 'kneeR'] = knee
+    parts[side < 0 ? 'ankleL' : 'ankleR'] = ankle
   })
 
   // Fitted bodice, waist corset and jewel.
@@ -67,15 +79,28 @@ export function buildLunarElfCharacter(isRemote = false) {
     add(root, new THREE.TorusGeometry(0.075, 0.012, 6, 16), gold, [side * 0.17, 1.02, 0.01], [1, 1, 1], [Math.PI / 2, 0, 0])
   })
 
-  // Arms with decorative sleeves and wrist cuffs.
+  // Articulated arm rig: shoulder -> elbow -> wrist with visible joint caps.
   ;[-1, 1].forEach((side) => {
-    const arm = new THREE.Group()
-    arm.position.set(side * 0.22, 1.31, 0)
-    add(arm, new THREE.CapsuleGeometry(0.055, 0.33, 4, 9), skin, [side * 0.015, -0.21, 0])
-    add(arm, new THREE.ConeGeometry(0.105, 0.34, 8), pearl, [side * 0.025, -0.16, -0.015], [1, 1, 0.8], [0, 0, side * -0.12])
-    add(arm, new THREE.TorusGeometry(0.065, 0.014, 6, 14), gold, [0, -0.38, 0], [1, 1, 1], [Math.PI / 2, 0, 0])
-    root.add(arm)
-    parts[side < 0 ? 'armL' : 'armR'] = arm
+    const shoulder = new THREE.Bone()
+    shoulder.name = side < 0 ? 'Shoulder_L' : 'Shoulder_R'
+    shoulder.position.set(side * 0.22, 1.31, 0)
+    const elbow = new THREE.Bone()
+    elbow.name = side < 0 ? 'Elbow_L' : 'Elbow_R'
+    elbow.position.set(side * 0.01, -0.39, 0)
+    const wrist = new THREE.Bone()
+    wrist.name = side < 0 ? 'Wrist_L' : 'Wrist_R'
+    wrist.position.set(side * 0.01, -0.32, 0)
+    shoulder.add(elbow); elbow.add(wrist); root.add(shoulder)
+    rigBones.push(shoulder, elbow, wrist)
+    add(shoulder, new THREE.CapsuleGeometry(0.055, 0.33, 4, 9), skin, [0, -0.19, 0])
+    add(elbow, new THREE.SphereGeometry(0.052, 12, 10), skin, [0, 0, 0])
+    add(elbow, new THREE.CapsuleGeometry(0.047, 0.27, 4, 9), skin, [0, -0.14, 0])
+    add(elbow, new THREE.ConeGeometry(0.105, 0.34, 8), pearl, [side * 0.025, -0.13, -0.015], [1, 1, 0.8], [0, 0, side * -0.12])
+    add(wrist, new THREE.TorusGeometry(0.052, 0.012, 6, 14), gold, [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0])
+    add(wrist, new THREE.SphereGeometry(0.047, 10, 8), skin, [0, -0.055, 0.015])
+    parts[side < 0 ? 'armL' : 'armR'] = shoulder
+    parts[side < 0 ? 'elbowL' : 'elbowR'] = elbow
+    parts[side < 0 ? 'wristL' : 'wristR'] = wrist
   })
 
   // Neck, delicate face, large eyes and pointed elf ears.
@@ -132,6 +157,19 @@ export function buildLunarElfCharacter(isRemote = false) {
   head.add(flower)
   root.add(head)
   parts.head = head
+
+  // Spine and neck joints complete the named humanoid rig for future animation clips.
+  const pelvis = new THREE.Bone(); pelvis.name = 'Pelvis'; pelvis.position.set(0, 0.98, 0)
+  const spine = new THREE.Bone(); spine.name = 'Spine'; spine.position.set(0, 0.2, 0)
+  const chest = new THREE.Bone(); chest.name = 'Chest'; chest.position.set(0, 0.22, 0)
+  const neck = new THREE.Bone(); neck.name = 'Neck'; neck.position.set(0, 0.18, 0)
+  pelvis.add(spine); spine.add(chest); chest.add(neck); root.add(pelvis)
+  rigBones.push(pelvis, spine, chest, neck)
+  parts.pelvis = pelvis; parts.spine = spine; parts.chest = chest; parts.neck = neck
+  const skeleton = new THREE.Skeleton(rigBones)
+  skeleton.calculateInverses()
+  parts.skeleton = skeleton
+  root.userData.rig = { type: 'humanoid', bones: rigBones.map((bone) => bone.name), skeleton }
 
   // Small floating crystal and ground aura; keep combat hooks compatible.
   const weapon = new THREE.Group()
