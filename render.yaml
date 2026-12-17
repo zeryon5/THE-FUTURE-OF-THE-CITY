@@ -5,6 +5,7 @@ services:
     rootDir: backend
     plan: starter
     healthCheckPath: /api/health
-    envVars:
-      - key: PORT
-        value: 8080
+    disk:
+      name: city-api-data
+      mountPath: /pb/pb_data
+      sizeGB: 1
