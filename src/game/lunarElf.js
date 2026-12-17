@@ -163,13 +163,62 @@ export function buildLunarElfCharacter(isRemote = false) {
   const spine = new THREE.Bone(); spine.name = 'Spine'; spine.position.set(0, 0.2, 0)
   const chest = new THREE.Bone(); chest.name = 'Chest'; chest.position.set(0, 0.22, 0)
   const neck = new THREE.Bone(); neck.name = 'Neck'; neck.position.set(0, 0.18, 0)
-  pelvis.add(spine); spine.add(chest); chest.add(neck); root.add(pelvis)
-  rigBones.push(pelvis, spine, chest, neck)
-  parts.pelvis = pelvis; parts.spine = spine; parts.chest = chest; parts.neck = neck
+  const headBone = new THREE.Bone(); headBone.name = 'Head'; headBone.position.set(0, 0.12, 0)
+  pelvis.add(spine); spine.add(chest); chest.add(neck); neck.add(headBone); root.add(pelvis)
+  rigBones.push(pelvis, spine, chest, neck, headBone)
+  parts.pelvis = pelvis; parts.spine = spine; parts.chest = chest; parts.neck = neck; parts.headBone = headBone
+  root.updateMatrixWorld(true)
   const skeleton = new THREE.Skeleton(rigBones)
   skeleton.calculateInverses()
+
+  // Convert the existing procedural pieces into real Three.js SkinnedMeshes.
+  // Vertices blend between their two nearest humanoid joints; original meshes are hidden.
+  const sourceMeshes = []
+  root.traverse((node) => {
+    if (node.isMesh && node !== parts.aura && !weapon.children.includes(node)) sourceMeshes.push(node)
+  })
+  const inverseRoot = new THREE.Matrix4().copy(root.matrixWorld).invert()
+  const bonePositions = rigBones.map((bone) => {
+    const p = new THREE.Vector3()
+    bone.getWorldPosition(p)
+    return root.worldToLocal(p)
+  })
+  sourceMeshes.forEach((source) => {
+    const geometry = source.geometry.clone()
+    const toRoot = new THREE.Matrix4().multiplyMatrices(inverseRoot, source.matrixWorld)
+    geometry.applyMatrix4(toRoot)
+    const position = geometry.getAttribute('position')
+    const skinIndices = []
+    const skinWeights = []
+    const point = new THREE.Vector3()
+    for (let i = 0; i < position.count; i++) {
+      point.fromBufferAttribute(position, i)
+      let first = -1, second = -1, d1 = Infinity, d2 = Infinity
+      for (let j = 0; j < bonePositions.length; j++) {
+        const d = point.distanceToSquared(bonePositions[j])
+        if (d < d1) { d2 = d1; second = first; d1 = d; first = j }
+        else if (d < d2) { d2 = d; second = j }
+      }
+      const w1 = d1 + 0.0001
+      const w2 = d2 + 0.0001
+      const total = 1 / w1 + 1 / w2
+      skinIndices.push(first, second, 0, 0)
+      skinWeights.push((1 / w1) / total, (1 / w2) / total, 0, 0)
+    }
+    geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4))
+    geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4))
+    const skinned = new THREE.SkinnedMesh(geometry, source.material)
+    skinned.name = source.name || 'LunarElf_SkinnedPart'
+    skinned.castShadow = source.castShadow
+    skinned.receiveShadow = source.receiveShadow
+    skinned.frustumCulled = false
+    root.add(skinned)
+    skinned.bind(skeleton)
+    source.visible = false
+    parts.skinnedMeshes = (parts.skinnedMeshes || []).concat(skinned)
+  })
   parts.skeleton = skeleton
-  root.userData.rig = { type: 'humanoid', bones: rigBones.map((bone) => bone.name), skeleton }
+  root.userData.rig = { type: 'humanoid-skinned', bones: rigBones.map((bone) => bone.name), skeleton, skinnedMeshCount: parts.skinnedMeshes.length }
 
   // Small floating crystal and ground aura; keep combat hooks compatible.
   const weapon = new THREE.Group()
