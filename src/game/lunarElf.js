@@ -191,19 +191,30 @@ export function buildLunarElfCharacter(isRemote = false) {
     const skinIndices = []
     const skinWeights = []
     const point = new THREE.Vector3()
+    const bounds = new THREE.Box3().setFromBufferAttribute(position, 0)
+    const center = bounds.getCenter(new THREE.Vector3())
+    const side = center.x < -0.14 ? 'L' : center.x > 0.14 ? 'R' : null
+    // Limit influences to the correct body region to reduce elbow/knee cross-pulling.
+    let allowedNames
+    if (center.y > 1.48) allowedNames = ['Neck', 'Head']
+    else if (side && center.y > 0.62) allowedNames = [`Shoulder_${side}`, `Elbow_${side}`, `Wrist_${side}`]
+    else if (side && center.y <= 0.9) allowedNames = [`Hip_${side}`, `Knee_${side}`, `Ankle_${side}`]
+    else if (center.y > 1.0) allowedNames = ['Pelvis', 'Spine', 'Chest', 'Neck', 'Head']
+    else allowedNames = ['Pelvis', 'Spine', 'Chest']
+    const candidates = rigBones.map((bone, index) => ({ bone, index })).filter(({ bone }) => allowedNames.includes(bone.name))
     for (let i = 0; i < position.count; i++) {
       point.fromBufferAttribute(position, i)
-      let first = -1, second = -1, d1 = Infinity, d2 = Infinity
-      for (let j = 0; j < bonePositions.length; j++) {
-        const d = point.distanceToSquared(bonePositions[j])
-        if (d < d1) { d2 = d1; second = first; d1 = d; first = j }
-        else if (d < d2) { d2 = d; second = j }
+      let first = candidates[0].index, second = candidates[0].index, d1 = Infinity, d2 = Infinity
+      for (const candidate of candidates) {
+        const d = point.distanceToSquared(bonePositions[candidate.index])
+        if (d < d1) { d2 = d1; second = first; d1 = d; first = candidate.index }
+        else if (d < d2) { d2 = d; second = candidate.index }
       }
-      const w1 = d1 + 0.0001
-      const w2 = d2 + 0.0001
-      const total = 1 / w1 + 1 / w2
+      const inv1 = 1 / (d1 + 0.0001)
+      const inv2 = 1 / (d2 + 0.0001)
+      const total = inv1 + inv2
       skinIndices.push(first, second, 0, 0)
-      skinWeights.push((1 / w1) / total, (1 / w2) / total, 0, 0)
+      skinWeights.push(inv1 / total, inv2 / total, 0, 0)
     }
     geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4))
     geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4))
