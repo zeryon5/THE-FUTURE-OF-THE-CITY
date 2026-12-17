@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { terrainHeight, whiteTexture, nameSprite } from './noise'
 import { buildSky, buildTerrain, buildCity, buildForest, buildPetals, buildFireflies } from './world'
 import { buildCharacter, buildMob } from './character'
+import { buildLunarElfCharacter } from './lunarElf'
 import { loadPhotorealModel } from './photoreal'
 import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
 import { sfx } from '../lib/audio'
@@ -128,7 +129,7 @@ export class GameEngine {
   }
 
   buildPlayer() {
-    const { group: fallback, parts } = buildCharacter(this.classId)
+    const { group: fallback, parts } = buildLunarElfCharacter(false)
     // Keep the procedural rig as a safe fallback while an optional photoreal GLB loads.
     this.player = new THREE.Group()
     this.player.add(fallback)
