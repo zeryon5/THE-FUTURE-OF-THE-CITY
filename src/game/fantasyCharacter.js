@@ -43,6 +43,14 @@ export function buildFantasyCharacter() {
     const wrist=new THREE.Group(); wrist.position.y=-.25; elbow.add(wrist); rig[s<0?'wristL':'wristR']=wrist
     addMesh(wrist,new THREE.SphereGeometry(.045,12,10),skin)
     addMesh(wrist,capsule(.04,.07),gold,[0,-.04,0])
+    // Palm and five tapered fingers, grouped under the wrist for hand posing.
+    const palm = new THREE.Group(); palm.position.set(0,-.075,.018); wrist.add(palm); rig[s<0?'handL':'handR']=palm
+    addMesh(palm,new THREE.BoxGeometry(.075,.09,.035),skin,[0,-.035,.012],[1,1,1])
+    for(let finger=0;finger<4;finger++){
+      const fx=(finger-1.5)*.019
+      addMesh(palm,new THREE.CapsuleGeometry(.009,.045,3,6),skin,[fx,-.105,.014],[1,1,1],[0,0,(finger-1.5)*-.045])
+    }
+    addMesh(palm,new THREE.CapsuleGeometry(.01,.035,3,6),skin,[s*.052,-.045,.018],[1,1,1],[0,0,-s*.65])
     // flowing sleeve
     addMesh(shoulder,new THREE.ConeGeometry(.11,.48,8,1,true),lilac,[s*.015,-.31,-.015],[1,1,.7],[0,0,s*.08]).material.side=THREE.DoubleSide
   }
@@ -58,6 +66,13 @@ export function buildFantasyCharacter() {
     addMesh(head,new THREE.SphereGeometry(.018,10,8),hair,[s*.15,.17,0],[.7,1.4,.7],[0,0,s*.35])
   }
   addMesh(head,new THREE.SphereGeometry(.014,10,8),M('#b96f91',0,.4),[0,.015,.124],[1,.5,.35])
+  // Delicate nose, brows, ears and a subtle curved smile.
+  addMesh(head,new THREE.SphereGeometry(.012,10,8),skin,[0,.045,.133],[.7,1.1,.65])
+  for(const s of [-1,1]){
+    addMesh(head,new THREE.CapsuleGeometry(.006,.035,3,6),hairShade,[s*.052,.132,.117],[1,1,1],[0,0,s*.12])
+    addMesh(head,new THREE.SphereGeometry(.026,12,10),skin,[s*.137,.055,.005],[.42,.72,.42])
+    addMesh(head,new THREE.TorusGeometry(.021,.003,5,16,Math.PI),M('#a85f82',0,.6),[s*.0,.0,.135],[1,.45,1],[0,0,Math.PI])
+  }
   // crown and fringe
   addMesh(head,new THREE.SphereGeometry(.15,20,14,0,Math.PI*2,0,Math.PI*.55),hair,[0,.18,-.005])
   for(let i=0;i<5;i++) addMesh(head,new THREE.ConeGeometry(.035,.15,7),hair,[((i-2)*.045),.17,.105],[1,1,.45],[.15,(i-2)*.12,.1])
@@ -81,6 +96,7 @@ export function buildFantasyCharacter() {
     const ankle=new THREE.Group(); ankle.position.y=-.36; knee.add(ankle); rig[s<0?'ankleL':'ankleR']=ankle
     addMesh(ankle,new THREE.SphereGeometry(.045,12,10),skin)
     addMesh(ankle,new THREE.ConeGeometry(.065,.2,10),shoe,[0,-.08,.035],[.8,1.2,1.4],[Math.PI,0,0])
+    addMesh(ankle,new THREE.SphereGeometry(.055,12,10),shoe,[0,-.17,.075],[.8,.42,1.45])
     addMesh(ankle,new THREE.CylinderGeometry(.012,.018,.22,8),gold,[0,-.08,-.01])
   }
   // long split translucent-looking cloak tails
@@ -124,6 +140,8 @@ export function animateFantasyCharacter(parts, time, mode = 'idle') {
   if (parts.shoulderR) parts.shoulderR.rotation.x = moving ? -swing * .28 : -Math.sin(time * 1.4) * .025
   if (parts.elbowL) parts.elbowL.rotation.x = moving ? -.18 : -.04
   if (parts.elbowR) parts.elbowR.rotation.x = moving ? -.18 : -.04
+  if (parts.handL) parts.handL.rotation.z = moving ? Math.sin(time * speed) * .08 : Math.sin(time * 1.7) * .025
+  if (parts.handR) parts.handR.rotation.z = moving ? -Math.sin(time * speed) * .08 : -Math.sin(time * 1.7) * .025
   if (parts.hipL) parts.hipL.rotation.x = moving ? swing * .34 : Math.sin(time * 1.4) * .012
   if (parts.hipR) parts.hipR.rotation.x = moving ? -swing * .34 : -Math.sin(time * 1.4) * .012
   if (parts.kneeL) parts.kneeL.rotation.x = moving ? Math.max(0, -swing) * .55 : 0
