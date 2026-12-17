@@ -64,14 +64,40 @@ export default function CharacterCreate() {
     scene.add(ring)
 
     let char = buildCharacter(cls).group
+    rotRef.current = 0
+    char.rotation.y = 0
     scene.add(char)
+
+    // Rotate only when the player drags the preview; keep the character facing forward by default.
+    let dragging = false
+    let lastX = 0
+    const onPointerDown = (e) => {
+      dragging = true
+      lastX = e.clientX
+      canvas.style.cursor = 'grabbing'
+      canvas.setPointerCapture?.(e.pointerId)
+    }
+    const onPointerMove = (e) => {
+      if (!dragging) return
+      rotRef.current += (e.clientX - lastX) * 0.009
+      lastX = e.clientX
+      char.rotation.y = rotRef.current
+    }
+    const onPointerUp = () => {
+      dragging = false
+      canvas.style.cursor = 'grab'
+    }
+    canvas.style.cursor = 'grab'
+    canvas.addEventListener('pointerdown', onPointerDown)
+    canvas.addEventListener('pointermove', onPointerMove)
+    canvas.addEventListener('pointerup', onPointerUp)
+    canvas.addEventListener('pointercancel', onPointerUp)
 
     let raf = 0
     const clock = new THREE.Clock()
     const tick = () => {
       raf = requestAnimationFrame(tick)
       const t = clock.getElapsedTime()
-      rotRef.current += 0.006
       char.rotation.y = rotRef.current
       char.position.y = Math.sin(t * 1.6) * 0.03
       ring.rotation.z = t * 0.6
@@ -85,6 +111,10 @@ export default function CharacterCreate() {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerup', onPointerUp)
+      canvas.removeEventListener('pointercancel', onPointerUp)
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose()
         if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
