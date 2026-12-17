@@ -749,9 +749,16 @@ export class GameEngine {
     if (this.parts) {
       this.parts.legL.rotation.x = w * 0.72 * sp
       this.parts.legR.rotation.x = -w * 0.72 * sp
+      if (this.parts.kneeL) this.parts.kneeL.rotation.x = Math.max(0, -w) * 0.5 * sp
+      if (this.parts.kneeR) this.parts.kneeR.rotation.x = Math.max(0, w) * 0.5 * sp
+      if (this.parts.ankleL) this.parts.ankleL.rotation.x = -w * 0.12 * sp
+      if (this.parts.ankleR) this.parts.ankleR.rotation.x = w * 0.12 * sp
       this.parts.armL.rotation.x = -w * 0.62 * sp
       this.parts.armR.rotation.x = w * 0.62 * sp + (this.attackTimer > 0.15 ? -1.9 : 0)
-      if (this.attackTimer > 0.15) this.parts.armR.rotation.x = -2.0
+      if (this.parts.elbowL) this.parts.elbowL.rotation.x = 0.12 + Math.max(0, w) * 0.32 * sp
+      if (this.parts.elbowR) this.parts.elbowR.rotation.x = this.attackTimer > 0.15 ? -0.8 : 0.12 + Math.max(0, -w) * 0.32 * sp
+      if (this.parts.wristL) this.parts.wristL.rotation.x = Math.sin(this.elapsed * 2.4) * 0.025
+      if (this.parts.wristR) this.parts.wristR.rotation.x = this.attackTimer > 0.15 ? -0.2 : Math.sin(this.elapsed * 2.4 + 0.5) * 0.025
       this.parts.head.rotation.y = Math.sin(this.elapsed * 1.2) * 0.08 * (1 - sp)
       this.parts.tailL.rotation.z = Math.sin(this.elapsed * 2.1) * 0.12
       this.parts.tailR.rotation.z = -Math.sin(this.elapsed * 2.1 + 0.4) * 0.12
