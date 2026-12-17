@@ -49,7 +49,7 @@ export function logout() { auth.clear() }
 export async function refreshAuth() {
   const refresh_token = auth.getRefreshToken()
   if (!refresh_token) { auth.clear(); return null }
-  try { return saveSession(await req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', token: KEY, body: { refresh_token } })) }
+  try { return saveSession(await req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token } })) }
   catch { auth.clear(); return null }
 }
 const path = (table, query = '') => `/rest/v1/${table}${query ? '?' + query : ''}`
