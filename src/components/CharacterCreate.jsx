@@ -120,9 +120,9 @@ export default function CharacterCreate() {
       if (model.parts.elbowR) model.parts.elbowR.rotation.x = mode === 'attack' ? -0.8 : moving ? 0.22 + Math.max(0, -swing) * amount * 0.42 : 0.08
       if (model.parts.wristL) model.parts.wristL.rotation.x = Math.sin(t * 2.4) * 0.035
       if (model.parts.wristR) model.parts.wristR.rotation.x = mode === 'attack' ? -0.25 : Math.sin(t * 2.4 + 0.5) * 0.035
-      if (model.parts.head) {
-        model.parts.head.rotation.y = Math.sin(t * 1.15) * 0.035
-        model.parts.head.rotation.x = mode === 'jump' ? -0.12 : 0
+      if (model.parts.headBone) {
+        model.parts.headBone.rotation.y = Math.sin(t * 1.15) * 0.035
+        model.parts.headBone.rotation.x = mode === 'jump' ? -0.12 : 0
       }
       if (model.parts.tailL) model.parts.tailL.rotation.z = Math.sin(t * (moving ? 5 : 2)) * (moving ? 0.16 : 0.055)
       if (model.parts.tailR) model.parts.tailR.rotation.z = -Math.sin(t * (moving ? 5 : 2) + 0.45) * (moving ? 0.16 : 0.055)
