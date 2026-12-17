@@ -21,6 +21,8 @@ export default function CharacterCreate() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [previewMode, setPreviewMode] = useState('idle')
+  const previewModeRef = useRef('idle')
+  previewModeRef.current = previewMode
   const canvasRef = useRef(null)
   const holderRef = useRef(null)
   const rotRef = useRef(0)
@@ -64,7 +66,7 @@ export default function CharacterCreate() {
     ring.position.y = 0.03
     scene.add(ring)
 
-    const model = buildFantasyCharacter()
+    const model = buildFantasyCharacter({ classId: cls })
     let char = model.group
     rotRef.current = 0
     char.rotation.y = 0
@@ -101,8 +103,7 @@ export default function CharacterCreate() {
       raf = requestAnimationFrame(tick)
       const t = clock.getElapsedTime()
       char.rotation.y = rotRef.current
-      char.position.y = Math.sin(t * 1.6) * 0.03
-      animateFantasyCharacter(model.parts, t, previewMode)
+      animateFantasyCharacter(model.parts, t, previewModeRef.current)
       ring.rotation.z = t * 0.6
       ring.material.opacity = 0.6 + Math.sin(t * 2.4) * 0.25
       renderer.render(scene, cam)
@@ -124,7 +125,7 @@ export default function CharacterCreate() {
       })
       renderer.dispose()
     }
-  }, [cls, previewMode])
+  }, [cls])
 
   const start = async () => {
     const nm = name.trim()
