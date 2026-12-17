@@ -23,7 +23,7 @@ class AppErrorBoundary extends React.Component {
             <div style={{fontSize:42,marginBottom:12}}>🌃</div>
             <h1 style={{fontSize:22,fontWeight:900,color:'#f0abfc'}}>THE FUTURE OF THE CITY</h1>
             <p style={{marginTop:12,color:'#e9d5ff'}}>Ứng dụng gặp lỗi khi khởi động. Hãy tải lại trang để thử kết nối lại.</p>
-            <pre style={{marginTop:14,padding:12,borderRadius:10,background:'#090311',color:'#fda4af',fontSize:11,whiteSpace:'pre-wrap',overflowWrap:'anywhere',textAlign:'left'}}>{String(this.state.error?.stack || this.state.error?.message || this.state.error || 'Unknown error').slice(0,2400)}{this.state.errorInfo?.componentStack ? '\\n\\nCOMPONENT STACK:\\n' + this.state.errorInfo.componentStack.slice(0,1200) : ''}</pre>
+            <pre style={{marginTop:14,padding:12,borderRadius:10,background:'#090311',color:'#fda4af',fontSize:11,whiteSpace:'pre-wrap',overflowWrap:'anywhere',textAlign:'left'}}>{String(this.state.error?.stack || this.state.error?.message || this.state.error || 'Unknown error').slice(0,2400)}{this.state.errorInfo?.componentStack ? '\n\nCOMPONENT STACK:\n' + this.state.errorInfo.componentStack.slice(0,1200) : ''}</pre>
             <button onClick={() => window.location.reload()} style={{marginTop:16,padding:'11px 22px',border:0,borderRadius:999,background:'linear-gradient(90deg,#a855f7,#ec4899)',color:'#fff',fontWeight:800}}>TẢI LẠI TRANG</button>
           </section>
         </main>
