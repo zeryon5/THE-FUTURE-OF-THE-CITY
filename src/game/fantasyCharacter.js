@@ -12,7 +12,7 @@ const capsule = (r, len) => new THREE.CapsuleGeometry(r, len, 5, 10)
 
 export function buildFantasyCharacter({ classId = 'swordsman' } = {}) {
   const root = new THREE.Group()
-  const rig = { root }
+  const rig = { root, classId, capeTails: [] }
   const skin = M('#f6d9d9', 0, .82), hair = M('#d8c5ef', .18, .42), hairShade = M('#9c7ac5', .2, .48)
   const ivory = M('#f4edf9', .12, .48), lilac = M('#a889d1', .22, .45), purple = M('#38204f', .48, .36)
   const gold = M('#d9b46d', .72, .3), gem = new THREE.MeshStandardMaterial({color:'#c9a8ff',emissive:'#7545b5',emissiveIntensity:.7,metalness:.35,roughness:.22})
@@ -132,6 +132,7 @@ export function buildFantasyCharacter({ classId = 'swordsman' } = {}) {
   // long split translucent-looking cloak tails
   for(const s of [-1,1]){
     const cape=addMesh(root,new THREE.ConeGeometry(.3,1.65,5,1,true),lilac,[s*.22,.85,-.19],[.75,1,.24],[.08,0,s*.08])
+    rig.capeTails.push(cape)
     cape.material.side=THREE.DoubleSide; cape.material.transparent=true; cape.material.opacity=.82
     addMesh(cape,new THREE.TorusGeometry(.28,.012,6,16),gold,[0,-.78,0],[1,.15,.8])
   }
@@ -164,7 +165,6 @@ export function animateFantasyCharacter(parts, time, mode = 'idle') {
   const swing = moving ? Math.sin(phase) : 0
   const attack = mode === 'attack'
   const jump = mode === 'jump'
-  const idle = mode === 'idle'
 
   if (parts.root) parts.root.position.y = jump ? Math.abs(Math.sin(time * 3.2)) * .42 : 0
   if (parts.head) {
@@ -189,8 +189,32 @@ export function animateFantasyCharacter(parts, time, mode = 'idle') {
   if (parts.handL) parts.handL.rotation.z = attack ? -.35 : moving ? Math.sin(phase) * .08 : Math.sin(time * 1.7) * .025
   if (parts.handR) parts.handR.rotation.z = attack ? .2 : moving ? -Math.sin(phase) * .08 : -Math.sin(time * 1.7) * .025
   if (parts.weapon) {
-    parts.weapon.rotation.x = attack ? -1.25 + Math.sin(time * 18) * .08 : moving ? Math.sin(phase) * .08 : 0
-    parts.weapon.rotation.z = attack ? -.35 : 0
+    // Each class has a readable signature action while sharing the same preview rig.
+    if (attack && parts.classId === 'mage') {
+      parts.weapon.rotation.x = -.72 + Math.sin(time * 14) * .12
+      parts.weapon.rotation.z = -.18 + Math.sin(time * 8) * .08
+    } else if (attack && parts.classId === 'archer') {
+      parts.weapon.rotation.x = -.18 + Math.sin(time * 20) * .04
+      parts.weapon.rotation.z = -.62
+    } else {
+      parts.weapon.rotation.x = attack ? -1.25 + Math.sin(time * 18) * .08 : moving ? Math.sin(phase) * .08 : 0
+      parts.weapon.rotation.z = attack ? -.35 : 0
+    }
+    if (parts.classId === 'mage') {
+      parts.weapon.traverse(node => {
+        if (node.isMesh && node.material && node.material.emissive) {
+          node.material.emissiveIntensity = attack ? .9 + Math.sin(time * 16) * .45 : .7
+        }
+      })
+    }
+  }
+  if (parts.capeTails) {
+    parts.capeTails.forEach((tail, index) => {
+      const side = index === 0 ? -1 : 1
+      const breeze = Math.sin(time * (moving ? 5.5 : 2.4) + side) 
+      tail.rotation.z = side * .08 + breeze * (moving ? .16 : .055)
+      tail.rotation.x = .08 + Math.cos(time * 2.2 + side) * (moving ? .12 : .045)
+    })
   }
 
   if (parts.hipL) parts.hipL.rotation.x = moving ? swing * .52 : jump ? -.25 : attack ? -.12 : Math.sin(time * 1.4) * .012
