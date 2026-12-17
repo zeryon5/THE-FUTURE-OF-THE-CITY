@@ -82,7 +82,7 @@ export default function MobileControls({ engineRef, onAttack }) {
   }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-30 select-none md:hidden" aria-label="Điều khiển nhân vật">
+    <div className="pointer-events-none absolute inset-0 z-[60] select-none [@media(hover:hover)_and_(pointer:fine)]:hidden" aria-label="Điều khiển nhân vật">
       {/* Joystick chuyển động 360 độ */}
       <div
         ref={baseRef}
