@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: the-future-of-the-city-api
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 8080
