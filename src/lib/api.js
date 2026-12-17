@@ -2,7 +2,7 @@
 // API layer — PocketBase REST (same-origin /api)
 // ============================================================
 
-const BASE = 'https://the-future-of-the-city.onrender.com/api'
+const BASE = (import.meta.env.VITE_API_URL || 'https://the-future-of-the-city-api.onrender.com').replace(/\\/$/, '') + '/api'
 const TOKEN_KEY = 'hn4d_token'
 const USER_KEY = 'hn4d_user'
 
