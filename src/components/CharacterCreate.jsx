@@ -175,9 +175,9 @@ export default function CharacterCreate() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,#552070_0%,#1c0b2e_50%,#07020f_100%)]" />
       <div className="character-create-content relative z-10 mx-auto flex w-full max-w-7xl min-h-0 flex-1 flex-col px-4 py-4">
         <div className="character-create-heading mb-3 shrink-0 text-center">
-          <p className="text-[10px] uppercase tracking-[0.5em] text-fuchsia-200/50">Bước 2 / 2</p>
+          <p className="text-[10px] uppercase tracking-[0.5em] text-fuchsia-200/50">YOUR CITY · YOUR STORY</p>
           <h1 className="mt-1 font-display text-2xl font-black">
-            <span className="grad-text">Tạo Nhân Vật</span>
+            <span className="grad-text">Tạo Công Dân Thành Phố</span>
           </h1>
         </div>
 
@@ -234,7 +234,7 @@ export default function CharacterCreate() {
             </div>
 
             <div>
-              <label className="panel-title mb-2 block">Chọn môn phái</label>
+              <label className="panel-title mb-2 block">Chọn phong cách chiến đấu</label>
               <div className="character-class-list grid gap-2.5">
                 {Object.values(CLASSES).map((k) => {
                   const active = k.id === cls
@@ -287,7 +287,7 @@ export default function CharacterCreate() {
 
             <button onClick={start} disabled={busy} className="character-start-button btn-mystic flex w-full items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-60">
               {busy ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />}
-              {busy ? 'Đang tạo nhân vật...' : 'Bắt đầu hành trình'}
+              {busy ? 'Đang tạo nhân vật...' : 'Bước vào thành phố'}
             </button>
             <p className="text-center text-[10px] text-fuchsia-100/35">
               Cần {expToLevel(1)} EXP để lên cấp 2 · Trang bị khởi đầu: {ITEMS[STARTER[cls].weapon]?.name}
