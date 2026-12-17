@@ -131,8 +131,8 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
         </div>
       )}
 
-      {/* ---------- right rail ---------- */}
-      <div className="pointer-events-auto absolute right-2 top-1/2 flex -translate-y-1/2 flex-col gap-1 sm:right-3 sm:gap-1.5">
+      {/* ---------- left rail ---------- */}
+      <div className="pointer-events-auto absolute left-2 top-1/2 flex -translate-y-1/2 flex-col gap-1 sm:left-3 sm:gap-1.5">
         {RAIL.map(([key, Icon, label]) => (
           <button
             key={key}
@@ -177,7 +177,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
 
       {/* ---------- bottom left: minimap + chat ---------- */}
       <div className="absolute bottom-3 left-3 flex flex-col gap-1.5">
-        <div className="hidden max-w-[210px] space-y-0.5 sm:block">
+        <div className="hidden max-w-[170px] space-y-0.5 text-right sm:block">
           {lastChat.map((m) => (
             <p key={m._k || m.id} className="truncate text-[9px] leading-tight text-fuchsia-100/55">
               <span className="font-bold text-fuchsia-300/80">{m.name}</span>
@@ -222,7 +222,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
             <Swords size={22} />
           </button>
         </div>
-        <p className="mt-1 text-center text-[8px] tracking-wide text-fuchsia-100/35">WASD di chuyển · Kéo chuột xoay camera · Space nhảy · 1-4 kỹ năng</p>
+        <p className="mt-1 text-center text-[8px] tracking-wide text-fuchsia-100/35">Joystick di chuyển · Kéo để xoay camera · Nhảy · 1-4 kỹ năng</p>
       </div>
     </div>
   )
