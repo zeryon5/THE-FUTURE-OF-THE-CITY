@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useGame } from '../lib/store'
 import { createPlayer } from '../lib/api'
 import { CLASSES, ITEMS, expToLevel } from '../data/gameData'
-import { buildFantasyCharacter } from '../game/fantasyCharacter'
+import { buildFantasyCharacter, animateFantasyCharacter } from '../game/fantasyCharacter'
 import { Loader2, ArrowRight, Check } from 'lucide-react'
 
 const STARTER = {
@@ -63,7 +63,8 @@ export default function CharacterCreate() {
     ring.position.y = 0.03
     scene.add(ring)
 
-    let char = buildFantasyCharacter().group
+    const model = buildFantasyCharacter()
+    let char = model.group
     rotRef.current = 0
     char.rotation.y = 0
     scene.add(char)
@@ -100,6 +101,7 @@ export default function CharacterCreate() {
       const t = clock.getElapsedTime()
       char.rotation.y = rotRef.current
       char.position.y = Math.sin(t * 1.6) * 0.03
+      animateFantasyCharacter(model.parts, t, 'idle')
       ring.rotation.z = t * 0.6
       ring.material.opacity = 0.6 + Math.sin(t * 2.4) * 0.25
       renderer.render(scene, cam)
