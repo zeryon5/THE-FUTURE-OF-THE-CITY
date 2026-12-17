@@ -36,7 +36,7 @@ export default function App() {
   const setScreen = useGame((s) => s.setScreen)
   const setUser = useGame((s) => s.setUser)
   const initCharacter = useGame((s) => s.initCharacter)
-  const [bootText, setBootText] = useState('Đang kết nối máy chủ Hồng Nguyệt...')
+  const [bootText, setBootText] = useState('Đang kết nối máy chủ thành phố...')
 
   useEffect(() => {
     let alive = true
@@ -48,7 +48,7 @@ export default function App() {
     }
     const boot = async () => {
       const step = (t) => alive && setBootText(t)
-      step('Đang tải thế giới 3D...')
+      step('Đang khởi tạo thành phố 3D...')
       await new Promise((r) => setTimeout(r, 420))
       const u = authStore.getUser()
       if (!u || !authStore.getToken()) {
