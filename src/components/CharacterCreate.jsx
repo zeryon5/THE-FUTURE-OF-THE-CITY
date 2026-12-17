@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useGame } from '../lib/store'
 import { createPlayer } from '../lib/api'
 import { CLASSES, ITEMS, expToLevel } from '../data/gameData'
-import { buildFantasyCharacter, animateFantasyCharacter } from '../game/fantasyCharacter'
+import { buildLunarElfCharacter } from '../game/lunarElf'
 import { Loader2, ArrowRight, Check } from 'lucide-react'
 
 const STARTER = {
@@ -66,7 +66,7 @@ export default function CharacterCreate() {
     ring.position.y = 0.03
     scene.add(ring)
 
-    const model = buildFantasyCharacter({ classId: cls })
+    const model = buildLunarElfCharacter(false)
     let char = model.group
     rotRef.current = 0
     char.rotation.y = 0
@@ -103,7 +103,25 @@ export default function CharacterCreate() {
       raf = requestAnimationFrame(tick)
       const t = clock.getElapsedTime()
       char.rotation.y = rotRef.current
-      animateFantasyCharacter(model.parts, t, previewModeRef.current)
+      const mode = previewModeRef.current
+      const moving = mode === 'walk' || mode === 'run'
+      const pace = mode === 'run' ? 10 : 6
+      const swing = Math.sin(t * pace)
+      const amount = moving ? (mode === 'run' ? 0.85 : 0.48) : 0
+      if (model.parts.legL) model.parts.legL.rotation.x = swing * amount
+      if (model.parts.legR) model.parts.legR.rotation.x = -swing * amount
+      if (model.parts.armL) model.parts.armL.rotation.x = -swing * amount * 0.72
+      if (model.parts.armR) model.parts.armR.rotation.x = swing * amount * 0.72 + (mode === 'attack' ? -1.65 : 0)
+      if (model.parts.head) {
+        model.parts.head.rotation.y = Math.sin(t * 1.15) * 0.035
+        model.parts.head.rotation.x = mode === 'jump' ? -0.12 : 0
+      }
+      if (model.parts.tailL) model.parts.tailL.rotation.z = Math.sin(t * (moving ? 5 : 2)) * (moving ? 0.16 : 0.055)
+      if (model.parts.tailR) model.parts.tailR.rotation.z = -Math.sin(t * (moving ? 5 : 2) + 0.45) * (moving ? 0.16 : 0.055)
+      if (model.parts.capeL) model.parts.capeL.rotation.z = -0.12 + Math.sin(t * 2.2) * (moving ? 0.13 : 0.045)
+      if (model.parts.capeR) model.parts.capeR.rotation.z = 0.12 - Math.sin(t * 2.2 + 0.5) * (moving ? 0.13 : 0.045)
+      if (mode === 'jump') char.position.y = Math.abs(Math.sin(t * 3.2)) * 0.32
+      else char.position.y = Math.sin(t * 1.8) * 0.018
       ring.rotation.z = t * 0.6
       ring.material.opacity = 0.6 + Math.sin(t * 2.4) * 0.25
       renderer.render(scene, cam)
