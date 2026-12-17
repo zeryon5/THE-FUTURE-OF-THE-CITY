@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { terrainHeight } from './noise'
+import { terrainHeight, nameSprite } from './noise'
 
 const standard = (color, emissive = '#000000', intensity = 0, metalness = 0.35) =>
   new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: intensity, metalness, roughness: 0.32 })
@@ -108,6 +108,95 @@ export function buildFutureCity(scene, colliders, quality = 'high') {
     ring.rotation.x = Math.PI / 2
     ring.position.set(x, park.position.y + 0.2, z)
     scene.add(ring)
+  }
+
+
+  // Expanded world map: administrative layers from city wards to outer towns and communes.
+  const regions = [
+    { type: 'ward', name: 'Shibuya', x: -145, z: -115, color: '#e879ff', radius: 155 },
+    { type: 'ward', name: 'Shinjuku', x: 145, z: -115, color: '#e879ff', radius: 155 },
+    { type: 'ward', name: 'Minato', x: -145, z: 125, color: '#e879ff', radius: 155 },
+    { type: 'ward', name: 'Sumida', x: 145, z: 125, color: '#e879ff', radius: 155 },
+    { type: 'town', name: 'Tachikawa', x: 0, z: -365, color: '#53caff', radius: 205 },
+    { type: 'town', name: 'Kawaguchi', x: 365, z: 0, color: '#53caff', radius: 205 },
+    { type: 'town', name: 'Hachioji', x: 0, z: 365, color: '#53caff', radius: 205 },
+    { type: 'town', name: 'Fuchu', x: -365, z: 0, color: '#53caff', radius: 205 },
+    { type: 'commune', name: 'Okutama', x: -560, z: -470, color: '#70e69a', radius: 175 },
+    { type: 'commune', name: 'Hinode', x: 560, z: -470, color: '#70e69a', radius: 175 },
+    { type: 'commune', name: 'Mitaka', x: -560, z: 470, color: '#70e69a', radius: 175 },
+    { type: 'commune', name: 'Kiyose', x: 560, z: 470, color: '#70e69a', radius: 175 },
+  ]
+  const boundaryRings = []
+  ;[
+    { radius: 205, color: '#e879ff', tube: 0.55 },
+    { radius: 430, color: '#53caff', tube: 0.8 },
+    { radius: 680, color: '#70e69a', tube: 1.0 },
+  ].forEach(({ radius, color, tube }) => {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, tube, 6, 180),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.42 })
+    )
+    ring.rotation.x = Math.PI / 2
+    ring.position.y = 0.45
+    scene.add(ring)
+    boundaryRings.push(ring)
+  })
+
+  const regionLabels = []
+  const townMaterials = [
+    standard('#35465a', '#142d45', 0.25, 0.35),
+    standard('#59475a', '#351b38', 0.2, 0.25),
+    standard('#75604b', '#392818', 0.12, 0.12),
+  ]
+  regions.forEach((region, index) => {
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: nameSprite(region.name, region.color), transparent: true, depthWrite: false,
+    }))
+    label.scale.set(region.type === 'commune' ? 5.8 : 6.8, 1.25, 1)
+    label.position.set(region.x, terrainHeight(region.x, region.z) + 17, region.z)
+    scene.add(label)
+    regionLabels.push(label)
+
+    // Small clusters make each administrative area explorable and visually distinct.
+    const count = region.type === 'ward' ? 7 : region.type === 'town' ? 10 : 8
+    for (let i = 0; i < count; i++) {
+      const angle = i / count * Math.PI * 2
+      const distance = region.type === 'ward' ? 24 + (i % 3) * 13 : 28 + (i % 4) * 15
+      const x = region.x + Math.cos(angle) * distance
+      const z = region.z + Math.sin(angle) * distance
+      const rural = region.type === 'commune'
+      const w = rural ? 5 + (i % 3) : 7 + (i % 3) * 2
+      const h = rural ? 4 + (i % 2) * 2 : region.type === 'town' ? 9 + (i % 4) * 3 : 15 + (i % 4) * 5
+      const building = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, w * 0.85),
+        rural ? townMaterials[2] : townMaterials[region.type === 'town' ? 1 : 0]
+      )
+      building.position.set(x, terrainHeight(x, z) + h / 2, z)
+      building.castShadow = quality === 'high'
+      building.receiveShadow = true
+      scene.add(building)
+      if (rural) {
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.72, 2.2, 4), vermilion)
+        roof.position.set(x, building.position.y + h / 2 + 1, z)
+        roof.rotation.y = Math.PI / 4
+        scene.add(roof)
+      }
+    }
+  })
+
+  // Scenic connecting roads link the city center to the town and rural rings.
+  const connectorRoads = []
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(7, 520),
+      asphalt
+    )
+    road.rotation.x = -Math.PI / 2
+    road.rotation.z = -angle
+    road.position.set(Math.cos(angle) * 300, 0.2, Math.sin(angle) * 300)
+    scene.add(road)
+    connectorRoads.push(road)
   }
 
   // Moving autonomous cars on the avenues.
@@ -283,5 +372,5 @@ export function buildFutureCity(scene, colliders, quality = 'high') {
     signs.forEach((sign, i) => { sign.material.opacity = 0.75 + Math.sin(time * 2 + i) * 0.2; sign.material.transparent = true })
     bulbs.forEach((bulb, i) => bulb.scale.setScalar(0.9 + Math.sin(time * 2.4 + i) * 0.12))
   }
-  return { update, towers, traffic, sakuraTrees, petalPoints }
+  return { update, towers, traffic, sakuraTrees, petalPoints, regions, boundaryRings, regionLabels }
 }
