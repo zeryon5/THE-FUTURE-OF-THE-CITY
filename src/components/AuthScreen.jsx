@@ -121,7 +121,7 @@ export default function AuthScreen() {
       <style>{`
         .tfc-auth { isolation:isolate; background:#08051a; font-family:Inter,system-ui,sans-serif; }
         .tfc-auth-bg { position:absolute; inset:0; z-index:-3; width:100%; height:100%; object-fit:cover; object-position:center; filter:saturate(1.2) brightness(.68); }
-        .tfc-auth-overlay { position:absolute; inset:0; z-index:-2; background:linear-gradient(90deg,rgba(8,3,24,.35),rgba(12,4,30,.2) 30%,rgba(12,4,30,.25) 70%,rgba(8,3,24,.35)),linear-gradient(0deg,rgba(6,3,20,.72),transparent 55%,rgba(8,3,24,.25); }
+        .tfc-auth-overlay { position:absolute; inset:0; z-index:-2; background:linear-gradient(90deg,rgba(8,3,24,.35),rgba(12,4,30,.2) 30%,rgba(12,4,30,.25) 70%,rgba(8,3,24,.35)),linear-gradient(0deg,rgba(6,3,20,.72),transparent 55%,rgba(8,3,24,.25)); }
         .tfc-city-glow { position:absolute; z-index:-1; width:34vw; height:34vw; border-radius:50%; filter:blur(85px); opacity:.48; pointer-events:none; }
         .tfc-city-glow-left { left:-15vw; bottom:-20vw; background:#a000ff; }
         .tfc-city-glow-right { right:-15vw; top:-20vw; background:#ff35df; }
