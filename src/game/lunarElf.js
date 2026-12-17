@@ -105,6 +105,7 @@ export function buildLunarElfCharacter(isRemote = false) {
 
   // Neck, delicate face, large eyes and pointed elf ears.
   const head = new THREE.Group()
+  head.userData.rigBone = 'Head'
   head.position.y = 1.52
   add(head, new THREE.CylinderGeometry(0.05, 0.055, 0.12, 10), skin, [0, 0, 0])
   add(head, new THREE.SphereGeometry(0.17, 24, 20), skin, [0, 0.16, 0], [0.9, 1.12, 0.88])
@@ -191,15 +192,18 @@ export function buildLunarElfCharacter(isRemote = false) {
     const skinIndices = []
     const skinWeights = []
     const point = new THREE.Vector3()
-    const bounds = new THREE.Box3().setFromBufferAttribute(position, 0)
-    const center = bounds.getCenter(new THREE.Vector3())
-    const side = center.x < -0.14 ? 'L' : center.x > 0.14 ? 'R' : null
-    // Limit influences to the correct body region to reduce elbow/knee cross-pulling.
+    // Use the source hierarchy to keep limb, head and torso weights in their own regions.
+    let sourceRig = source.parent
+    while (sourceRig && !sourceRig.isBone && !sourceRig.userData?.rigBone) sourceRig = sourceRig.parent
+    const regionName = sourceRig?.isBone ? sourceRig.name : sourceRig?.userData?.rigBone
     let allowedNames
-    if (center.y > 1.48) allowedNames = ['Neck', 'Head']
-    else if (side && center.y > 0.62) allowedNames = [`Shoulder_${side}`, `Elbow_${side}`, `Wrist_${side}`]
-    else if (side && center.y <= 0.9) allowedNames = [`Hip_${side}`, `Knee_${side}`, `Ankle_${side}`]
-    else if (center.y > 1.0) allowedNames = ['Pelvis', 'Spine', 'Chest', 'Neck', 'Head']
+    if (regionName?.startsWith('Hip_')) allowedNames = [regionName, regionName.replace('Hip_', 'Knee_'), regionName.replace('Hip_', 'Ankle_')]
+    else if (regionName?.startsWith('Knee_')) allowedNames = [regionName.replace('Knee_', 'Hip_'), regionName, regionName.replace('Knee_', 'Ankle_')]
+    else if (regionName?.startsWith('Ankle_')) allowedNames = [regionName.replace('Ankle_', 'Knee_'), regionName, regionName.replace('Ankle_', 'Hip_')]
+    else if (regionName?.startsWith('Shoulder_')) allowedNames = [regionName, regionName.replace('Shoulder_', 'Elbow_'), regionName.replace('Shoulder_', 'Wrist_')]
+    else if (regionName?.startsWith('Elbow_')) allowedNames = [regionName.replace('Elbow_', 'Shoulder_'), regionName, regionName.replace('Elbow_', 'Wrist_')]
+    else if (regionName?.startsWith('Wrist_')) allowedNames = [regionName.replace('Wrist_', 'Elbow_'), regionName, regionName.replace('Wrist_', 'Shoulder_')]
+    else if (regionName === 'Head') allowedNames = ['Neck', 'Head']
     else allowedNames = ['Pelvis', 'Spine', 'Chest']
     const candidates = rigBones.map((bone, index) => ({ bone, index })).filter(({ bone }) => allowedNames.includes(bone.name))
     for (let i = 0; i < position.count; i++) {
