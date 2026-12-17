@@ -110,8 +110,16 @@ export default function CharacterCreate() {
       const amount = moving ? (mode === 'run' ? 0.85 : 0.48) : 0
       if (model.parts.legL) model.parts.legL.rotation.x = swing * amount
       if (model.parts.legR) model.parts.legR.rotation.x = -swing * amount
+      if (model.parts.kneeL) model.parts.kneeL.rotation.x = Math.max(0, -swing) * amount * 0.72
+      if (model.parts.kneeR) model.parts.kneeR.rotation.x = Math.max(0, swing) * amount * 0.72
+      if (model.parts.ankleL) model.parts.ankleL.rotation.x = -swing * amount * 0.18
+      if (model.parts.ankleR) model.parts.ankleR.rotation.x = swing * amount * 0.18
       if (model.parts.armL) model.parts.armL.rotation.x = -swing * amount * 0.72
       if (model.parts.armR) model.parts.armR.rotation.x = swing * amount * 0.72 + (mode === 'attack' ? -1.65 : 0)
+      if (model.parts.elbowL) model.parts.elbowL.rotation.x = moving ? 0.22 + Math.max(0, swing) * amount * 0.42 : 0.08
+      if (model.parts.elbowR) model.parts.elbowR.rotation.x = mode === 'attack' ? -0.8 : moving ? 0.22 + Math.max(0, -swing) * amount * 0.42 : 0.08
+      if (model.parts.wristL) model.parts.wristL.rotation.x = Math.sin(t * 2.4) * 0.035
+      if (model.parts.wristR) model.parts.wristR.rotation.x = mode === 'attack' ? -0.25 : Math.sin(t * 2.4 + 0.5) * 0.035
       if (model.parts.head) {
         model.parts.head.rotation.y = Math.sin(t * 1.15) * 0.035
         model.parts.head.rotation.x = mode === 'jump' ? -0.12 : 0
