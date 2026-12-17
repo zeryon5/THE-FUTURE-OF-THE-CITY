@@ -59,6 +59,17 @@ export default function Game() {
   const [npcNear, setNpcNear] = useState(null)
   const [dialog, setDialog] = useState(null)
   const [clock, setClock] = useState(0)
+  const [isPortraitMobile, setIsPortraitMobile] = useState(() => window.matchMedia('(max-width: 900px) and (orientation: portrait)').matches)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px) and (orientation: portrait)')
+    const update = () => setIsPortraitMobile(mq.matches)
+    update()
+    mq.addEventListener?.('change', update)
+    window.addEventListener('orientationchange', update)
+    window.addEventListener('resize', update)
+    return () => { mq.removeEventListener?.('change', update); window.removeEventListener('orientationchange', update); window.removeEventListener('resize', update) }
+  }, [])
 
   // ---------- engine bootstrap ----------
   useEffect(() => {
@@ -424,6 +435,13 @@ export default function Game() {
 
       {/* panels */}
       {AtkPanel && <AtkPanel onClose={() => s.setPanel(null)} />}
+
+      {isPortraitMobile && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-[#10051d] px-8 text-center text-white">
+          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-fuchsia-300/60 bg-fuchsia-500/10 shadow-[0_0_40px_rgba(217,70,239,.3)]"><span className="text-5xl">📱</span><span className="absolute -right-3 -top-3 text-3xl">↻</span></div>
+          <div><p className="text-xl font-black tracking-wide text-fuchsia-200">VUI LÒNG XOAY NGANG</p><p className="mt-2 max-w-xs text-sm text-fuchsia-100/65">THE FUTURE OF THE CITY được tối ưu để chơi ở chế độ màn hình ngang.</p></div>
+        </div>
+      )}
 
       <style>{`
         @keyframes dmgFloat { 0%{opacity:1;transform:translate(-50%,0) scale(.8)} 25%{transform:translate(-50%,-14px) scale(1.15)} 100%{opacity:0;transform:translate(-50%,-46px) scale(1)} }
