@@ -89,7 +89,47 @@ export function buildFantasyCharacter() {
     cape.material.side=THREE.DoubleSide; cape.material.transparent=true; cape.material.opacity=.82
     addMesh(cape,new THREE.TorusGeometry(.28,.012,6,16),gold,[0,-.78,0],[1,.15,.8])
   }
+  // Additional layered front panels and waist ornaments for the reference silhouette.
+  for (let i = -1; i <= 1; i++) {
+    const panel = addMesh(pelvis, new THREE.ConeGeometry(.115, .82, 5, 1, true), i === 0 ? ivory : lilac,
+      [i * .105, -.37, .145], [.72, 1, .28], [i * -.08, 0, i * .06])
+    panel.material.side = THREE.DoubleSide
+    panel.material.transparent = true
+    panel.material.opacity = .96
+  }
+  for (let s of [-1, 1]) {
+    // Long side locks frame the face; small gold chains decorate the bodice.
+    addMesh(head, new THREE.CapsuleGeometry(.025, .38, 5, 8), hair, [s * .125, -.12, .055], [1, 1.15, 1], [0, 0, s * -.12])
+    addMesh(torso, new THREE.TorusGeometry(.105, .009, 6, 24, Math.PI), gold, [s * .095, .08, .105], [1, 1, 1], [0, 0, s * Math.PI / 2])
+  }
+  // Collar jewel and forehead ornament.
+  addMesh(head, new THREE.OctahedronGeometry(.026), gem, [0, .205, .13], [1, 1.25, .5])
   root.scale.setScalar(1.08)
   root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true}})
   return {group:root, parts:rig, palette:{hair:'#d8c5ef',cloth:'#f4edf9',trim:'#d9b46d'}}
+}
+
+
+// Lightweight procedural idle/walk poses. Joints are real THREE.Group pivots.
+export function animateFantasyCharacter(parts, time, mode = 'idle') {
+  const moving = mode === 'walk' || mode === 'run'
+  const speed = mode === 'run' ? 10 : 6
+  const swing = moving ? Math.sin(time * speed) : Math.sin(time * 1.4) * .035
+  if (parts.head) {
+    parts.head.rotation.z = Math.sin(time * 1.1) * .025
+    parts.head.rotation.x = Math.sin(time * .8) * .018
+  }
+  if (parts.spine) parts.spine.rotation.z = Math.sin(time * 1.5) * .012
+  if (parts.shoulderL) parts.shoulderL.rotation.x = moving ? swing * .28 : Math.sin(time * 1.4) * .025
+  if (parts.shoulderR) parts.shoulderR.rotation.x = moving ? -swing * .28 : -Math.sin(time * 1.4) * .025
+  if (parts.elbowL) parts.elbowL.rotation.x = moving ? -.18 : -.04
+  if (parts.elbowR) parts.elbowR.rotation.x = moving ? -.18 : -.04
+  if (parts.hipL) parts.hipL.rotation.x = moving ? swing * .34 : Math.sin(time * 1.4) * .012
+  if (parts.hipR) parts.hipR.rotation.x = moving ? -swing * .34 : -Math.sin(time * 1.4) * .012
+  if (parts.kneeL) parts.kneeL.rotation.x = moving ? Math.max(0, -swing) * .55 : 0
+  if (parts.kneeR) parts.kneeR.rotation.x = moving ? Math.max(0, swing) * .55 : 0
+  if (parts.hair) {
+    parts.hair.rotation.z = Math.sin(time * 2.1) * .018
+    parts.hair.rotation.x = Math.sin(time * 1.7) * .025
+  }
 }
