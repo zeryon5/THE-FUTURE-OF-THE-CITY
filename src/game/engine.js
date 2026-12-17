@@ -1,7 +1,8 @@
 // Core engine: scene, player, mobs, combat, camera, game loop
 import * as THREE from 'three'
 import { terrainHeight, whiteTexture, nameSprite } from './noise'
-import { buildSky, buildTerrain, buildCity, buildForest, buildPetals, buildFireflies } from './world'
+import { buildSky, buildTerrain, buildPetals, buildFireflies } from './world'
+import { buildFutureCity } from './futureCity'
 import { buildCharacter, buildMob } from './character'
 import { loadPhotorealModel } from './photoreal'
 import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
@@ -74,15 +75,15 @@ export class GameEngine {
 
   initScene() {
     this.scene = new THREE.Scene()
-    this.scene.background = new THREE.Color('#12061f')
-    this.scene.fog = new THREE.FogExp2('#1d0b33', 0.0125)
+    this.scene.background = new THREE.Color('#071321')
+    this.scene.fog = new THREE.FogExp2('#10283d', 0.0085)
 
     this.camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 640)
     this.camera.position.set(0, 8, 20)
 
-    this.scene.add(new THREE.HemisphereLight('#b57bff', '#1a0b2e', 0.95))
+    this.scene.add(new THREE.HemisphereLight('#a9dfff', '#14263a', 1.15))
 
-    const moon = new THREE.DirectionalLight('#d9c2ff', 1.35)
+    const moon = new THREE.DirectionalLight('#c9e8ff', 1.55)
     moon.position.set(-52, 74, 38)
     moon.castShadow = this.quality === 'high'
     if (moon.castShadow) {
@@ -99,11 +100,11 @@ export class GameEngine {
     this.moonLight = moon
     this.moonOffset = moon.position.clone()
 
-    const rim = new THREE.DirectionalLight('#ff6fd8', 0.85)
+    const rim = new THREE.DirectionalLight('#47dfff', 0.9)
     rim.position.set(40, 26, -46)
     this.scene.add(rim)
 
-    const fill = new THREE.PointLight('#8b5cff', 1.0, 60)
+    const fill = new THREE.PointLight('#267dff', 1.0, 60)
     fill.position.set(0, 12, 0)
     this.scene.add(fill)
 
@@ -116,9 +117,7 @@ export class GameEngine {
     const t = buildTerrain(this.scene, this.quality)
     this.ground = t.ground
     this.waterMat = t.waterMat
-    const c = buildCity(this.scene, this.colliders, this.quality)
-    this.waterfallMat = c.waterfallMat
-    buildForest(this.scene, this.quality)
+    this.cityFx = buildFutureCity(this.scene, this.colliders, this.quality)
     const p = buildPetals(this.scene, this.quality)
     this.petals = p.points
     this.petalData = p.data
@@ -931,6 +930,7 @@ export class GameEngine {
     }
     if (this.waterMat) this.waterMat.uniforms.uTime.value = this.elapsed
     if (this.waterfallMat) this.waterfallMat.uniforms.uTime.value = this.elapsed
+    this.cityFx?.update(this.elapsed)
     if (this.starField) this.starField.rotation.y += dt * 0.004
 
     // ---- sanitize (guard against undefined coords) ----
