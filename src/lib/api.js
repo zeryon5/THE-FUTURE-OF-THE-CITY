@@ -86,6 +86,21 @@ export async function login(identity, password) {
     method: 'POST',
     body: JSON.stringify({ identity, password }),
   })
+
+  // A successful HTTP response can still contain an empty or invalid body.
+  // Never access token/record until the auth payload has been validated.
+  if (!data || typeof data !== 'object') {
+    throw new Error('Máy chủ xác thực không trả dữ liệu. Kiểm tra lại địa chỉ API và máy chủ game.')
+  }
+  if (typeof data.token !== 'string' || !data.token || !data.record || !data.record.id) {
+    const detail = data.message || data.error || data.raw
+    throw new Error(
+      typeof detail === 'string' && detail
+        ? detail
+        : 'Máy chủ chưa trả token đăng nhập. API xác thực chưa hoạt động đúng.'
+    )
+  }
+
   auth.save(data.token, data.record)
   return data
 }
@@ -99,6 +114,10 @@ export async function refreshAuth() {
   if (!t) return null
   try {
     const data = await req('/collections/users/auth-refresh', { method: 'POST' })
+    if (!data || typeof data.token !== 'string' || !data.token || !data.record) {
+      auth.clear()
+      return null
+    }
     auth.save(data.token, data.record)
     return data
   } catch {
