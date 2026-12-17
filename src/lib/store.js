@@ -304,6 +304,9 @@ export const useGame = create((set, get) => ({
 
   logoutGame: () => {
     try {
+      localStorage.removeItem('hn4d_token')
+      localStorage.removeItem('hn4d_refresh_token')
+      localStorage.removeItem('hn4d_user')
       localStorage.removeItem('hn_token')
       localStorage.removeItem('hn_user')
     } catch {
