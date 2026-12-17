@@ -155,7 +155,9 @@ export class GameEngine {
     this.npcs = []
     NPCS.forEach((n, index) => {
       const classId = ['swordsman', 'mage', 'archer'][index % 3]
-      const { group: fallback } = buildCharacter(classId, true)
+      const { group: fallback, parts: npcParts } = buildCharacter(classId, true)
+      if (npcParts.weapon) npcParts.weapon.visible = false
+      if (npcParts.aura) npcParts.aura.visible = false
       fallback.traverse((o) => {
         if (o.isMesh && o.material) {
           o.castShadow = true
