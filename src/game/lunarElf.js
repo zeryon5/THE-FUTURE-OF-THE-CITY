@@ -84,26 +84,42 @@ export function buildLunarElfCharacter(isRemote = false) {
   add(head, new THREE.CylinderGeometry(0.05, 0.055, 0.12, 10), skin, [0, 0, 0])
   add(head, new THREE.SphereGeometry(0.17, 24, 20), skin, [0, 0.16, 0], [0.9, 1.12, 0.88])
   const eyeWhite = material('#fff8ff', 0.22)
-  const iris = new THREE.MeshStandardMaterial({ color: '#8f65d8', emissive: '#6433b4', emissiveIntensity: 0.35, roughness: 0.2 })
+  const iris = new THREE.MeshStandardMaterial({ color: '#9270e8', emissive: '#7040c8', emissiveIntensity: 0.42, roughness: 0.18 })
+  const lash = material('#57436f', 0.48)
   ;[-1, 1].forEach((side) => {
-    add(head, new THREE.SphereGeometry(0.035, 12, 12), eyeWhite, [side * 0.064, 0.17, 0.145], [1, 1.3, 0.45])
-    add(head, new THREE.SphereGeometry(0.022, 12, 12), iris, [side * 0.064, 0.17, 0.163], [1, 1.25, 0.5])
-    add(head, new THREE.SphereGeometry(0.009, 8, 8), eyeWhite, [side * 0.07, 0.185, 0.173])
+    // Larger anime eyes with layered iris, pupil, catchlights and upper lashes.
+    add(head, new THREE.SphereGeometry(0.041, 16, 14), eyeWhite, [side * 0.064, 0.17, 0.145], [1.08, 1.32, 0.48])
+    add(head, new THREE.SphereGeometry(0.029, 14, 12), iris, [side * 0.064, 0.166, 0.164], [1, 1.22, 0.52])
+    add(head, new THREE.SphereGeometry(0.014, 12, 10), lash, [side * 0.064, 0.166, 0.177], [0.8, 1.1, 0.45])
+    add(head, new THREE.SphereGeometry(0.012, 10, 8), eyeWhite, [side * 0.074, 0.184, 0.183])
+    add(head, new THREE.SphereGeometry(0.005, 8, 8), eyeWhite, [side * 0.052, 0.15, 0.183])
+    const brow = add(head, new THREE.CapsuleGeometry(0.008, 0.055, 3, 6), hairShade, [side * 0.066, 0.226, 0.15])
+    brow.rotation.z = side * -0.12
+    const upperLash = add(head, new THREE.CapsuleGeometry(0.006, 0.06, 3, 6), lash, [side * 0.066, 0.211, 0.17])
+    upperLash.rotation.z = side * 0.16
     const ear = add(head, new THREE.ConeGeometry(0.055, 0.28, 5), skin, [side * 0.19, 0.2, -0.005], [0.65, 1, 0.38], [0, 0, side * -Math.PI / 2])
     ear.rotation.z = side * -Math.PI / 2
+    add(head, new THREE.TorusGeometry(0.035, 0.008, 6, 14), gold, [side * 0.205, 0.13, 0.025], [1, 1, 1], [Math.PI / 2, 0, 0])
+    add(head, new THREE.OctahedronGeometry(0.025), gem, [side * 0.205, 0.075, 0.035], [0.7, 1.2, 0.7])
   })
   add(head, new THREE.SphereGeometry(0.012, 8, 8), material('#bd718e'), [0, 0.075, 0.151], [1.2, 0.5, 0.5])
+  // Fine necklace and a small moon pendant.
+  add(head, new THREE.TorusGeometry(0.105, 0.008, 5, 24), gold, [0, -0.055, 0.035], [1, 0.6, 0.8], [0.2, 0, 0])
+  add(head, new THREE.OctahedronGeometry(0.032), gem, [0, -0.14, 0.07], [0.7, 1.25, 0.65])
 
   // Silver-lavender hair cap, long rear locks and front fringe.
   add(head, new THREE.SphereGeometry(0.19, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), silverHair, [0, 0.19, -0.005])
   add(head, new THREE.SphereGeometry(0.16, 18, 14), silverHair, [0, 0.25, -0.035], [1, 0.45, 1])
   ;[-1, 1].forEach((side) => {
-    const longLock = add(head, new THREE.CapsuleGeometry(0.052, 0.62, 5, 9), silverHair, [side * 0.13, -0.22, -0.11], [1, 1.18, 0.9], [0.12, 0, side * -0.12])
+    const longLock = add(head, new THREE.CapsuleGeometry(0.052, 0.78, 6, 10), silverHair, [side * 0.13, -0.31, -0.11], [1, 1.22, 0.9], [0.12, 0, side * -0.12])
     parts[side < 0 ? 'tailL' : 'tailR'] = longLock
-    add(head, new THREE.CapsuleGeometry(0.036, 0.54, 5, 9), hairShade, [side * 0.18, -0.34, -0.13], [1, 1.1, 0.8], [0.1, 0, side * -0.16])
+    add(head, new THREE.CapsuleGeometry(0.036, 0.68, 5, 9), hairShade, [side * 0.18, -0.43, -0.13], [1, 1.1, 0.8], [0.1, 0, side * -0.16])
+    // Separate tapered fringe strands frame the cheeks.
+    add(head, new THREE.ConeGeometry(0.045, 0.34, 7), silverHair, [side * 0.105, 0.055, 0.14], [0.75, 1, 0.55], [0, 0, side * -0.18])
     add(head, new THREE.ConeGeometry(0.07, 0.32, 7), silverHair, [side * 0.07, 0.19, 0.13], [0.8, 1, 0.42], [0, 0, side * -0.15])
   })
   add(head, new THREE.ConeGeometry(0.105, 0.31, 7), silverHair, [0, 0.16, 0.14], [0.75, 1, 0.45], [0, 0, Math.PI])
+  add(head, new THREE.ConeGeometry(0.055, 0.25, 7), hairShade, [0.025, 0.105, 0.155], [0.8, 1, 0.42], [0, 0, 0.18])
   // Lavender flower hair ornaments and gold circlet.
   add(head, new THREE.TorusGeometry(0.13, 0.012, 6, 24), gold, [0, 0.32, 0.005], [1, 0.75, 1], [0.25, 0, 0])
   const flower = new THREE.Group()
