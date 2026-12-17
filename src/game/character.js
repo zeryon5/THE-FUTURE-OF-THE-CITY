@@ -7,7 +7,7 @@ const TAU = Math.PI * 2
 export const PALETTES = {
   swordsman: { hair: '#f0c8ff', hair2: '#c77dff', cloth: '#2b1240', cloth2: '#4a1f6e', trim: '#ff6fd8', skin: '#ffe3d2', eye: '#6b1f8f' },
   mage: { hair: '#b9b2ff', hair2: '#7c6aff', cloth: '#1b1240', cloth2: '#372a78', trim: '#6ee7ff', skin: '#ffe3d2', eye: '#3b2b9c' },
-  archer: { hair: '#ffe08a', hair2: '#d9a92f', cloth: '#132a24', cloth2: '#1f4a3c', trim: '#5ee6a8', skin: '#ffe3d2', eye: '#256b4f' },
+  archer: { hair: '#ff9bd5', hair2: '#d94f9c', cloth: '#132a24', cloth2: '#1f4a3c', trim: '#5ee6a8', skin: '#ffe3d2', eye: '#256b4f' },
 }
 
 function mat(color, opts = {}) {
