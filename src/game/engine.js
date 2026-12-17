@@ -65,7 +65,7 @@ export class GameEngine {
       powerPreference: 'high-performance',
     })
     this.renderer.setSize(window.innerWidth, window.innerHeight)
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.35))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 1.5 : 1.0))
     this.renderer.shadowMap.enabled = this.quality === 'high'
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -76,12 +76,12 @@ export class GameEngine {
   initScene() {
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color('#12061f')
-    this.scene.fog = new THREE.FogExp2('#1d0b33', 0.0125)
+    this.scene.fog = new THREE.FogExp2('#160b2b', this.quality === 'high' ? 0.009 : 0.012)
 
     this.camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 640)
     this.camera.position.set(0, 8, 20)
 
-    this.scene.add(new THREE.HemisphereLight('#b57bff', '#1a0b2e', 0.95))
+    this.scene.add(new THREE.HemisphereLight('#c7a4ff', '#102638', 1.05))
 
     const moon = new THREE.DirectionalLight('#d9c2ff', 1.35)
     moon.position.set(-52, 74, 38)
@@ -100,7 +100,7 @@ export class GameEngine {
     this.moonLight = moon
     this.moonOffset = moon.position.clone()
 
-    const rim = new THREE.DirectionalLight('#ff6fd8', 0.85)
+    const rim = new THREE.DirectionalLight('#ff78d9', 1.0)
     rim.position.set(40, 26, -46)
     this.scene.add(rim)
 
