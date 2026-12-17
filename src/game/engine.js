@@ -755,6 +755,8 @@ export class GameEngine {
       this.parts.head.rotation.y = Math.sin(this.elapsed * 1.2) * 0.08 * (1 - sp)
       this.parts.tailL.rotation.z = Math.sin(this.elapsed * 2.1) * 0.12
       this.parts.tailR.rotation.z = -Math.sin(this.elapsed * 2.1 + 0.4) * 0.12
+      if (this.parts.capeL) this.parts.capeL.rotation.z = -0.12 + Math.sin(this.elapsed * 2.2) * 0.055 * (0.35 + sp)
+      if (this.parts.capeR) this.parts.capeR.rotation.z = 0.12 - Math.sin(this.elapsed * 2.2 + 0.5) * 0.055 * (0.35 + sp)
       if (this.parts.aura) {
         this.parts.aura.material.opacity = 0.22 + Math.sin(this.elapsed * 2.4) * 0.1
         this.parts.aura.rotation.z += dt * 0.6
