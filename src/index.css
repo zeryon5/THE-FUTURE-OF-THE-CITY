@@ -323,3 +323,72 @@
 @media (max-width: 900px) and (orientation: landscape) {
   html, body, #root { width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
 }
+
+
+/* Character creation: compact landscape layout for phones and tablets */
+.character-create-screen { min-height: 0; }
+.character-create-content { min-height: 0; }
+.character-options { overscroll-behavior: contain; }
+@media (orientation: landscape) and (max-height: 820px) {
+  .character-create-content {
+    max-width: 1440px;
+    padding: 10px 20px;
+    gap: 8px;
+  }
+  .character-create-heading { margin-bottom: 4px; }
+  .character-create-heading p { font-size: 9px; line-height: 1.2; }
+  .character-create-heading h1 { font-size: clamp(20px, 3.2vh, 30px); line-height: 1.1; }
+  .character-create-layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 14px;
+    min-height: 0;
+  }
+  .character-preview {
+    min-height: 0;
+    height: 100%;
+    padding: 12px;
+    gap: 6px;
+  }
+  .character-preview-canvas { min-height: 0; height: auto; }
+  .character-preview > p { padding: 6px 9px; font-size: 10px; line-height: 1.25; }
+  .character-options {
+    height: 100%;
+    padding: 2px 5px 10px 0;
+    gap: 10px;
+  }
+  .character-options > div { flex-shrink: 0; }
+  .character-options input { padding-top: 9px; padding-bottom: 9px; }
+  .character-class-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .character-class-option {
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 13px;
+  }
+  .character-class-option > span:first-child { width: 38px; height: 38px; }
+  .character-class-option .text-sm { font-size: 11px; }
+  .character-class-option .text-\\[11px\\] { font-size: 9px; }
+  .character-options .grid-cols-4 { padding: 7px; }
+  .character-options .grid-cols-4 p:last-child { font-size: 12px; }
+  .character-start-button { padding-top: 10px; padding-bottom: 10px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .character-create-content { padding: 6px 14px; }
+  .character-create-heading { display: none; }
+  .character-create-layout { gap: 10px; }
+  .character-preview { padding: 8px; }
+  .character-preview > div:first-child span:last-child { font-size: 9px; }
+  .character-options { gap: 7px; }
+  .character-options .panel-title { margin-bottom: 4px; font-size: 9px; }
+  .character-class-option { padding: 6px; }
+  .character-options .grid-cols-4 { padding: 5px; }
+  .character-options > p:last-child { display: none; }
+}
+@media (orientation: portrait) {
+  .character-create-screen { overflow-y: auto; }
+  .character-create-content { min-height: 100%; }
+  .character-create-layout { grid-template-columns: minmax(0, 1fr); }
+  .character-options { overflow: visible; }
+}
