@@ -27,7 +27,7 @@ export class GameEngine {
     this.joy = { x: 0, y: 0 }
     this.camYaw = Math.PI
     this.camPitch = 0.34
-    this.camDist = 7.6
+    this.camDist = 5.8
     this.camLookAt = new THREE.Vector3()
     this.velocityY = 0
     this.onGround = true
@@ -137,8 +137,16 @@ export class GameEngine {
     this.player.position.set(0, terrainHeight(0, 16) + 0.1, 16)
     this.scene.add(this.player)
     loadPhotorealModel(this.player, 'https://assets.stoicsoft.com/1designtool/3d/models/elf-ranger/f5359088e9/model.glb', { fallback, height: 1.8 })
-      .then(({ mixer }) => { if (mixer && !this.disposed) this.characterMixers.push(mixer) })
-      .catch(() => {})
+      .then(({ model, mixer }) => {
+        if (this.disposed) return
+        this.playerModel = model
+        this.playerBones = {}
+        model.traverse((node) => {
+          if (node.isBone) this.playerBones[node.name.replace(/^mixamorig/i, '').toLowerCase()] = node
+        })
+        if (mixer) this.characterMixers.push(mixer)
+      })
+      .catch((error) => console.warn('[Player GLB] Could not load model; using custom elf fallback.', error))
     this.walkPhase = 0
     this.speedNow = 0
 
@@ -788,6 +796,34 @@ export class GameEngine {
         this.parts.aura.rotation.z += dt * 0.6
       }
       if (this.parts.orb) this.parts.orb.rotation.y += dt * 2
+    }
+    // Procedural idle/walk pose for the imported Mixamo-rigged GLB (the source ships in T-pose).
+    if (this.playerBones) {
+      const bones = this.playerBones
+      const bone = (name) => bones[name]
+      const idle = 1 - Math.min(1, sp)
+      const swing = w * 0.48 * sp
+      const airborne = this.onGround ? 0 : 1
+      const leftArm = bone('leftarm')
+      const rightArm = bone('rightarm')
+      const leftForeArm = bone('leftforearm')
+      const rightForeArm = bone('rightforearm')
+      const leftUpLeg = bone('leftupleg')
+      const rightUpLeg = bone('rightupleg')
+      const leftLeg = bone('leftleg')
+      const rightLeg = bone('rightleg')
+      if (leftArm) leftArm.rotation.z = -1.05 + swing * 0.45 - airborne * 0.22
+      if (rightArm) rightArm.rotation.z = 1.05 - swing * 0.45 + airborne * 0.22
+      if (leftForeArm) leftForeArm.rotation.z = -0.12 - Math.max(0, -swing) * 0.35
+      if (rightForeArm) rightForeArm.rotation.z = 0.12 + Math.max(0, swing) * 0.35
+      if (leftUpLeg) leftUpLeg.rotation.x = swing
+      if (rightUpLeg) rightUpLeg.rotation.x = -swing
+      if (leftLeg) leftLeg.rotation.x = Math.max(0, -swing) * 0.55
+      if (rightLeg) rightLeg.rotation.x = Math.max(0, swing) * 0.55
+      const spine = bone('spine')
+      const head = bone('head')
+      if (spine) spine.rotation.x = -0.035 * sp - airborne * 0.08
+      if (head) head.rotation.y = Math.sin(this.elapsed * 1.15) * 0.045 * idle
     }
     this.player.position.set(p.x, p.y, p.z)
 
