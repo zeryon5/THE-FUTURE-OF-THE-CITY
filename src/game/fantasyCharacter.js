@@ -12,7 +12,7 @@ const capsule = (r, len) => new THREE.CapsuleGeometry(r, len, 5, 10)
 
 export function buildFantasyCharacter() {
   const root = new THREE.Group()
-  const rig = {}
+  const rig = { root }
   const skin = M('#f6d9d9', 0, .82), hair = M('#d8c5ef', .18, .42), hairShade = M('#9c7ac5', .2, .48)
   const ivory = M('#f4edf9', .12, .48), lilac = M('#a889d1', .22, .45), purple = M('#38204f', .48, .36)
   const gold = M('#d9b46d', .72, .3), gem = new THREE.MeshStandardMaterial({color:'#c9a8ff',emissive:'#7545b5',emissiveIntensity:.7,metalness:.35,roughness:.22})
@@ -126,28 +126,48 @@ export function buildFantasyCharacter() {
 }
 
 
-// Lightweight procedural idle/walk poses. Joints are real THREE.Group pivots.
+// Procedural preview animation states. All motions run on the articulated THREE.Group pivots.
 export function animateFantasyCharacter(parts, time, mode = 'idle') {
   const moving = mode === 'walk' || mode === 'run'
-  const speed = mode === 'run' ? 10 : 6
-  const swing = moving ? Math.sin(time * speed) : Math.sin(time * 1.4) * .035
+  const speed = mode === 'run' ? 11 : 6
+  const phase = time * speed
+  const swing = moving ? Math.sin(phase) : 0
+  const attack = mode === 'attack'
+  const jump = mode === 'jump'
+  const idle = mode === 'idle'
+
+  if (parts.root) parts.root.position.y = jump ? Math.abs(Math.sin(time * 3.2)) * .42 : 0
   if (parts.head) {
-    parts.head.rotation.z = Math.sin(time * 1.1) * .025
-    parts.head.rotation.x = Math.sin(time * .8) * .018
+    parts.head.rotation.z = attack ? -.12 : Math.sin(time * 1.1) * .025
+    parts.head.rotation.x = attack ? -.08 : Math.sin(time * .8) * .018
   }
-  if (parts.spine) parts.spine.rotation.z = Math.sin(time * 1.5) * .012
-  if (parts.shoulderL) parts.shoulderL.rotation.x = moving ? swing * .28 : Math.sin(time * 1.4) * .025
-  if (parts.shoulderR) parts.shoulderR.rotation.x = moving ? -swing * .28 : -Math.sin(time * 1.4) * .025
-  if (parts.elbowL) parts.elbowL.rotation.x = moving ? -.18 : -.04
-  if (parts.elbowR) parts.elbowR.rotation.x = moving ? -.18 : -.04
-  if (parts.handL) parts.handL.rotation.z = moving ? Math.sin(time * speed) * .08 : Math.sin(time * 1.7) * .025
-  if (parts.handR) parts.handR.rotation.z = moving ? -Math.sin(time * speed) * .08 : -Math.sin(time * 1.7) * .025
-  if (parts.hipL) parts.hipL.rotation.x = moving ? swing * .34 : Math.sin(time * 1.4) * .012
-  if (parts.hipR) parts.hipR.rotation.x = moving ? -swing * .34 : -Math.sin(time * 1.4) * .012
-  if (parts.kneeL) parts.kneeL.rotation.x = moving ? Math.max(0, -swing) * .55 : 0
-  if (parts.kneeR) parts.kneeR.rotation.x = moving ? Math.max(0, swing) * .55 : 0
+  if (parts.spine) {
+    parts.spine.rotation.z = attack ? -.22 : (moving ? swing * .035 : Math.sin(time * 1.5) * .012)
+    parts.spine.rotation.x = attack ? -.16 : (jump ? -.08 : 0)
+  }
+
+  if (parts.shoulderL) {
+    parts.shoulderL.rotation.x = attack ? -1.05 : moving ? swing * .48 : jump ? -.45 : Math.sin(time * 1.4) * .025
+    parts.shoulderL.rotation.z = attack ? -.22 : 0
+  }
+  if (parts.shoulderR) {
+    parts.shoulderR.rotation.x = attack ? .72 : moving ? -swing * .48 : jump ? -.45 : -Math.sin(time * 1.4) * .025
+    parts.shoulderR.rotation.z = attack ? .35 : 0
+  }
+  if (parts.elbowL) parts.elbowL.rotation.x = attack ? -.45 : moving ? -.22 : jump ? -.25 : -.04
+  if (parts.elbowR) parts.elbowR.rotation.x = attack ? -1.15 : moving ? -.22 : jump ? -.25 : -.04
+  if (parts.handL) parts.handL.rotation.z = attack ? -.35 : moving ? Math.sin(phase) * .08 : Math.sin(time * 1.7) * .025
+  if (parts.handR) parts.handR.rotation.z = attack ? .2 : moving ? -Math.sin(phase) * .08 : -Math.sin(time * 1.7) * .025
+
+  if (parts.hipL) parts.hipL.rotation.x = moving ? swing * .52 : jump ? -.25 : attack ? -.12 : Math.sin(time * 1.4) * .012
+  if (parts.hipR) parts.hipR.rotation.x = moving ? -swing * .52 : jump ? -.25 : attack ? .18 : -Math.sin(time * 1.4) * .012
+  if (parts.kneeL) parts.kneeL.rotation.x = moving ? Math.max(0, -swing) * (mode === 'run' ? .9 : .58) : jump ? .35 : 0
+  if (parts.kneeR) parts.kneeR.rotation.x = moving ? Math.max(0, swing) * (mode === 'run' ? .9 : .58) : jump ? .35 : 0
+  if (parts.ankleL) parts.ankleL.rotation.x = jump ? -.18 : moving ? Math.max(0, swing) * .18 : 0
+  if (parts.ankleR) parts.ankleR.rotation.x = jump ? -.18 : moving ? Math.max(0, -swing) * .18 : 0
+
   if (parts.hair) {
-    parts.hair.rotation.z = Math.sin(time * 2.1) * .018
-    parts.hair.rotation.x = Math.sin(time * 1.7) * .025
+    parts.hair.rotation.z = Math.sin(time * (moving ? 4.2 : 2.1)) * (moving ? .055 : .018)
+    parts.hair.rotation.x = Math.sin(time * (moving ? 3.4 : 1.7)) * (moving ? .075 : .025)
   }
 }
