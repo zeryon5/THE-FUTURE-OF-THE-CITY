@@ -684,7 +684,7 @@ export class GameEngine {
       fwd /= mag
       right /= mag
     }
-    const sprint = this.keys && (this.keys.ShiftLeft || this.keys.ShiftRight)
+    const sprint = !!this.touchSprint || !!(this.keys && (this.keys.ShiftLeft || this.keys.ShiftRight))
     const speedMul = this.buffs.speed ? 1.45 : 1
     const speed = (sprint ? 11.5 : 7.2) * speedMul
     let moving = false
