@@ -40,16 +40,26 @@ export function buildLunarElfCharacter(isRemote = false) {
     const ankle = new THREE.Bone()
     ankle.name = side < 0 ? 'Ankle_L' : 'Ankle_R'
     ankle.position.set(0, -0.22, 0)
-    hip.add(knee); knee.add(ankle); root.add(hip)
-    rigBones.push(hip, knee, ankle)
+    const foot = new THREE.Bone()
+    foot.name = side < 0 ? 'Foot_L' : 'Foot_R'
+    foot.position.set(0, -0.06, 0.08)
+    const toe = new THREE.Bone()
+    toe.name = side < 0 ? 'Toe_L' : 'Toe_R'
+    toe.position.set(0, 0, 0.16)
+    hip.add(knee); knee.add(ankle); ankle.add(foot); foot.add(toe); root.add(hip)
+    rigBones.push(hip, knee, ankle, foot, toe)
     add(hip, new THREE.CapsuleGeometry(0.075, 0.48, 5, 10), skin, [0, -0.25, 0], [0.9, 1, 0.92])
     add(knee, new THREE.SphereGeometry(0.071, 12, 10), skin, [0, 0, 0], [1, 0.9, 0.85])
     add(knee, new THREE.CylinderGeometry(0.075, 0.09, 0.25, 12), pearl, [0, -0.12, 0.015])
     add(ankle, new THREE.SphereGeometry(0.09, 12, 10), pearl, [0, -0.03, 0.075], [1, 0.45, 1.45])
+    add(foot, new THREE.BoxGeometry(0.13, 0.075, 0.25), lavender, [0, -0.015, 0.08])
+    add(toe, new THREE.SphereGeometry(0.055, 10, 8), pearl, [0, -0.01, 0.045], [1, 0.7, 1.3])
     add(knee, new THREE.TorusGeometry(0.078, 0.012, 6, 16), gold, [0, -0.04, 0], [1, 1, 1], [Math.PI / 2, 0, 0])
     parts[side < 0 ? 'legL' : 'legR'] = hip
     parts[side < 0 ? 'kneeL' : 'kneeR'] = knee
     parts[side < 0 ? 'ankleL' : 'ankleR'] = ankle
+    parts[side < 0 ? 'footL' : 'footR'] = foot
+    parts[side < 0 ? 'toeL' : 'toeR'] = toe
   })
 
   // Fitted bodice, waist corset and jewel.
@@ -166,6 +176,21 @@ export function buildLunarElfCharacter(isRemote = false) {
   const neck = new THREE.Bone(); neck.name = 'Neck'; neck.position.set(0, 0.18, 0)
   const headBone = new THREE.Bone(); headBone.name = 'Head'; headBone.position.set(0, 0.12, 0)
   pelvis.add(spine); spine.add(chest); chest.add(neck); neck.add(headBone); root.add(pelvis)
+  // Connect the limb chains to the torso instead of leaving disconnected bone islands.
+  ;[-1, 1].forEach((side) => {
+    const hip = side < 0 ? parts.legL : parts.legR
+    root.remove(hip)
+    hip.position.set(side * 0.105, -0.16, 0)
+    pelvis.add(hip)
+    const shoulder = side < 0 ? parts.armL : parts.armR
+    root.remove(shoulder)
+    shoulder.position.set(side * 0.22, -0.09, 0)
+    chest.add(shoulder)
+  })
+  // Keep the detailed head geometry aligned while attaching it to the neck/head chain.
+  root.remove(head)
+  head.position.y = -0.18
+  headBone.add(head)
   rigBones.push(pelvis, spine, chest, neck, headBone)
   parts.pelvis = pelvis; parts.spine = spine; parts.chest = chest; parts.neck = neck; parts.headBone = headBone
   root.updateMatrixWorld(true)
@@ -199,7 +224,9 @@ export function buildLunarElfCharacter(isRemote = false) {
     let allowedNames
     if (regionName?.startsWith('Hip_')) allowedNames = [regionName, regionName.replace('Hip_', 'Knee_'), regionName.replace('Hip_', 'Ankle_')]
     else if (regionName?.startsWith('Knee_')) allowedNames = [regionName.replace('Knee_', 'Hip_'), regionName, regionName.replace('Knee_', 'Ankle_')]
-    else if (regionName?.startsWith('Ankle_')) allowedNames = [regionName.replace('Ankle_', 'Knee_'), regionName, regionName.replace('Ankle_', 'Hip_')]
+    else if (regionName?.startsWith('Ankle_')) allowedNames = [regionName.replace('Ankle_', 'Knee_'), regionName, regionName.replace('Ankle_', 'Foot_')]
+    else if (regionName?.startsWith('Foot_')) allowedNames = [regionName.replace('Foot_', 'Ankle_'), regionName, regionName.replace('Foot_', 'Toe_')]
+    else if (regionName?.startsWith('Toe_')) allowedNames = [regionName.replace('Toe_', 'Foot_'), regionName, regionName.replace('Toe_', 'Ankle_')]
     else if (regionName?.startsWith('Shoulder_')) allowedNames = [regionName, regionName.replace('Shoulder_', 'Elbow_'), regionName.replace('Shoulder_', 'Wrist_')]
     else if (regionName?.startsWith('Elbow_')) allowedNames = [regionName.replace('Elbow_', 'Shoulder_'), regionName, regionName.replace('Elbow_', 'Wrist_')]
     else if (regionName?.startsWith('Wrist_')) allowedNames = [regionName.replace('Wrist_', 'Elbow_'), regionName, regionName.replace('Wrist_', 'Shoulder_')]

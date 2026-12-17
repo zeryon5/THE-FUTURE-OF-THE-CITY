@@ -753,10 +753,26 @@ export class GameEngine {
       if (this.parts.kneeR) this.parts.kneeR.rotation.x = Math.max(0, w) * 0.5 * sp
       if (this.parts.ankleL) this.parts.ankleL.rotation.x = -w * 0.12 * sp
       if (this.parts.ankleR) this.parts.ankleR.rotation.x = w * 0.12 * sp
+      if (this.parts.footL) this.parts.footL.rotation.x = -w * 0.2 * sp
+      if (this.parts.footR) this.parts.footR.rotation.x = w * 0.2 * sp
+      if (this.parts.toeL) this.parts.toeL.rotation.x = Math.max(0, w) * 0.12 * sp
+      if (this.parts.toeR) this.parts.toeR.rotation.x = Math.max(0, -w) * 0.12 * sp
       this.parts.armL.rotation.x = -w * 0.62 * sp
       this.parts.armR.rotation.x = w * 0.62 * sp + (this.attackTimer > 0.15 ? -1.9 : 0)
       if (this.parts.elbowL) this.parts.elbowL.rotation.x = 0.12 + Math.max(0, w) * 0.32 * sp
       if (this.parts.elbowR) this.parts.elbowR.rotation.x = this.attackTimer > 0.15 ? -0.8 : 0.12 + Math.max(0, -w) * 0.32 * sp
+      // Secondary motion: breathing, torso counter-swing and a light airborne pose.
+      const airborne = this.onGround ? 0 : 1
+      const breath = Math.sin(this.elapsed * 2.1) * 0.012
+      if (this.parts.pelvis) this.parts.pelvis.position.y = 0.98 + Math.abs(w) * 0.025 * sp + breath
+      if (this.parts.spine) this.parts.spine.rotation.x = -0.035 * sp - airborne * 0.08
+      if (this.parts.chest) {
+        this.parts.chest.rotation.x = 0.025 + 0.045 * sp + airborne * 0.12
+        this.parts.chest.rotation.z = -w * 0.025 * sp
+      }
+      if (this.parts.neck) this.parts.neck.rotation.x = -airborne * 0.06
+      if (this.parts.armL) this.parts.armL.rotation.z = airborne * 0.18
+      if (this.parts.armR) this.parts.armR.rotation.z = -airborne * 0.18
       if (this.parts.wristL) this.parts.wristL.rotation.x = Math.sin(this.elapsed * 2.4) * 0.025
       if (this.parts.wristR) this.parts.wristR.rotation.x = this.attackTimer > 0.15 ? -0.2 : Math.sin(this.elapsed * 2.4 + 0.5) * 0.025
       if (this.parts.headBone) {
