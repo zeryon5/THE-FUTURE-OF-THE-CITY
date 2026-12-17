@@ -13,7 +13,9 @@ export const auth = {
 }
 
 async function req(path, { method = 'GET', body, token, prefer } = {}) {
-  const headers = { apikey: KEY, Authorization: `Bearer ${token || auth.getToken() || KEY}`, 'Content-Type': 'application/json' }
+  const headers = { apikey: KEY, 'Content-Type': 'application/json' }
+  if (token && token !== KEY) headers.Authorization = `Bearer ${token}`
+  else if (!token && auth.getToken()) headers.Authorization = `Bearer ${auth.getToken()}`
   if (prefer) headers.Prefer = prefer
   let res
   try { res = await fetch(URL + path, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }) }
@@ -41,7 +43,7 @@ export async function register(email, password, name) {
   }
 }
 export async function login(email, password) {
-  return saveSession(await req('/auth/v1/token?grant_type=password', { method: 'POST', token: KEY, body: { email: email.trim().toLowerCase(), password } }))
+  return saveSession(await req('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email.trim().toLowerCase(), password } }))
 }
 export function logout() { auth.clear() }
 export async function refreshAuth() {
