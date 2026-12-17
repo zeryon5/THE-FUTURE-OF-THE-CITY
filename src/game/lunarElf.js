@@ -176,7 +176,7 @@ export function buildLunarElfCharacter(isRemote = false) {
   // Vertices blend between their two nearest humanoid joints; original meshes are hidden.
   const sourceMeshes = []
   root.traverse((node) => {
-    if (node.isMesh && node !== parts.aura && !weapon.children.includes(node)) sourceMeshes.push(node)
+    if (node.isMesh && node !== parts.aura) sourceMeshes.push(node)
   })
   const inverseRoot = new THREE.Matrix4().copy(root.matrixWorld).invert()
   const bonePositions = rigBones.map((bone) => {
