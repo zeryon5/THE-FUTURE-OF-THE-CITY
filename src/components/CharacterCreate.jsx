@@ -20,6 +20,7 @@ export default function CharacterCreate() {
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [previewMode, setPreviewMode] = useState('idle')
   const canvasRef = useRef(null)
   const holderRef = useRef(null)
   const rotRef = useRef(0)
@@ -101,7 +102,7 @@ export default function CharacterCreate() {
       const t = clock.getElapsedTime()
       char.rotation.y = rotRef.current
       char.position.y = Math.sin(t * 1.6) * 0.03
-      animateFantasyCharacter(model.parts, t, 'idle')
+      animateFantasyCharacter(model.parts, t, previewMode)
       ring.rotation.z = t * 0.6
       ring.material.opacity = 0.6 + Math.sin(t * 2.4) * 0.25
       renderer.render(scene, cam)
@@ -123,7 +124,7 @@ export default function CharacterCreate() {
       })
       renderer.dispose()
     }
-  }, [cls])
+  }, [cls, previewMode])
 
   const start = async () => {
     const nm = name.trim()
@@ -196,6 +197,24 @@ export default function CharacterCreate() {
             />
             <div ref={holderRef} className="character-preview-canvas relative z-10 min-h-[180px] w-full flex-1">
               <canvas ref={canvasRef} className="h-full w-full touch-none" />
+            </div>
+            <div className="relative z-20 grid grid-cols-5 gap-1.5">
+              {[
+                ['idle', 'Đứng'],
+                ['walk', 'Đi'],
+                ['run', 'Chạy'],
+                ['jump', 'Nhảy'],
+                ['attack', 'Đánh'],
+              ].map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setPreviewMode(mode)}
+                  className={`rounded-lg border px-1 py-2 text-[10px] font-bold transition ${previewMode === mode ? 'border-fuchsia-300 bg-fuchsia-500/25 text-white' : 'border-white/10 bg-black/30 text-fuchsia-100/60'}`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
             <p className="rounded-xl bg-black/25 px-3 py-2 text-[11px] leading-relaxed text-fuchsia-100/60">{c.desc}</p>
           </div>
