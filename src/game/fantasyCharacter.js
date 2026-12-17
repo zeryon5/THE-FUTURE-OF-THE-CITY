@@ -166,26 +166,31 @@ export function animateFantasyCharacter(parts, time, mode = 'idle') {
   const attack = mode === 'attack'
   const jump = mode === 'jump'
 
-  if (parts.root) parts.root.position.y = jump ? Math.abs(Math.sin(time * 3.2)) * .42 : 0
+  if (parts.root) {
+    const jumpLift = jump ? Math.abs(Math.sin(time * 3.2)) * .42 : 0
+    const stepBounce = moving ? Math.abs(Math.sin(phase * 2)) * (mode === 'run' ? .055 : .025) : 0
+    const idleBreath = mode === 'idle' ? Math.sin(time * 2.1) * .012 : 0
+    parts.root.position.y = jumpLift + stepBounce + idleBreath
+  }
   if (parts.head) {
     parts.head.rotation.z = attack ? -.12 : Math.sin(time * 1.1) * .025
     parts.head.rotation.x = attack ? -.08 : Math.sin(time * .8) * .018
   }
   if (parts.spine) {
     parts.spine.rotation.z = attack ? -.22 : (moving ? swing * .035 : Math.sin(time * 1.5) * .012)
-    parts.spine.rotation.x = attack ? -.16 : (jump ? -.08 : 0)
+    parts.spine.rotation.x = attack ? -.16 : (jump ? -.08 : moving ? -.025 : Math.sin(time * 2.1) * .008)
   }
 
   if (parts.shoulderL) {
-    parts.shoulderL.rotation.x = attack ? -1.05 : moving ? swing * .48 : jump ? -.45 : Math.sin(time * 1.4) * .025
+    parts.shoulderL.rotation.x = attack ? (parts.classId === 'archer' ? -.72 : -1.05) : moving ? swing * .48 : jump ? -.72 : Math.sin(time * 1.4) * .025
     parts.shoulderL.rotation.z = attack ? -.22 : 0
   }
   if (parts.shoulderR) {
-    parts.shoulderR.rotation.x = attack ? .72 : moving ? -swing * .48 : jump ? -.45 : -Math.sin(time * 1.4) * .025
+    parts.shoulderR.rotation.x = attack ? (parts.classId === 'mage' ? -.95 : parts.classId === 'archer' ? -.25 : .72) : moving ? -swing * .48 : jump ? -.72 : -Math.sin(time * 1.4) * .025
     parts.shoulderR.rotation.z = attack ? .35 : 0
   }
-  if (parts.elbowL) parts.elbowL.rotation.x = attack ? -.45 : moving ? -.22 : jump ? -.25 : -.04
-  if (parts.elbowR) parts.elbowR.rotation.x = attack ? -1.15 : moving ? -.22 : jump ? -.25 : -.04
+  if (parts.elbowL) parts.elbowL.rotation.x = attack ? (parts.classId === 'archer' ? -.15 : -.45) : moving ? -.22 : jump ? -.42 : -.04
+  if (parts.elbowR) parts.elbowR.rotation.x = attack ? (parts.classId === 'archer' ? -1.25 : parts.classId === 'mage' ? -.72 : -1.15) : moving ? -.22 : jump ? -.42 : -.04
   if (parts.handL) parts.handL.rotation.z = attack ? -.35 : moving ? Math.sin(phase) * .08 : Math.sin(time * 1.7) * .025
   if (parts.handR) parts.handR.rotation.z = attack ? .2 : moving ? -Math.sin(phase) * .08 : -Math.sin(time * 1.7) * .025
   if (parts.weapon) {
