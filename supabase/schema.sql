@@ -41,7 +41,13 @@ alter table public.guilds enable row level security;
 alter table public.admin_logs enable row level security;
 
 drop policy if exists "players_read_authenticated" on public.players;
-create policy "players_read_authenticated" on public.players for select to authenticated using (true);
+drop policy if exists "players_read_own" on public.players;
+create policy "players_read_own" on public.players for select to authenticated using (auth.uid() = user_id);
+
+-- Public multiplayer view exposes only non-sensitive character fields.
+create or replace view public.online_players as
+  select id, user_id, name, class, level, guild, x, z, online
+  from public.players where online = true;
 drop policy if exists "players_insert_own" on public.players;
 create policy "players_insert_own" on public.players for insert to authenticated with check (auth.uid() = user_id);
 drop policy if exists "players_update_own" on public.players;
@@ -66,6 +72,7 @@ create policy "admin_logs_insert_own" on public.admin_logs for insert to authent
 
 grant usage on schema public to authenticated;
 grant select, insert, update on public.players to authenticated;
+grant select on public.online_players to authenticated;
 grant select, insert on public.chat to authenticated;
 grant select, insert, update on public.guilds to authenticated;
 grant select, insert on public.admin_logs to authenticated;
