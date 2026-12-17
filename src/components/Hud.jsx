@@ -131,20 +131,20 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
         </div>
       )}
 
-      {/* ---------- right rail ---------- */}
-      <div className="pointer-events-auto absolute right-2 top-1/2 flex -translate-y-1/2 flex-col gap-1 sm:right-3 sm:gap-1.5">
+      {/* ---------- left rail ---------- */}
+      <div className="pointer-events-auto absolute left-2 top-1/2 flex -translate-y-1/2 flex-col gap-1 sm:left-3 sm:gap-1.5">
         {RAIL.map(([key, Icon, label]) => (
           <button
             key={key}
             onClick={() => onPanel(key)}
             title={label}
-            className="group relative grid h-9 w-9 place-items-center rounded-xl border border-fuchsia-300/25 bg-black/45 text-fuchsia-200/80 backdrop-blur transition hover:border-fuchsia-300/70 hover:text-fuchsia-50 hover:shadow-[0_0_16px_-4px_rgba(232,121,249,.9)] sm:h-10 sm:w-10"
+            className="group relative grid h-8 w-8 place-items-center rounded-xl border border-fuchsia-300/30 bg-[#10091f]/75 text-fuchsia-100/90 shadow-[0_0_16px_-7px_rgba(232,121,249,.9)] backdrop-blur-md transition hover:border-fuchsia-300/70 hover:text-white sm:h-10 sm:w-10"
           >
             <Icon size={16} />
             {key === 'chat' && s.unreadChat > 0 && (
               <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white">{s.unreadChat}</span>
             )}
-            <span className="pointer-events-none absolute right-11 hidden whitespace-nowrap rounded-md bg-black/85 px-2 py-1 text-[9px] text-fuchsia-100/90 group-hover:block">{label}</span>
+            <span className="pointer-events-none absolute left-10 hidden whitespace-nowrap rounded-md bg-black/85 px-2 py-1 text-[9px] text-fuchsia-100/90 group-hover:block">{label}</span>
           </button>
         ))}
       </div>
@@ -176,8 +176,8 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
 
       {/* ---------- bottom left: minimap + chat ---------- */}
-      <div className="absolute bottom-3 left-3 flex flex-col gap-1.5">
-        <div className="hidden max-w-[210px] space-y-0.5 sm:block">
+      <div className="absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
+        <div className="hidden max-w-[180px] space-y-0.5 text-right sm:block">
           {lastChat.map((m) => (
             <p key={m._k || m.id} className="truncate text-[9px] leading-tight text-fuchsia-100/55">
               <span className="font-bold text-fuchsia-300/80">{m.name}</span>
@@ -222,7 +222,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
             <Swords size={22} />
           </button>
         </div>
-        <p className="mt-1 text-center text-[8px] tracking-wide text-fuchsia-100/35">WASD di chuyển · Kéo chuột xoay camera · Space nhảy · 1-4 kỹ năng</p>
+        <p className="mt-1 text-center text-[8px] tracking-wide text-fuchsia-100/35">Joystick di chuyển · Kéo để xoay camera · Nhảy · 1-4 kỹ năng</p>
       </div>
     </div>
   )
