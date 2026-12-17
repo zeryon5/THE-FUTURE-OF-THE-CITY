@@ -61,6 +61,7 @@ export function buildLunarElfCharacter(isRemote = false) {
     const cape = add(root, new THREE.ConeGeometry(0.27, 1.12, 5, 1), lavender,
       [side * 0.23, 0.58, -0.16], [0.75, 1, 0.12], [side * -0.12, side * 0.1, Math.PI + side * 0.08])
     cape.material.side = THREE.DoubleSide
+    parts[side < 0 ? 'capeL' : 'capeR'] = cape
     add(root, new THREE.ConeGeometry(0.19, 0.92, 5, 1), pearl,
       [side * 0.31, 0.49, -0.2], [0.65, 1, 0.1], [side * -0.1, side * 0.12, Math.PI])
     add(root, new THREE.TorusGeometry(0.075, 0.012, 6, 16), gold, [side * 0.17, 1.02, 0.01], [1, 1, 1], [Math.PI / 2, 0, 0])
@@ -97,7 +98,8 @@ export function buildLunarElfCharacter(isRemote = false) {
   add(head, new THREE.SphereGeometry(0.19, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), silverHair, [0, 0.19, -0.005])
   add(head, new THREE.SphereGeometry(0.16, 18, 14), silverHair, [0, 0.25, -0.035], [1, 0.45, 1])
   ;[-1, 1].forEach((side) => {
-    add(head, new THREE.CapsuleGeometry(0.052, 0.62, 5, 9), silverHair, [side * 0.13, -0.22, -0.11], [1, 1.18, 0.9], [0.12, 0, side * -0.12])
+    const longLock = add(head, new THREE.CapsuleGeometry(0.052, 0.62, 5, 9), silverHair, [side * 0.13, -0.22, -0.11], [1, 1.18, 0.9], [0.12, 0, side * -0.12])
+    parts[side < 0 ? 'tailL' : 'tailR'] = longLock
     add(head, new THREE.CapsuleGeometry(0.036, 0.54, 5, 9), hairShade, [side * 0.18, -0.34, -0.13], [1, 1.1, 0.8], [0.1, 0, side * -0.16])
     add(head, new THREE.ConeGeometry(0.07, 0.32, 7), silverHair, [side * 0.07, 0.19, 0.13], [0.8, 1, 0.42], [0, 0, side * -0.15])
   })
