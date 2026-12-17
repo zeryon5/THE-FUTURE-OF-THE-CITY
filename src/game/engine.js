@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { terrainHeight, whiteTexture, nameSprite } from './noise'
 import { buildSky, buildTerrain, buildCity, buildForest, buildPetals, buildFireflies } from './world'
 import { buildCharacter, buildMob } from './character'
+import { loadPhotorealModel } from './photoreal'
 import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
 import { sfx } from '../lib/audio'
 
@@ -34,6 +35,7 @@ export class GameEngine {
     this.cds = { 0: 0, 1: 0, 2: 0, 3: 0 }
     this.buffs = {}
     this.mobs = []
+    this.characterMixers = []
     this.remote = new Map()
     this.colliders = []
     this.fpsAcc = 0
@@ -126,11 +128,16 @@ export class GameEngine {
   }
 
   buildPlayer() {
-    const { group, parts } = buildCharacter(this.classId)
-    this.player = group
+    const { group: fallback, parts } = buildCharacter(this.classId)
+    // Keep the procedural rig as a safe fallback while an optional photoreal GLB loads.
+    this.player = new THREE.Group()
+    this.player.add(fallback)
     this.parts = parts
     this.player.position.set(0, terrainHeight(0, 16) + 0.1, 16)
     this.scene.add(this.player)
+    loadPhotorealModel(this.player, '/models/characters/player.glb', { fallback, height: 1.9 })
+      .then(({ mixer }) => { if (mixer && !this.disposed) this.characterMixers.push(mixer) })
+      .catch(() => {})
     this.walkPhase = 0
     this.speedNow = 0
 
@@ -146,20 +153,23 @@ export class GameEngine {
 
   buildNpcs() {
     this.npcs = []
-    NPCS.forEach((n) => {
+    NPCS.forEach((n, index) => {
+      const classId = ['swordsman', 'mage', 'archer'][index % 3]
+      const { group: fallback } = buildCharacter(classId, true)
+      fallback.traverse((o) => {
+        if (o.isMesh && o.material) {
+          o.castShadow = true
+          o.receiveShadow = true
+        }
+      })
+      if (fallback.children.length) {
+        // NPCs share the human character rig but do not display player combat props.
+        fallback.children.forEach((child) => {
+          if (child.name === 'weapon' || child.name === 'aura') child.visible = false
+        })
+      }
       const g = new THREE.Group()
-      const robe = new THREE.Mesh(
-        new THREE.ConeGeometry(0.5, 1.5, 10),
-        new THREE.MeshStandardMaterial({ color: n.color, roughness: 0.7, emissive: new THREE.Color(n.color), emissiveIntensity: 0.18 })
-      )
-      robe.position.y = 0.75
-      g.add(robe)
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: '#ffe3d2', roughness: 0.85 }))
-      head.position.y = 1.68
-      g.add(head)
-      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.3, 0.16, 10), new THREE.MeshStandardMaterial({ color: n.color }))
-      hat.position.y = 1.86
-      g.add(hat)
+      g.add(fallback)
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(0.62, 0.9, 24),
         new THREE.MeshBasicMaterial({ color: n.color, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
@@ -172,10 +182,12 @@ export class GameEngine {
       tag.position.y = 2.4
       g.add(tag)
       g.position.set(n.x, terrainHeight(n.x, n.z) + 0.1, n.z)
-      g.traverse((o) => {
-        if (o.isMesh) o.frustumCulled = false
-      })
+      g.traverse((o) => { if (o.isMesh) o.frustumCulled = false })
       this.scene.add(g)
+      loadPhotorealModel(g, `/models/characters/npc-${n.id}.glb`, { fallback, height: 1.85 })
+        .catch(() => loadPhotorealModel(g, '/models/characters/npc-default.glb', { fallback, height: 1.85 }))
+        .then((result) => { if (result?.mixer && !this.disposed) this.characterMixers.push(result.mixer) })
+        .catch(() => {})
       this.colliders.push({ x: n.x, z: n.z, r: 0.9 })
       this.npcs.push({ ...n, group: g, ring })
     })
@@ -558,13 +570,18 @@ export class GameEngine {
       seen.add(pl.id)
       let entry = this.remote.get(pl.id)
       if (!entry) {
-        const { group } = buildCharacter(pl.cls || 'swordsman', true)
+        const { group: fallback } = buildCharacter(pl.cls || 'swordsman', true)
+        const group = new THREE.Group()
+        group.add(fallback)
         const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameSprite(pl.name || 'Player', '#9fe8ff'), transparent: true, depthWrite: false }))
         tag.scale.set(2.6, 0.48, 1)
         tag.position.y = 2.35
         group.add(tag)
         group.position.set(pl.x || 0, terrainHeight(pl.x || 0, pl.z || 0), pl.z || 0)
         this.scene.add(group)
+        loadPhotorealModel(group, '/models/characters/player.glb', { fallback, height: 1.9 })
+          .then(({ mixer }) => { if (mixer && !this.disposed) this.characterMixers.push(mixer) })
+          .catch(() => {})
         entry = { group, target: new THREE.Vector3(pl.x || 0, 0, pl.z || 0), targetRot: 0, walk: 0 }
         this.remote.set(pl.id, entry)
       }
@@ -719,6 +736,9 @@ export class GameEngine {
         this.keys.Space = false
       }
     }
+
+    // Advance imported GLB animation clips without changing the legacy movement rig.
+    this.characterMixers?.forEach((mixer) => mixer.update(dt))
 
     // ---- character anim ----
     const w = Math.sin(this.walkPhase)
