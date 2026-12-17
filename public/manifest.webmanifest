@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "THE FUTURE OF THE CITY",
+  "short_name": "TFC",
+  "description": "THE FUTURE OF THE CITY",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#080014",
+  "theme_color": "#16002b",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
