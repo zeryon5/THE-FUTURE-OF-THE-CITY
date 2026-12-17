@@ -392,3 +392,12 @@
   .character-create-layout { grid-template-columns: minmax(0, 1fr); }
   .character-options { overflow: visible; }
 }
+
+
+/* Touch HUD: keep movement controls available on landscape iPhones/tablets. */
+@media (hover: none) and (pointer: coarse) {
+  .touch-device-controls { display: block !important; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .touch-device-controls { display: none !important; }
+}

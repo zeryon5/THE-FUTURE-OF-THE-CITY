@@ -55,17 +55,18 @@ export default function MobileControls({ engineRef, onAttack }) {
     if (!eng) return
     eng.keys = eng.keys || {}
     eng.keys.Space = true
+    window.setTimeout(() => { if (eng.keys) eng.keys.Space = false }, 140)
   }
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 select-none md:hidden">
+    <div className="touch-device-controls pointer-events-none absolute inset-x-0 bottom-0 z-30 select-none">
       {/* joystick */}
       <div
         ref={baseRef}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={end}
-        className="pointer-events-auto absolute bottom-24 left-4 h-[112px] w-[112px] touch-none rounded-full border border-fuchsia-300/30 bg-black/35 backdrop-blur-sm"
+        className="pointer-events-auto absolute bottom-5 left-4 h-[118px] w-[118px] touch-none rounded-full border border-fuchsia-300/30 bg-black/35 backdrop-blur-sm"
         style={{ boxShadow: active ? '0 0 26px -4px rgba(232,121,249,.65)' : 'inset 0 0 20px rgba(0,0,0,.5)' }}
       >
         <div className="absolute inset-0 flex items-center justify-center text-[8px] tracking-[0.2em] text-fuchsia-100/25">DI CHUYỂN</div>

@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { terrainHeight, noise2, makeRadialTexture, TAU } from './noise'
 
 export function buildSky(scene) {
-  const skyGeo = new THREE.SphereGeometry(400, 32, 20)
+  const skyGeo = new THREE.SphereGeometry(1800, 48, 28)
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -31,7 +31,7 @@ export function buildSky(scene) {
   const starGeo = new THREE.BufferGeometry()
   const stars = []
   for (let i = 0; i < 1400; i++) {
-    const r = 260 + Math.random() * 100
+    const r = 1180 + Math.random() * 420
     const th = Math.random() * TAU
     const ph = Math.acos(Math.random() * 0.92)
     stars.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th))
@@ -67,7 +67,7 @@ export function buildSky(scene) {
 
 export function buildTerrain(scene, quality) {
   const seg = quality === 'high' ? 128 : 84
-  const geo = new THREE.PlaneGeometry(460, 460, seg, seg)
+  const geo = new THREE.PlaneGeometry(1400, 1400, seg, seg)
   geo.rotateX(-Math.PI / 2)
 
   const pos = geo.attributes.position
@@ -103,7 +103,7 @@ export function buildTerrain(scene, quality) {
   ground.receiveShadow = true
   scene.add(ground)
 
-  const waterGeo = new THREE.PlaneGeometry(900, 900, 60, 60)
+  const waterGeo = new THREE.PlaneGeometry(2400, 2400, 100, 100)
   waterGeo.rotateX(-Math.PI / 2)
   const waterMat = new THREE.ShaderMaterial({
     transparent: true,
