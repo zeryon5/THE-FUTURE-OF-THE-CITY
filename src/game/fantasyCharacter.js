@@ -1,0 +1,95 @@
+import * as THREE from 'three'
+
+// Free procedural fantasy character for the creation preview.
+// Hierarchical pivots provide basic articulated joints; this is not a scanned/AI mesh.
+const M = (color, metalness=0.12, roughness=0.58) => new THREE.MeshStandardMaterial({color, metalness, roughness})
+const addMesh = (parent, geo, material, pos=[0,0,0], scale=[1,1,1], rot=[0,0,0]) => {
+  const mesh = new THREE.Mesh(geo, material)
+  mesh.position.set(...pos); mesh.scale.set(...scale); mesh.rotation.set(...rot)
+  mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh
+}
+const capsule = (r, len) => new THREE.CapsuleGeometry(r, len, 5, 10)
+
+export function buildFantasyCharacter() {
+  const root = new THREE.Group()
+  const rig = {}
+  const skin = M('#f6d9d9', 0, .82), hair = M('#d8c5ef', .18, .42), hairShade = M('#9c7ac5', .2, .48)
+  const ivory = M('#f4edf9', .12, .48), lilac = M('#a889d1', .22, .45), purple = M('#38204f', .48, .36)
+  const gold = M('#d9b46d', .72, .3), gem = new THREE.MeshStandardMaterial({color:'#c9a8ff',emissive:'#7545b5',emissiveIntensity:.7,metalness:.35,roughness:.22})
+  const shoe = M('#342442', .55, .28)
+  // pelvis and waist
+  const pelvis = new THREE.Group(); pelvis.position.y=1.0; root.add(pelvis); rig.pelvis=pelvis
+  addMesh(pelvis,new THREE.SphereGeometry(.19,20,16),purple,[0,0,0],[1,.58,.72])
+  addMesh(pelvis,new THREE.TorusGeometry(.19,.025,8,32),gold,[0,.08,0],[1,1,.8],[Math.PI/2,0,0])
+  // layered skirt panels
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4
+    const panel=addMesh(pelvis,new THREE.ConeGeometry(.22,.72,4,1,true),i%2?lilac:ivory,[Math.sin(a)*.18,-.34,Math.cos(a)*.13],[.9,1,.45],[0,a,0])
+    panel.material.side=THREE.DoubleSide
+  }
+  // torso and chest armor
+  const torso=new THREE.Group(); torso.position.y=.18; pelvis.add(torso); rig.spine=torso
+  addMesh(torso,capsule(.145,.32),ivory,[0,.2,0],[1,1,.72])
+  addMesh(torso,new THREE.SphereGeometry(.17,20,16),purple,[0,.24,-.015],[1.05,.9,.72])
+  addMesh(torso,new THREE.TorusGeometry(.155,.018,8,24),gold,[0,.4,0],[1,1,.8],[Math.PI/2,0,0])
+  addMesh(torso,new THREE.OctahedronGeometry(.055),gem,[0,.12,.13],[.8,1,.45])
+  // shoulders, arms, elbows and hands
+  for(const s of [-1,1]){
+    const shoulder=new THREE.Group(); shoulder.position.set(s*.22,.36,0); torso.add(shoulder); rig[s<0?'shoulderL':'shoulderR']=shoulder
+    addMesh(shoulder,new THREE.SphereGeometry(.085,14,12),gold)
+    addMesh(shoulder,capsule(.052,.22),ivory,[0,-.14,0],[1,1,.9],[0,0,s*.12])
+    const elbow=new THREE.Group(); elbow.position.y=-.29; shoulder.add(elbow); rig[s<0?'elbowL':'elbowR']=elbow
+    addMesh(elbow,capsule(.043,.2),skin,[0,-.12,.005])
+    const wrist=new THREE.Group(); wrist.position.y=-.25; elbow.add(wrist); rig[s<0?'wristL':'wristR']=wrist
+    addMesh(wrist,new THREE.SphereGeometry(.045,12,10),skin)
+    addMesh(wrist,capsule(.04,.07),gold,[0,-.04,0])
+    // flowing sleeve
+    addMesh(shoulder,new THREE.ConeGeometry(.11,.48,8,1,true),lilac,[s*.015,-.31,-.015],[1,1,.7],[0,0,s*.08]).material.side=THREE.DoubleSide
+  }
+  // neck and head joint
+  const neck=new THREE.Group(); neck.position.y=.48; torso.add(neck); rig.neck=neck
+  addMesh(neck,new THREE.CylinderGeometry(.045,.052,.1,12),skin)
+  const head=new THREE.Group(); head.position.y=.16; neck.add(head); rig.head=head
+  addMesh(head,new THREE.SphereGeometry(.145,24,20),skin,[0,.08,0],[.88,1.08,.85])
+  // eyes, nose, lips facing +Z
+  for(const s of [-1,1]){
+    addMesh(head,new THREE.SphereGeometry(.022,12,10),M('#8063a8',0,.24),[s*.052,.085,.119],[1,1.25,.45])
+    addMesh(head,new THREE.SphereGeometry(.009,8,8),M('#ffffff',0,.15),[s*.057,.094,.126],[1,1,.4])
+    addMesh(head,new THREE.SphereGeometry(.018,10,8),hair,[s*.15,.17,0],[.7,1.4,.7],[0,0,s*.35])
+  }
+  addMesh(head,new THREE.SphereGeometry(.014,10,8),M('#b96f91',0,.4),[0,.015,.124],[1,.5,.35])
+  // crown and fringe
+  addMesh(head,new THREE.SphereGeometry(.15,20,14,0,Math.PI*2,0,Math.PI*.55),hair,[0,.18,-.005])
+  for(let i=0;i<5;i++) addMesh(head,new THREE.ConeGeometry(.035,.15,7),hair,[((i-2)*.045),.17,.105],[1,1,.45],[.15,(i-2)*.12,.1])
+  // long layered hair down the back
+  const hairBack=new THREE.Group(); hairBack.position.set(0,.16,-.07); head.add(hairBack); rig.hair=hairBack
+  addMesh(hairBack,new THREE.CapsuleGeometry(.105,.62,6,12),hair,[0,-.38,-.04],[1.15,1.15,.72],[.12,0,0])
+  for(let s=-2;s<=2;s++) addMesh(hairBack,new THREE.CapsuleGeometry(.035,.65,5,8),s%2?hairShade:hair,[s*.055,-.4,-.055],[1,1,.72],[.08,s*.07,s*.025])
+  // floral hair ornaments
+  for(const s of [-1,1]){
+    const flower=new THREE.Group(); flower.position.set(s*.15,.2,.015); head.add(flower)
+    for(let j=0;j<5;j++) addMesh(flower,new THREE.SphereGeometry(.026,10,8),gem,[Math.cos(j*Math.PI*2/5)*.045,Math.sin(j*Math.PI*2/5)*.045,0],[1,.72,.45])
+    addMesh(flower,new THREE.SphereGeometry(.018,10,8),gold)
+  }
+  // articulated legs with knee and ankle pivots, thigh-high decorative straps
+  for(const s of [-1,1]){
+    const hip=new THREE.Group(); hip.position.set(s*.105,-.02,0); pelvis.add(hip); rig[s<0?'hipL':'hipR']=hip
+    addMesh(hip,capsule(.065,.28),skin,[0,-.19,0])
+    addMesh(hip,new THREE.TorusGeometry(.068,.012,6,20),gold,[0,-.08,.005],[1,1,.8],[Math.PI/2,0,0])
+    const knee=new THREE.Group(); knee.position.y=-.38; hip.add(knee); rig[s<0?'kneeL':'kneeR']=knee
+    addMesh(knee,capsule(.05,.29),skin,[0,-.17,0])
+    const ankle=new THREE.Group(); ankle.position.y=-.36; knee.add(ankle); rig[s<0?'ankleL':'ankleR']=ankle
+    addMesh(ankle,new THREE.SphereGeometry(.045,12,10),skin)
+    addMesh(ankle,new THREE.ConeGeometry(.065,.2,10),shoe,[0,-.08,.035],[.8,1.2,1.4],[Math.PI,0,0])
+    addMesh(ankle,new THREE.CylinderGeometry(.012,.018,.22,8),gold,[0,-.08,-.01])
+  }
+  // long split translucent-looking cloak tails
+  for(const s of [-1,1]){
+    const cape=addMesh(root,new THREE.ConeGeometry(.3,1.65,5,1,true),lilac,[s*.22,.85,-.19],[.75,1,.24],[.08,0,s*.08])
+    cape.material.side=THREE.DoubleSide; cape.material.transparent=true; cape.material.opacity=.82
+    addMesh(cape,new THREE.TorusGeometry(.28,.012,6,16),gold,[0,-.78,0],[1,.15,.8])
+  }
+  root.scale.setScalar(1.08)
+  root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true}})
+  return {group:root, parts:rig, palette:{hair:'#d8c5ef',cloth:'#f4edf9',trim:'#d9b46d'}}
+}
