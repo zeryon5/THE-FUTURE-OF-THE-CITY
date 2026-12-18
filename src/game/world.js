@@ -475,34 +475,73 @@ function buildNeonStreetDetails(scene, quality = 'high') {
 
 export function buildTrafficSystem(scene, quality = 'high') {
   const cars = []
-  const bodyGeo = new THREE.BoxGeometry(2, 0.72, 3.6)
-  const roofGeo = new THREE.BoxGeometry(1.45, 0.46, 1.7)
-  const wheelGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 8)
-  const bodyMats = ['#263b60', '#44284f', '#1d5364', '#68405c'].map(color => new THREE.MeshStandardMaterial({ color, metalness: 0.65, roughness: 0.3 }))
-  const glass = new THREE.MeshBasicMaterial({ color: '#8deaff', transparent: true, opacity: 0.7 })
-  const wheelMat = new THREE.MeshStandardMaterial({ color: '#10121d' })
+  const bodyMats = ['#263b60', '#44284f', '#1d5364', '#68405c', '#d6e1ed', '#b74a63', '#d6a84b'].map(color => new THREE.MeshStandardMaterial({ color, metalness: 0.48, roughness: 0.34 }))
+  const glass = new THREE.MeshStandardMaterial({ color: '#8deaff', metalness: 0.25, roughness: 0.18, transparent: true, opacity: 0.78 })
+  const wheelMat = new THREE.MeshStandardMaterial({ color: '#10121d', roughness: 0.82 })
+  const chrome = new THREE.MeshStandardMaterial({ color: '#aebbd0', metalness: 0.82, roughness: 0.22 })
   const head = new THREE.MeshBasicMaterial({ color: '#d8f6ff' })
   const tail = new THREE.MeshBasicMaterial({ color: '#ff416d' })
-  const count = quality === 'high' ? 8 : 4
-  for (let i = 0; i < count; i++) {
+  const types = quality === 'high'
+    ? ['motorcycle', 'sedan', 'suv', 'van', 'bus', 'sedan', 'motorcycle', 'suv', 'van', 'bus']
+    : ['motorcycle', 'sedan', 'suv', 'van', 'bus']
+  const box = (g, w, h, d, mat, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)
+    m.position.set(x, y, z); g.add(m); return m
+  }
+  types.forEach((type, i) => {
     const g = new THREE.Group()
-    const body = new THREE.Mesh(bodyGeo, bodyMats[i % bodyMats.length]); body.position.y = 0.65; g.add(body)
-    const roof = new THREE.Mesh(roofGeo, glass); roof.position.set(0, 1.2, -0.1); g.add(roof)
+    const mat = bodyMats[i % bodyMats.length]
     const wheels = []
-    for (const side of [-1, 1]) for (const z of [-1.12, 1.12]) {
-      const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.z = Math.PI / 2; w.position.set(side * 0.98, 0.3, z); g.add(w); wheels.push(w)
+    const addWheel = (x, z, radius = 0.34, width = 0.22) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 12), wheelMat)
+      w.rotation.z = Math.PI / 2
+      w.position.set(x, radius, z)
+      g.add(w); wheels.push(w)
     }
-    const front = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.06), head); front.position.set(0, 0.7, 1.83); g.add(front)
-    const rear = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.06), tail); rear.position.set(0, 0.7, -1.83); g.add(rear)
+    if (type === 'motorcycle') {
+      // Two-wheeled street motorcycle with visible frame, tank, seat and handlebars.
+      addWheel(0, 1.05, 0.43, 0.16); addWheel(0, -1.05, 0.43, 0.16)
+      box(g, 0.16, 0.16, 1.55, chrome, 0, 0.72, 0)
+      box(g, 0.54, 0.38, 0.62, mat, 0, 1.05, 0.12)
+      box(g, 0.4, 0.16, 0.72, wheelMat, 0, 1.12, -0.48)
+      box(g, 0.62, 0.1, 0.12, chrome, 0, 1.22, 0.85)
+      box(g, 0.18, 0.12, 0.14, head, 0, 1.02, 0.91)
+      box(g, 0.18, 0.1, 0.14, tail, 0, 0.95, -0.88)
+      g.userData.vehicleType = 'motorcycle'
+    } else {
+      const dims = type === 'sedan' ? { w:1.9,h:0.62,d:4.1, roofW:1.55, roofH:0.5, roofD:1.9, wheelR:0.34, wheelZ:1.28 } :
+        type === 'suv' ? { w:2.05,h:0.82,d:4.5, roofW:1.75, roofH:0.66, roofD:2.35, wheelR:0.4, wheelZ:1.38 } :
+        type === 'van' ? { w:2.12,h:1.18,d:5.4, roofW:1.92, roofH:0.85, roofD:3.4, wheelR:0.42, wheelZ:1.82 } :
+        { w:2.48,h:1.55,d:8.2, roofW:2.28, roofH:1.2, roofD:5.9, wheelR:0.48, wheelZ:2.85 }
+      box(g, dims.w, dims.h, dims.d, mat, 0, dims.h / 2 + 0.38, 0)
+      box(g, dims.roofW, dims.roofH, dims.roofD, glass, 0, dims.h + dims.roofH / 2 + 0.38, type === 'sedan' ? -0.12 : -0.25)
+      const zFront = dims.d / 2 - 0.12
+      box(g, dims.w * 0.76, 0.14, 0.08, head, 0, 0.72, zFront)
+      box(g, dims.w * 0.76, 0.14, 0.08, tail, 0, 0.72, -zFront)
+      const axle = type === 'bus' ? 3 : type === 'van' ? 2 : 1
+      for (let axleIndex = 0; axleIndex < axle; axleIndex++) {
+        const z = -dims.d * 0.31 + axleIndex * (dims.d * 0.62 / Math.max(1, axle - 1))
+        addWheel(-dims.w * 0.52, z, dims.wheelR)
+        addWheel(dims.w * 0.52, z, dims.wheelR)
+      }
+      if (type === 'bus') {
+        for (let row = 0; row < 5; row++) {
+          const z = -2.25 + row * 1.05
+          box(g, 0.035, 0.56, 0.72, chrome, -dims.w/2 - 0.02, 1.55, z)
+          box(g, 0.035, 0.56, 0.72, chrome, dims.w/2 + 0.02, 1.55, z)
+        }
+      }
+      g.userData.vehicleType = type
+    }
     scene.add(g)
     const direction = i % 2 === 0 ? 1 : -1
-    const lane = i % 2 === 0 ? -1.75 : 1.75
-    // Four cars circulate on the ring; remaining cars use radial avenues.
-    const route = i < Math.ceil(count / 2)
-      ? { type: 'ring', radius: 48 + lane, direction, phase: i * (TAU / Math.ceil(count / 2)) }
-      : { type: 'spoke', angle: ((i - Math.ceil(count / 2)) % 8) * TAU / 8, lane, direction, phase: (i - Math.ceil(count / 2)) * 0.23 }
-    cars.push({ group: g, wheels, route, speed: 7 + (i % 3) * 1.2 })
-  }
+    const lane = direction > 0 ? -1.65 : 1.65
+    const route = i < Math.ceil(types.length / 2)
+      ? { type: 'ring', radius: 48 + lane, direction, phase: i * (TAU / Math.ceil(types.length / 2)) }
+      : { type: 'spoke', angle: ((i - Math.ceil(types.length / 2)) % 8) * TAU / 8, lane, direction, phase: (i - Math.ceil(types.length / 2)) * 0.23 }
+    const speed = type === 'motorcycle' ? 10 : type === 'bus' ? 5.2 : type === 'van' ? 6 : type === 'suv' ? 7 : 8
+    cars.push({ group: g, wheels, route, speed, type })
+  })
   const signals = []
   for (let i = 0; i < 4; i++) {
     const x = Math.cos(i * Math.PI / 2) * 34, z = Math.sin(i * Math.PI / 2) * 34
@@ -535,9 +574,8 @@ export function updateTrafficSystem(traffic, dt, elapsed) {
       const r = minR + (outward ? travel : span * 2 - travel)
       const direction = outward ? 1 : -1
       const a = route.angle
-      const lateral = route.lane
-      x = Math.cos(a) * r - Math.sin(a) * lateral
-      z = Math.sin(a) * r + Math.cos(a) * lateral
+      x = Math.cos(a) * r - Math.sin(a) * route.lane
+      z = Math.sin(a) * r + Math.cos(a) * route.lane
       heading = -a + (direction < 0 ? Math.PI : 0)
     }
     car.group.position.set(x, terrainHeight(x, z) + 0.04, z)
