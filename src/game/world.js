@@ -495,7 +495,13 @@ export function buildTrafficSystem(scene, quality = 'high') {
     const front = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.06), head); front.position.set(0, 0.7, 1.83); g.add(front)
     const rear = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.06), tail); rear.position.set(0, 0.7, -1.83); g.add(rear)
     scene.add(g)
-    cars.push({ group: g, wheels, phase: i / count * TAU, lane: i % 2 ? 2 : -2, speed: 5 + (i % 3) * 1.4 })
+    const direction = i % 2 === 0 ? 1 : -1
+    const lane = i % 2 === 0 ? -1.75 : 1.75
+    // Four cars circulate on the ring; remaining cars use radial avenues.
+    const route = i < Math.ceil(count / 2)
+      ? { type: 'ring', radius: 48 + lane, direction, phase: i * (TAU / Math.ceil(count / 2)) }
+      : { type: 'spoke', angle: ((i - Math.ceil(count / 2)) % 8) * TAU / 8, lane, direction, phase: (i - Math.ceil(count / 2)) * 0.23 }
+    cars.push({ group: g, wheels, route, speed: 7 + (i % 3) * 1.2 })
   }
   const signals = []
   for (let i = 0; i < 4; i++) {
@@ -514,11 +520,28 @@ export function buildTrafficSystem(scene, quality = 'high') {
 export function updateTrafficSystem(traffic, dt, elapsed) {
   if (!traffic) return
   traffic.cars.forEach(car => {
-    const a = (elapsed * car.speed / 42 + car.phase) % TAU
-    const radius = 34 + car.lane
-    const x = Math.cos(a) * radius, z = Math.sin(a) * radius
-    car.group.position.set(x, terrainHeight(x, z), z)
-    car.group.rotation.y = -a
+    const route = car.route
+    let x, z, heading
+    if (route.type === 'ring') {
+      const a = route.phase + elapsed * car.speed / route.radius * route.direction
+      x = Math.cos(a) * route.radius
+      z = Math.sin(a) * route.radius
+      heading = -a + (route.direction < 0 ? Math.PI : 0)
+    } else {
+      const minR = 24, maxR = 150
+      const span = maxR - minR
+      const travel = ((elapsed * car.speed + route.phase * span * 3) % (span * 2))
+      const outward = travel < span
+      const r = minR + (outward ? travel : span * 2 - travel)
+      const direction = outward ? 1 : -1
+      const a = route.angle
+      const lateral = route.lane
+      x = Math.cos(a) * r - Math.sin(a) * lateral
+      z = Math.sin(a) * r + Math.cos(a) * lateral
+      heading = -a + (direction < 0 ? Math.PI : 0)
+    }
+    car.group.position.set(x, terrainHeight(x, z) + 0.04, z)
+    car.group.rotation.y = heading
     car.wheels.forEach(w => { w.rotation.x += dt * car.speed * 1.8 })
   })
   traffic.signals.forEach(signal => {
@@ -526,7 +549,6 @@ export function updateTrafficSystem(traffic, dt, elapsed) {
     signal.bulbs.forEach((b, j) => { b.material.opacity = ((phase < 5 && j === 0) || (phase >= 5 && phase < 6.2 && j === 1) || (phase >= 6.2 && j === 2)) ? 1 : 0.18 })
   })
 }
-
 
 function buildRoadNetwork(scene, quality = 'high') {
   // Raised road ribbons follow the existing terrain; shared materials keep draw calls low.
