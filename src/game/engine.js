@@ -40,6 +40,7 @@ export class GameEngine {
     this.buffs = {}
     this.mobs = []
     this.characterMixers = []
+    this.combatEffects = []
     this.remote = new Map()
     this.colliders = []
     this.fpsAcc = 0
@@ -407,6 +408,7 @@ export class GameEngine {
     sfx.swing()
     // swing animation
     this.swingT = 0.3
+    this.spawnSlashFx(this.classId === 'mage' ? '#b794ff' : this.classId === 'archer' ? '#76e7ff' : '#ff72c6', 1.8)
     this.swingArm = this.comboIndex % 2 === 0 ? 'armR' : 'armL'
 
     const target = this.findTarget(this.stats.range || 3.6)
@@ -441,6 +443,7 @@ export class GameEngine {
     if (sk.type === 'aoe') {
       const targets = this.mobs.filter((m) => m.alive && m.group.position.distanceTo(this.player.position) <= (sk.range || 7))
       this.spawnAoeFx(sk.range || 7, color)
+      this.spawnImpactFx(this.player.position, color, 24)
       targets.forEach((m, i) => {
         setTimeout(() => {
           if (this.disposed || !m.alive) return
@@ -450,10 +453,12 @@ export class GameEngine {
       })
       if (!targets.length) this.opts.onNotice?.('Khong co muc tieu trong tam')
     } else if (sk.type === 'buff') {
+      this.spawnShieldFx(color)
       this.buffs[sk.id] = sk.duration || 10
       this.spawnAoeFx(3, color)
       this.opts.onNotice?.(`${sk.name} kich hoat`)
     } else if (sk.type === 'dash') {
+      this.spawnSlashFx(color, 2.6)
       const d = 4.5
       const p0 = this.player.position
       p0.x += Math.sin(this.player.rotation.y) * d
@@ -465,9 +470,80 @@ export class GameEngine {
       const target = this.findTarget(sk.range || 4)
       if (target) {
         this.damageMob(target, Math.round(atk * (sk.power || 1.5) * (crit ? 1.9 : 1)), crit)
+        this.spawnImpactFx(target.group.position, color, crit ? 26 : 14)
         this.spawnBeam(target.group.position, color)
       } else {
         this.spawnBeam(this.player.position.clone().add(new THREE.Vector3(Math.sin(this.player.rotation.y) * 6, 0, Math.cos(this.player.rotation.y) * 6)), color)
+      }
+    }
+  }
+
+  spawnSlashFx(color = '#ff72c6', reach = 1.8) {
+    const p = this.player.position
+    const forward = new THREE.Vector3(Math.sin(this.player.rotation.y), 0, Math.cos(this.player.rotation.y))
+    const arc = new THREE.Mesh(
+      new THREE.TorusGeometry(0.72, 0.055, 8, 36, Math.PI * 1.28),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+    )
+    arc.position.copy(p).add(forward.clone().multiplyScalar(reach * 0.52))
+    arc.position.y += 1.15
+    arc.rotation.set(Math.PI / 2, 0, this.player.rotation.y - Math.PI * 0.64)
+    this.scene.add(arc)
+    this.combatEffects.push({ object: arc, age: 0, life: 0.28, kind: 'slash' })
+  }
+
+  spawnImpactFx(position, color = '#ff72c6', count = 12) {
+    const group = new THREE.Group()
+    const origin = position.clone()
+    origin.y += 0.9
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+    for (let i = 0; i < count; i++) {
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035 + Math.random() * 0.035, 6, 6), material)
+      dot.position.set((Math.random() - 0.5) * 0.42, (Math.random() - 0.5) * 0.55, (Math.random() - 0.5) * 0.42)
+      dot.userData.velocity = new THREE.Vector3((Math.random() - 0.5) * 3.8, 1.2 + Math.random() * 3.2, (Math.random() - 0.5) * 3.8)
+      group.add(dot)
+    }
+    group.position.copy(origin)
+    this.scene.add(group)
+    this.combatEffects.push({ object: group, age: 0, life: 0.55, kind: 'particles', material })
+  }
+
+  spawnShieldFx(color = '#a78bfa') {
+    const shield = new THREE.Mesh(
+      new THREE.SphereGeometry(1.05, 18, 14),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, wireframe: true, blending: THREE.AdditiveBlending, depthWrite: false })
+    )
+    shield.position.copy(this.player.position); shield.position.y += 1
+    this.scene.add(shield)
+    this.combatEffects.push({ object: shield, age: 0, life: 1.1, kind: 'shield' })
+  }
+
+  updateCombatEffects(dt) {
+    if (!this.combatEffects?.length) return
+    for (let i = this.combatEffects.length - 1; i >= 0; i--) {
+      const fx = this.combatEffects[i]
+      fx.age += dt
+      const k = Math.min(1, fx.age / fx.life)
+      if (fx.kind === 'slash') {
+        fx.object.scale.setScalar(0.65 + k * 1.05)
+        fx.object.material.opacity = (1 - k) * 0.95
+      } else if (fx.kind === 'particles') {
+        fx.object.children.forEach((dot) => {
+          dot.position.addScaledVector(dot.userData.velocity, dt)
+          dot.userData.velocity.y -= 5.5 * dt
+          dot.scale.setScalar(1 - k * 0.65)
+        })
+        fx.material.opacity = 1 - k
+      } else if (fx.kind === 'shield') {
+        fx.object.scale.setScalar(0.9 + Math.sin(fx.age * 18) * 0.06 + k * 0.18)
+        fx.object.material.opacity = (1 - k) * 0.24
+      }
+      if (fx.age >= fx.life) {
+        this.scene.remove(fx.object)
+        fx.object.traverse?.((node) => { node.geometry?.dispose() })
+        if (fx.material) fx.material.dispose()
+        else fx.object.material?.dispose()
+        this.combatEffects.splice(i, 1)
       }
     }
   }
@@ -524,6 +600,7 @@ export class GameEngine {
     mob.hp -= dmg
     mob.hitFlash = 0.16
     mob.state = 'chase'
+    this.spawnImpactFx(mob.group.position, crit ? '#fff1a8' : '#ff6bba', crit ? 18 : 10)
     sfx.hit(crit)
     const ratio = Math.max(0, mob.hp / mob.maxHp)
     mob.hpBar.scale.x = mob.barW * ratio
@@ -657,6 +734,7 @@ export class GameEngine {
     this.elapsed += dt
     this.update(dt)
     updateScenicEffects(this.scenicEffects, dt, this.elapsed)
+    this.updateCombatEffects(dt)
     this.updateVietnamDayNight()
     this.renderer.render(this.scene, this.camera)
 
