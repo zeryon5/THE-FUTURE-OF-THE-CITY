@@ -9,6 +9,7 @@ import { loadVrmCharacter, updateVrmCharacter } from './vrmCharacters'
 import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
 import { sfx } from '../lib/audio'
 import { buildCherryBlossomTree, buildShootingStars, buildWeatherEffects, updateScenicEffects, updateWeatherEffects } from './scenicEffects'
+import { buildWorldFx } from './worldFx'
 
 const TAU = Math.PI * 2
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -143,6 +144,7 @@ export class GameEngine {
     const weather = buildWeatherEffects(this.scene, this.quality)
     this.weatherEffects = weather
     this.scenicEffects = { ...cherry, streaks: shooting.streaks, shootingGroup: shooting.group }
+    this.worldFx = buildWorldFx(this.scene, terrainHeight)
   }
 
   buildPlayer() {
@@ -774,6 +776,7 @@ export class GameEngine {
     updateWeatherEffects(this.weatherEffects, dt, this.elapsed, this.player.position)
     updateTrafficSystem(this.trafficSystem, dt, this.elapsed)
     updateClouds(this.clouds, dt, this.elapsed)
+    this.worldFx?.update(dt, this.elapsed)
     this.updateCombatEffects(dt)
     this.updateVietnamDayNight()
     this.renderer.render(this.scene, this.camera)
