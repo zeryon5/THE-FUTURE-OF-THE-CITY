@@ -333,19 +333,41 @@ export class GameEngine {
     }
     window.addEventListener('resize', this.onResize)
 
-    let draggingPointer = null
+    const activePointers = new Map()
+    let lastPinchDistance = 0
+    let orbitPointer = null
     let lx = 0
     let ly = 0
     this.canvas.style.touchAction = 'none'
     this.onDown = (e) => {
-      if (e.target !== this.canvas || draggingPointer !== null) return
-      draggingPointer = e.pointerId
-      lx = e.clientX
-      ly = e.clientY
+      if (e.target !== this.canvas) return
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       this.canvas.setPointerCapture?.(e.pointerId)
+      if (activePointers.size === 1) {
+        orbitPointer = e.pointerId
+        lx = e.clientX
+        ly = e.clientY
+      } else if (activePointers.size === 2) {
+        const pts = [...activePointers.values()]
+        lastPinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+        orbitPointer = null
+      }
     }
     this.onMove = (e) => {
-      if (draggingPointer === null || e.pointerId !== draggingPointer) return
+      if (!activePointers.has(e.pointerId)) return
+      const previous = activePointers.get(e.pointerId)
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (activePointers.size >= 2) {
+        const pts = [...activePointers.values()]
+        const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+        if (lastPinchDistance > 0 && distance > 0) {
+          this.camDist = clamp(this.camDist - (distance - lastPinchDistance) * 0.018, 2.4, 22)
+        }
+        lastPinchDistance = distance
+        orbitPointer = null
+        return
+      }
+      if (orbitPointer !== e.pointerId) return
       const dx = e.clientX - lx
       const dy = e.clientY - ly
       this.camYawTarget -= dx * 0.0055
@@ -354,9 +376,14 @@ export class GameEngine {
       ly = e.clientY
     }
     this.onUp = (e) => {
-      if (draggingPointer !== null && e.pointerId !== draggingPointer) return
-      if (draggingPointer !== null) this.canvas.releasePointerCapture?.(draggingPointer)
-      draggingPointer = null
+      activePointers.delete(e.pointerId)
+      if (activePointers.size < 2) lastPinchDistance = 0
+      if (activePointers.size === 1) {
+        const remaining = [...activePointers.entries()][0]
+        orbitPointer = remaining[0]
+        lx = remaining[1].x
+        ly = remaining[1].y
+      } else if (!activePointers.size) orbitPointer = null
     }
     this.onWheel = (e) => {
       e.preventDefault()
@@ -850,25 +877,8 @@ export class GameEngine {
       let tx = nx * capped
       let tz = nz * capped
 
-      // Terrain step collision: do not let the player enter a near-vertical
-      // height discontinuity in one frame. Try each axis independently so
-      // the player can slide along the hillside instead of becoming stuck.
-      const currentGround = Math.max(Math.hypot(p.x, p.z) < 22 ? -0.03 : terrainHeight(p.x, p.z), terrainHeight(p.x, p.z))
-      const candidateGround = (x, z) => Math.max(Math.hypot(x, z) < 22 ? -0.03 : terrainHeight(x, z), terrainHeight(x, z))
-      const maxStep = Math.max(0.22, speed * dt * 0.9)
-      if (Math.abs(candidateGround(tx, tz) - currentGround) > maxStep) {
-        const xOnly = candidateGround(tx, p.z)
-        const zOnly = candidateGround(p.x, tz)
-        const canX = Math.abs(xOnly - currentGround) <= maxStep
-        const canZ = Math.abs(zOnly - currentGround) <= maxStep
-        if (canX && canZ) {
-          if (Math.abs(xOnly - currentGround) <= Math.abs(zOnly - currentGround)) tz = p.z
-          else tx = p.x
-        } else if (canX) tz = p.z
-        else if (canZ) tx = p.x
-        else { tx = p.x; tz = p.z }
-      }
-
+      // Terrain is now generated with gentler slopes; allow free movement
+      // across the whole traversable radius instead of freezing on height changes.
       // collider push-out
       for (const c of this.colliders) {
         const ddx = tx - c.x
