@@ -9,89 +9,97 @@ import { ShoppingBag, Users, MessageCircle, Send, Plus, Coins } from 'lucide-rea
 export function ShopPanel({ onClose }) {
   const s = useGame()
   const [tab, setTab] = useState('buy')
+  const [category, setCategory] = useState('all')
+  const categories = [
+    ['all', 'Tất cả'],
+    ['weapon', 'Vũ khí'],
+    ['armor', 'Giáp'],
+    ['accessory', 'Phụ kiện'],
+    ['consumable', 'Dược phẩm'],
+  ]
+  const products = SHOP_ITEMS
+    .map((id) => ({ id, item: ITEMS[id] }))
+    .filter(({ item }) => item && (category === 'all' || item.type === category))
 
   const buy = (id) => {
     const it = ITEMS[id]
     if (!it) return
+    if (s.level < (it.lv || 1)) return s.toastMsg(`Cần đạt cấp ${it.lv} để mua vật phẩm này`, 'warn')
     if (s.gold < it.price) return s.toastMsg('Không đủ vàng', 'warn')
     s.addGold(-it.price)
     s.addItem(id, 1)
     s.toastMsg(`Mua ${it.name} (-${it.price} vàng)`, 'info')
   }
 
+  const statsLabel = (stats = {}) => Object.entries(stats)
+    .map(([key, value]) => `${({ atk: 'Công', def: 'Thủ', hp: 'HP', mp: 'MP', crit: 'Chí mạng', speed: 'Tốc độ' })[key] || key} +${key === 'crit' ? Math.round(value * 100) + '%' : value}`)
+    .join(' · ')
+
   return (
-    <Panel title="Tiệm Tạp Hóa" subtitle={`Ví: ${s.gold.toLocaleString('vi-VN')} vàng`} icon={ShoppingBag} onClose={onClose}>
+    <Panel title="Cửa Hàng Thành Phố" subtitle={`Ví: ${s.gold.toLocaleString('vi-VN')} vàng · Cấp ${s.level}`} icon={ShoppingBag} onClose={onClose}>
       <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-black/30 p-1">
         {[
-          ['buy', 'Mua'],
-          ['sell', 'Bán'],
+          ['buy', 'Mua vật phẩm'],
+          ['sell', 'Bán đồ'],
         ].map(([k, label]) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`rounded-full py-1.5 text-[11px] font-bold transition ${tab === k ? 'bg-gradient-to-r from-fuchsia-500 to-pink-400 text-[#210a32]' : 'text-fuchsia-100/60'}`}
-          >
+          <button key={k} onClick={() => setTab(k)} className={`rounded-full py-1.5 text-[11px] font-bold transition ${tab === k ? 'bg-gradient-to-r from-fuchsia-500 to-pink-400 text-[#210a32]' : 'text-fuchsia-100/60'}`}>
             {label}
           </button>
         ))}
       </div>
 
       {tab === 'buy' && (
-        <div className="space-y-2">
-          {SHOP_ITEMS.map((id) => {
-            const it = ITEMS[id]
-            if (!it) return null
-            const r = RARITY[it.rarity] || RARITY.common
-            const can = s.gold >= it.price
-            return (
-              <div key={id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
-                <span className="text-xl">{itemIcon(it)}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold" style={{ color: r.color }}>
-                    {it.name}
-                  </p>
-                  <p className="truncate text-[10px] text-fuchsia-100/45">
-                    Lv.{it.lv} · {it.desc}
-                  </p>
+        <>
+          <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
+            {categories.map(([key, label]) => (
+              <button key={key} onClick={() => setCategory(key)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-bold ${category === key ? 'border-fuchsia-300/60 bg-fuchsia-500/20 text-fuchsia-100' : 'border-white/10 bg-black/25 text-fuchsia-100/50'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="space-y-2">
+            {products.length === 0 && <p className="py-8 text-center text-[11px] text-fuchsia-100/40">Danh mục hiện chưa có hàng.</p>}
+            {products.map(({ id, item: it }) => {
+              const r = RARITY[it.rarity] || RARITY.common
+              const locked = s.level < (it.lv || 1)
+              const can = s.gold >= it.price && !locked
+              return (
+                <div key={id} className="rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">{itemIcon(it)}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold" style={{ color: r.color }}>{it.name}</p>
+                      <p className="text-[10px] text-fuchsia-100/45">{it.rarity ? r.name : 'Vật phẩm'} · {it.type === 'consumable' ? 'Dùng một lần' : `Yêu cầu cấp ${it.lv || 1}`}</p>
+                    </div>
+                    <button onClick={() => buy(id)} disabled={!can} className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold ${can ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-[#2a1500]' : 'bg-white/10 text-white/30'}`}>
+                      <Coins size={12} /> {it.price}
+                    </button>
+                  </div>
+                  <p className="mt-1 pl-9 text-[10px] leading-relaxed text-fuchsia-100/55">{it.desc}</p>
+                  {it.stats && <p className="mt-1 pl-9 text-[10px] font-semibold text-cyan-200/80">{statsLabel(it.stats)}</p>}
+                  {it.effect && <p className="mt-1 pl-9 text-[10px] font-semibold text-emerald-200/80">{statsLabel(it.effect).replace('Công', 'EXP')}</p>}
+                  {locked && <p className="mt-1 pl-9 text-[9px] text-rose-300">Mở khóa ở cấp {it.lv}</p>}
+                  {!locked && s.gold < it.price && <p className="mt-1 pl-9 text-[9px] text-rose-300">Bạn còn thiếu {(it.price - s.gold).toLocaleString('vi-VN')} vàng</p>}
                 </div>
-                <button
-                  onClick={() => buy(id)}
-                  disabled={!can}
-                  className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold ${
-                    can ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-[#2a1500]' : 'bg-white/10 text-white/30'
-                  }`}
-                >
-                  <Coins size={12} />
-                  {it.price}
-                </button>
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+        </>
       )}
 
       {tab === 'sell' && (
         <div className="space-y-2">
           {s.inventory.length === 0 && <p className="py-8 text-center text-[11px] text-fuchsia-100/40">Không có gì để bán</p>}
-          {s.inventory.map((e) => {
-            const it = ITEMS[e.id]
+          {s.inventory.map((entry) => {
+            const it = ITEMS[entry.id]
             if (!it) return null
+            const price = Math.max(1, Math.floor((it.price || 10) * 0.4))
             return (
-              <div key={e.uid} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+              <div key={entry.uid} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2">
                 <span className="text-lg">{itemIcon(it)}</span>
-                <p className="flex-1 truncate text-xs text-fuchsia-50">
-                  {it.name} {e.qty > 1 ? `x${e.qty}` : ''}
-                </p>
-                <button
-                  onClick={() => {
-                    const price = Math.max(1, Math.floor((it.price || 10) * 0.4))
-                    s.removeItem(e.uid, 1)
-                    s.addGold(price)
-                    s.toastMsg(`+${price} vàng`, 'info')
-                  }}
-                  className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold hover:bg-white/20"
-                >
-                  +{Math.max(1, Math.floor((it.price || 10) * 0.4))}
+                <p className="flex-1 truncate text-xs text-fuchsia-50">{it.name} {entry.qty > 1 ? `x${entry.qty}` : ''}</p>
+                <button onClick={() => { s.removeItem(entry.uid, 1); s.addGold(price); s.toastMsg(`Đã bán ${it.name}: +${price} vàng`, 'info') }} className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold hover:bg-white/20">
+                  +{price}
                 </button>
               </div>
             )
