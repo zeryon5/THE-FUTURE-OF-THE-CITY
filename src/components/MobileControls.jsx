@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Footprints, Swords, Zap, Settings2, Move, RotateCcw, Flame, Snowflake, Sparkles, Wind } from 'lucide-react'
+import { ArrowUp, Footprints, Swords, Zap, Settings2, Move, RotateCcw, Save, Flame, Snowflake, Sparkles, Wind } from 'lucide-react'
 
 const DEFAULTS = {
   move: { x: 3, y: 10, size: 122, opacity: 96 },
@@ -30,9 +30,14 @@ export default function MobileControls({ engineRef, onAttack }) {
     catch { return DEFAULTS }
   })
   const maxR = 43
-  const saveLayout = (next) => {
-    setLayout(next)
-    try { localStorage.setItem('tfc-mobile-controls-v2', JSON.stringify(next)) } catch {}
+  const saveLayout = (next) => setLayout(next)
+  const confirmSaveLayout = () => {
+    try {
+      localStorage.setItem('tfc-mobile-controls-v2', JSON.stringify(layout))
+      setEditing(false)
+    } catch {
+      window.alert('Không thể lưu giao diện trên thiết bị này. Vui lòng thử lại.')
+    }
   }
   const patchControl = (key, patch) => saveLayout({ ...layout, [key]: { ...layout[key], ...patch } })
 
@@ -149,7 +154,7 @@ export default function MobileControls({ engineRef, onAttack }) {
         <div className="pointer-events-auto absolute left-1/2 top-3 z-[70] w-[min(330px,calc(100%-24px))] -translate-x-1/2 rounded-2xl border border-fuchsia-200/30 bg-[#10091f]/95 p-3 text-white shadow-2xl backdrop-blur-xl">
           <div className="mb-2 flex items-center justify-between">
             <div><p className="text-xs font-black text-fuchsia-100">TÙY CHỈNH ĐIỀU KHIỂN</p><p className="text-[10px] text-fuchsia-100/55">Chọn nút rồi kéo để đổi vị trí</p></div>
-            <button onClick={() => setEditing(false)} className="rounded-lg bg-fuchsia-500/20 px-3 py-1.5 text-xs font-bold">Xong</button>
+            <button onClick={confirmSaveLayout} className="flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-500/25 px-3 py-1.5 text-xs font-black text-emerald-100 shadow-[0_0_12px_rgba(16,185,129,.25)]"><Save size={13}/> Lưu giao diện</button>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {Object.keys(DEFAULTS).map((key) => <button key={key} onClick={() => setSelected(key)} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${selected === key ? 'border-fuchsia-300 bg-fuchsia-500/30' : 'border-white/10 bg-white/5'}`}>{labels[key]}</button>)}
@@ -159,8 +164,8 @@ export default function MobileControls({ engineRef, onAttack }) {
             <label className="flex items-center justify-between gap-3">Độ trong suốt <input aria-label="Độ trong suốt nút" type="range" min="25" max="100" value={layout[selected].opacity} onChange={(e) => patchControl(selected, { opacity: Number(e.target.value) })} className="w-36 accent-fuchsia-400" /><b>{layout[selected].opacity}%</b></label>
           </div>
           <div className="mt-3 flex items-center justify-between">
-            <span className="text-[9px] text-fuchsia-100/50"><Move size={12} className="mr-1 inline" /> Kéo nút trên màn hình</span>
-            <button onClick={() => { saveLayout(DEFAULTS); setSelected('move') }} className="flex items-center gap-1 text-[10px] text-rose-200"><RotateCcw size={12}/> Đặt lại</button>
+            <span className="text-[9px] text-fuchsia-100/50"><Move size={12} className="mr-1 inline" /> Kéo nút, sau đó nhấn Lưu giao diện</span>
+            <button onClick={() => { setLayout(DEFAULTS); setSelected('move') }} className="flex items-center gap-1 text-[10px] text-rose-200"><RotateCcw size={12}/> Đặt lại</button>
           </div>
         </div>
       )}
