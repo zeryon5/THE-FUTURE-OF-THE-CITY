@@ -105,10 +105,14 @@ export default function MobileControls({ engineRef, onAttack }) {
   const moveDrag = (e) => {
     const drag = dragRef.current
     if (!editing || !drag || drag.id !== e.pointerId) return
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+    // Layout coordinates are percentages, so convert screen pixels before applying.
+    // Reduced sensitivity makes fine placement much easier on touch screens.
+    const dx = (e.clientX - drag.x) / Math.max(1, window.innerWidth) * 100
+    const dy = (e.clientY - drag.y) / Math.max(1, window.innerHeight) * 100
+    const sensitivity = 0.38
     patchControl(drag.key, {
-      x: clamp(drag.start.x + (drag.key === 'move' ? dx : -dx), 4, window.innerWidth - 65),
-      y: clamp(drag.start.y - dy, 4, window.innerHeight - 65),
+      x: clamp(drag.start.x + (drag.key === 'move' ? dx : -dx) * sensitivity, 0, 92),
+      y: clamp(drag.start.y - dy * sensitivity, 0, 88),
     })
   }
   const posStyle = (key) => {
