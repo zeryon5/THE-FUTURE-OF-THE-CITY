@@ -92,36 +92,36 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- MMORPG top status ---------- */}
-      <div className="absolute left-3 top-3 flex items-center gap-2 sm:left-4 sm:top-3 sm:gap-3">
+      <div className="absolute left-2 top-2 flex max-w-[min(62vw,620px)] items-center gap-2 sm:left-4 sm:top-3 sm:gap-3">
         <div className="relative shrink-0">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
-            className="pointer-events-auto group relative h-[64px] w-[64px] overflow-hidden rounded-full border-[3px] border-fuchsia-200 bg-gradient-to-br from-fuchsia-300 via-purple-700 to-[#120820] p-[2px] shadow-[0_0_0_2px_rgba(255,255,255,.28),0_0_24px_rgba(210,90,255,.9)] sm:h-[88px] sm:w-[88px]">
+            className="pointer-events-auto group relative h-[76px] w-[76px] overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[112px] sm:w-[112px]">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
-              {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <span className="text-3xl font-black" style={{color:cls.color}}>{s.name?.trim()?.charAt(0)?.toUpperCase() || 'P'}</span>}
+              {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <img src="/images/player-portrait.webp" alt="Ảnh đại diện mặc định" className="h-full w-full rounded-full object-cover" />}
             </span>
             <span className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center bg-black/65 text-white opacity-0 transition group-hover:opacity-100"><Camera size={12}/></span>
           </button>
 
           <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 to-orange-500 px-2 text-[9px] font-black leading-[15px] text-[#2a1500]">VIP 0</span>
         </div>
-        <div className="w-[190px] sm:w-[270px]">
-          <div className="mb-1 flex items-baseline gap-2">
-            <span className="text-[10px] font-black text-fuchsia-100 sm:text-sm">Lv.{s.level}</span>
-            <p className="max-w-[135px] truncate text-xs font-black text-white sm:text-base">{s.name}</p>
-            <span className="truncate text-[9px] font-bold text-fuchsia-300 sm:text-xs">{cls.name}</span>
+        <div className="relative min-w-0 w-[min(47vw,280px)] rounded-r-2xl border-y border-r border-fuchsia-400/60 bg-gradient-to-r from-[#18051f]/85 via-[#22082f]/70 to-[#16051f]/75 px-2 py-1.5 shadow-[0_0_18px_rgba(217,70,239,.22)] sm:w-[min(34vw,520px)] sm:px-4 sm:py-3">
+          <div className="mb-1 flex items-baseline gap-1.5 sm:gap-2">
+            <span className="shrink-0 text-[10px] font-black text-fuchsia-100 sm:text-base">Lv.{s.level}</span>
+            <p className="min-w-0 truncate text-xs font-black text-white sm:text-xl">{s.name}</p>
+            <span className="shrink-0 truncate text-[9px] font-bold text-fuchsia-300 sm:text-base">{cls.name}</span>
           </div>
-          <div className="relative h-[13px] overflow-hidden rounded-full border border-fuchsia-200/60 bg-[#16051e] shadow-[0_0_12px_rgba(255,50,120,.3)]">
+          <div className="relative h-[15px] overflow-hidden rounded-full border border-rose-100/80 bg-[#16051e] shadow-[0_0_12px_rgba(255,50,120,.5)] sm:h-[23px]">
             <div className="h-full rounded-full bg-gradient-to-r from-rose-700 via-rose-500 to-orange-300" style={{width:`${hpPct}%`}}/>
-            <span className="absolute inset-0 text-center text-[9px] font-black leading-[12px] text-white">{Math.ceil(s.hp).toLocaleString('vi-VN')} / {Math.round(s.maxHp).toLocaleString('vi-VN')}</span>
+            <span className="absolute inset-0 text-center text-[9px] font-black leading-[14px] text-white sm:text-base sm:leading-[21px]">{Math.ceil(s.hp).toLocaleString('vi-VN')} / {Math.round(s.maxHp).toLocaleString('vi-VN')}</span>
           </div>
-          <div className="mt-1 relative h-[11px] overflow-hidden rounded-full border border-cyan-200/60 bg-[#06152c]">
+          <div className="relative mt-1 h-[13px] overflow-hidden rounded-full border border-cyan-100/80 bg-[#06152c] shadow-[0_0_10px_rgba(34,211,238,.4)] sm:h-[20px]">
             <div className="h-full rounded-full bg-gradient-to-r from-blue-700 to-cyan-300" style={{width:`${mpPct}%`}}/>
-            <span className="absolute inset-0 text-center text-[8px] font-black leading-[10px] text-white">{Math.ceil(s.mp).toLocaleString('vi-VN')} / {Math.round(s.maxMp).toLocaleString('vi-VN')}</span>
+            <span className="absolute inset-0 text-center text-[8px] font-black leading-[12px] text-white sm:text-sm sm:leading-[18px]">{Math.ceil(s.mp).toLocaleString('vi-VN')} / {Math.round(s.maxMp).toLocaleString('vi-VN')}</span>
           </div>
-          <div className="mt-1 flex items-center justify-between text-[9px] font-bold text-amber-200 sm:text-xs">
-            <span>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
-            <span className="h-[4px] w-[38%] overflow-hidden rounded-full bg-black/70"><span className="block h-full rounded-full bg-gradient-to-r from-yellow-300 to-amber-500" style={{width:`${Math.min(100,(s.exp/expNeed)*100)}%`}}/></span>
+          <div className="mt-1 flex items-center justify-between text-[10px] font-black text-amber-200 sm:text-base">
+            <span className="whitespace-nowrap" style={{textShadow:'0 0 8px rgba(251,191,36,.65)'}}>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
+            <span className="hidden h-[4px] w-[30%] overflow-hidden rounded-full bg-black/70 sm:block"><span className="block h-full rounded-full bg-gradient-to-r from-yellow-300 to-amber-500" style={{width:`${Math.min(100,(s.exp/expNeed)*100)}%`}}/></span>
           </div>
         </div>
       </div>
