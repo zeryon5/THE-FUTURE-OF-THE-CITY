@@ -23,6 +23,7 @@ export default function MobileControls({ engineRef, onAttack }) {
   const [knob, setKnob] = useState({ x: 0, y: 0 })
   const [active, setActive] = useState(false)
   const [sprinting, setSprinting] = useState(false)
+  const [autoAttack, setAutoAttack] = useState(false)
   const [editing, setEditing] = useState(false)
   const [selected, setSelected] = useState('move')
   const [layout, setLayout] = useState(() => {
@@ -30,6 +31,16 @@ export default function MobileControls({ engineRef, onAttack }) {
     catch { return DEFAULTS }
   })
   const maxR = 43
+  useEffect(() => {
+    if (!autoAttack) return
+    const timer = setInterval(() => {
+      const eng = engineRef.current
+      if (!eng || eng.paused || eng.dead) return
+      const nearby = eng.findTarget?.(eng.stats?.range || 4.2)
+      if (nearby && eng.attackTimer <= 0) eng.attack()
+    }, 520)
+    return () => clearInterval(timer)
+  }, [autoAttack, engineRef])
   const saveLayout = (next) => setLayout(next)
   const confirmSaveLayout = () => {
     try {
@@ -146,6 +157,7 @@ export default function MobileControls({ engineRef, onAttack }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-[60] select-none" aria-label="Điều khiển nhân vật">
+      <button type="button" onClick={() => setAutoAttack(v => !v)} className={`pointer-events-auto absolute right-4 bottom-[22%] z-[6] flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-black shadow-lg ${autoAttack ? 'border-emerald-200 bg-emerald-500/35 text-emerald-100' : 'border-fuchsia-200/50 bg-[#160a2c]/85 text-fuchsia-100'}`} aria-pressed={autoAttack}><Swords size={14}/> AUTO {autoAttack ? 'BẬT' : 'TẮT'}</button>
       <button type="button" onClick={() => setEditing((v) => !v)} className="pointer-events-auto absolute right-3 top-[104px] z-[5] grid h-10 w-10 place-items-center rounded-full border border-fuchsia-200/40 bg-[#160a2c]/80 text-fuchsia-100 shadow-lg" aria-label="Tùy chỉnh nút điều khiển">
         <Settings2 size={19} />
       </button>
