@@ -267,10 +267,16 @@ export function buildMob(type) {
     tail.rotation.x = -0.85
     g.add(tail)
     parts.tail = tail
-    ;[[-0.18, 0.24], [0.18, 0.24], [-0.18, -0.24], [0.18, -0.24]].forEach(([x, z]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.32, 6), darkMat)
-      leg.position.set(x, 0.16, z)
-      g.add(leg)
+    parts.legs = []
+    ;[[-0.18, 0.24], [0.18, 0.24], [-0.18, -0.24], [0.18, -0.24]].forEach(([x, z], index) => {
+      const hip = new THREE.Group()
+      hip.position.set(x, 0.32, z)
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.18, 6), darkMat)
+      upper.position.y = -0.08; hip.add(upper)
+      const knee = new THREE.Group(); knee.position.y = -0.17
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.16, 6), darkMat)
+      lower.position.y = -0.08; knee.add(lower); hip.add(knee); g.add(hip)
+      parts.legs.push({ hip, knee, phase: index % 2 ? Math.PI : 0 })
     })
   } else if (type === 'wolf') {
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.46, 1.14), bodyMat)
@@ -290,10 +296,16 @@ export function buildMob(type) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeMat)
       eye.position.set(s * 0.12, 0.87, 0.86)
       g.add(eye)
-      ;[-0.36, 0.36].forEach((z) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.46, 0.1), darkMat)
-        leg.position.set(s * 0.18, 0.23, z)
-        g.add(leg)
+      ;[-0.36, 0.36].forEach((z, zi) => {
+        const hip = new THREE.Group()
+        hip.position.set(s * 0.18, 0.48, z)
+        const upper = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.1), darkMat)
+        upper.position.y = -0.1; hip.add(upper)
+        const knee = new THREE.Group(); knee.position.y = -0.22
+        const lower = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.22, 0.085), darkMat)
+        lower.position.y = -0.1; knee.add(lower); hip.add(knee); g.add(hip)
+        parts.legs = parts.legs || []
+        parts.legs.push({ hip, knee, phase: (s < 0 ? 0 : Math.PI) + (zi ? Math.PI : 0) })
       })
     })
     const tail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.62, 6), darkMat)
@@ -316,13 +328,20 @@ export function buildMob(type) {
       )
       eye.position.set(s * 0.14, 1.95, 0.3)
       g.add(eye)
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.5, 4, 8), bodyMat)
-      arm.position.set(s * 0.78, 1.1, 0)
-      arm.rotation.z = s * 0.22
-      g.add(arm)
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.44, 4, 8), darkMat)
-      leg.position.set(s * 0.3, 0.38, 0)
-      g.add(leg)
+      const shoulder = new THREE.Group(); shoulder.position.set(s * 0.68, 1.38, 0)
+      const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.28, 4, 8), bodyMat)
+      upperArm.position.y = -0.16; shoulder.add(upperArm)
+      const elbow = new THREE.Group(); elbow.position.y = -0.32
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.3, 4, 8), bodyMat)
+      forearm.position.y = -0.18; elbow.add(forearm); shoulder.add(elbow); g.add(shoulder)
+      parts.arms = parts.arms || []; parts.arms.push({ shoulder, elbow, side: s })
+      const hip = new THREE.Group(); hip.position.set(s * 0.3, 0.62, 0)
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.24, 4, 8), darkMat)
+      thigh.position.y = -0.12; hip.add(thigh)
+      const knee = new THREE.Group(); knee.position.y = -0.27
+      const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.24, 4, 8), darkMat)
+      shin.position.y = -0.13; knee.add(shin); hip.add(knee); g.add(hip)
+      parts.legs = parts.legs || []; parts.legs.push({ hip, knee, phase: s < 0 ? 0 : Math.PI })
     })
   } else if (type === 'vampire') {
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.5, 5, 10), bodyMat)
@@ -345,13 +364,20 @@ export function buildMob(type) {
       )
       eye.position.set(s * 0.08, 1.65, 0.19)
       g.add(eye)
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.44, 4, 8), bodyMat)
-      arm.position.set(s * 0.3, 1.1, 0)
-      arm.rotation.z = s * 0.16
-      g.add(arm)
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.5, 4, 8), new THREE.MeshStandardMaterial({ color: '#1a0512' }))
-      leg.position.set(s * 0.12, 0.42, 0)
-      g.add(leg)
+      const shoulder = new THREE.Group(); shoulder.position.set(s * 0.27, 1.32, 0)
+      const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.22, 4, 8), bodyMat)
+      upperArm.position.y = -0.12; shoulder.add(upperArm)
+      const elbow = new THREE.Group(); elbow.position.y = -0.27
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.24, 4, 8), bodyMat)
+      forearm.position.y = -0.14; elbow.add(forearm); shoulder.add(elbow); g.add(shoulder)
+      parts.arms = parts.arms || []; parts.arms.push({ shoulder, elbow, side: s })
+      const hip = new THREE.Group(); hip.position.set(s * 0.12, 0.68, 0)
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.25, 4, 8), new THREE.MeshStandardMaterial({ color: '#1a0512' }))
+      thigh.position.y = -0.13; hip.add(thigh)
+      const knee = new THREE.Group(); knee.position.y = -0.28
+      const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.24, 4, 8), new THREE.MeshStandardMaterial({ color: '#1a0512' }))
+      shin.position.y = -0.13; knee.add(shin); hip.add(knee); g.add(hip)
+      parts.legs = parts.legs || []; parts.legs.push({ hip, knee, phase: s < 0 ? 0 : Math.PI })
     })
   } else {
     const torso = new THREE.Mesh(
@@ -381,13 +407,20 @@ export function buildMob(type) {
       )
       eye.position.set(s * 0.2, 3.4, 0.4)
       g.add(eye)
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.05, 4, 8), new THREE.MeshStandardMaterial({ color: '#4a0526', roughness: 0.6 }))
-      arm.position.set(s * 1.18, 2.1, 0)
-      arm.rotation.z = s * 0.26
-      g.add(arm)
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.6, 4, 8), new THREE.MeshStandardMaterial({ color: '#2a0318' }))
-      leg.position.set(s * 0.42, 0.62, 0)
-      g.add(leg)
+      const shoulder = new THREE.Group(); shoulder.position.set(s * 0.95, 2.62, 0)
+      const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: '#4a0526', roughness: 0.6 }))
+      upperArm.position.y = -0.28; shoulder.add(upperArm)
+      const elbow = new THREE.Group(); elbow.position.y = -0.58
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: '#4a0526', roughness: 0.6 }))
+      forearm.position.y = -0.28; elbow.add(forearm); shoulder.add(elbow); g.add(shoulder)
+      parts.arms = parts.arms || []; parts.arms.push({ shoulder, elbow, side: s })
+      const hip = new THREE.Group(); hip.position.set(s * 0.42, 1.02, 0)
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.34, 4, 8), new THREE.MeshStandardMaterial({ color: '#2a0318' }))
+      thigh.position.y = -0.17; hip.add(thigh)
+      const knee = new THREE.Group(); knee.position.y = -0.36
+      const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.32, 4, 8), new THREE.MeshStandardMaterial({ color: '#2a0318' }))
+      shin.position.y = -0.17; knee.add(shin); hip.add(knee); g.add(hip)
+      parts.legs = parts.legs || []; parts.legs.push({ hip, knee, phase: s < 0 ? 0 : Math.PI })
     })
     const aura = new THREE.Mesh(
       new THREE.RingGeometry(1.5, 2.3, 40),
