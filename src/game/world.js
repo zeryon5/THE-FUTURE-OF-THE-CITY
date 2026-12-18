@@ -614,11 +614,13 @@ function buildRoadNetwork(scene, quality = 'high') {
   }
 }
 
-export function buildCity(scene, colliders, quality) {\n  // Real-world scale: 1 world unit = 1 metre; avenue width 7.2 m, sidewalks 1.8 m.
+export function buildCity(scene, colliders, quality) {
+  // Real-world scale: 1 world unit = 1 metre; avenue width 7.2 m, sidewalks 1.8 m.
   const m = cityMats()
   buildTokyoSkyline(scene, quality)
   buildNeonStreetDetails(scene, quality)
-  buildRoadNetwork(scene, quality)\n  buildStreetFurniture(scene, quality)
+  buildRoadNetwork(scene, quality)
+  buildStreetFurniture(scene, quality)
 
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(22, 22.6, 0.5, 48), m.stone)
   plaza.position.y = -0.28
