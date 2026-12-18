@@ -25,7 +25,7 @@ export default function Minimap({ engineRef, region }) {
         ctx.clearRect(0, 0, S, S)
         ctx.save()
         ctx.beginPath()
-        ctx.rect(0, 0, S, S)
+        ctx.arc(S / 2, S / 2, S / 2 - 1, 0, Math.PI * 2)
         ctx.clip()
         const g = ctx.createRadialGradient(S / 2, S / 2, 4, S / 2, S / 2, S / 2)
         g.addColorStop(0, '#3a1a55')
@@ -37,7 +37,7 @@ export default function Minimap({ engineRef, region }) {
         ctx.lineWidth = 1
         for (let i = 1; i <= 3; i++) {
           ctx.beginPath()
-          ctx.rect(2 + i * 9, 2 + i * 9, S - 4 - i * 18, S - 4 - i * 18)
+          ctx.arc(S / 2, S / 2, (S / 2) * (i / 3), 0, Math.PI * 2)
           ctx.stroke()
         }
         if (eng) {
@@ -107,9 +107,9 @@ export default function Minimap({ engineRef, region }) {
   }, [engineRef])
 
   return (
-    <div className="pointer-events-none relative h-[104px] w-[104px] sm:h-[132px] sm:w-[132px]">
-      <canvas ref={ref} className="h-full w-full rounded-xl" style={{ imageRendering: 'auto' }} />
-      <div className="absolute inset-0 rounded-xl border border-fuchsia-300/45 shadow-[0_0_22px_-4px_rgba(232,121,249,.7),inset_0_0_18px_rgba(0,0,0,.6)]" />
+    <div className="pointer-events-none relative h-[104px] w-[104px] rounded-full sm:h-[132px] sm:w-[132px]">
+      <canvas ref={ref} className="h-full w-full rounded-full" style={{ imageRendering: 'auto' }} />
+      <div className="absolute inset-0 rounded-full border-2 border-fuchsia-200/80 shadow-[0_0_8px_2px_rgba(232,121,249,.8),0_0_24px_rgba(192,80,255,.55),inset_0_0_18px_rgba(0,0,0,.6)]" />
       <div className="absolute inset-x-0 -bottom-4 text-center">
         <span className="rounded-full bg-black/70 px-2 py-0.5 text-[8px] font-bold tracking-wide text-fuchsia-100/80">{region}</span>
       </div>
