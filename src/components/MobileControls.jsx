@@ -183,16 +183,17 @@ export default function MobileControls({ engineRef, onAttack }) {
         { key: 'jump', icon: <ArrowUp size={29}/>, action: jump, color: 'from-sky-400/40 to-blue-950/95 border-sky-100/90', size: 'sm' },
         { key: 'attack', icon: <Swords size={48}/>, action: (e) => { e.preventDefault(); if (!editing) onAttack?.() }, color: 'from-fuchsia-500/85 via-pink-600/90 to-purple-900 border-pink-100', size: 'attack' },
         ...[
-          {icon:<Sparkles size={27}/>,name:'KN 1'},
-          {icon:<Flame size={27}/>,name:'KN 2'},
-          {icon:<Snowflake size={27}/>,name:'KN 3'},
-          {icon:<Zap size={27}/>,name:'KN 4'},
-        ].map((sk,i) => ({ key:`skill${i+1}`, icon:sk.icon, action:(e)=>{e.preventDefault();if(!editing)engineRef.current?.useSkill(i)}, color:skillColors[i], size:'skill', label:sk.name })),
+          {imageIndex:0,name:'KN 1'},
+          {imageIndex:1,name:'KN 2'},
+          {imageIndex:2,name:'KN 3'},
+          {imageIndex:3,name:'KN 4'},
+        ].map((sk,i) => ({ key:`skill${i+1}`, imageIndex:sk.imageIndex, action:(e)=>{e.preventDefault();if(!editing)engineRef.current?.useSkill(i)}, color:skillColors[i], size:'skill', label:sk.name })),
       ].map(({ key, icon, action, color, size, label }) => (
         <button key={key} type="button" onPointerDown={action} onPointerDownCapture={beginDrag(key)} onPointerMove={moveDrag}
           className={`${buttonClass} ${color} ${editing && selected === key ? 'ring-2 ring-white' : ''} `}
           style={posStyle(key)} aria-label={labels[key]} title={labels[key]}>
-          {key==='attack' ? <img src="/images/attack-reference.jpg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/> : <>{icon}<span className={`mt-0.5 font-black tracking-wider ${size==='attack'?'text-[12px]':'text-[9px]'}`}>{label || labels[key]}</span>{key.startsWith('skill') && <span className="pointer-events-none absolute inset-[7px] rounded-full border border-white/45"/>}</>}
+          {key.startsWith('skill') ? <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-no-repeat" style={{backgroundImage:'url(/images/skill-icons.webp)',backgroundSize:'400% 100%',backgroundPosition:`${(Number(key.slice(-1))-1)*100/3}% center`}}/> : null}
+          {key==='attack' ? <img src="/images/attack-reference.jpg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/> : <>{icon}<span className={`mt-0.5 font-black tracking-wider ${size==='attack'?'text-[12px]':'text-[9px]'}`}>{label || labels[key]}</span>{key.startsWith('skill') && <span className="pointer-events-none absolute inset-[3px] rounded-full border border-fuchsia-100/70 shadow-[0_0_9px_rgba(232,121,249,.55)]"/>}</>}
         </button>
       ))}
     </div>
