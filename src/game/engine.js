@@ -206,7 +206,7 @@ export class GameEngine {
         .then((result) => { if (result?.mixer && !this.disposed) this.characterMixers.push(result.mixer) })
         .catch(() => {})
       this.colliders.push({ x: n.x, z: n.z, r: 0.9 })
-      this.npcs.push({ ...n, group: g, ring })
+      this.npcs.push({ ...n, group: g, ring, parts: npcParts })
     })
   }
 
