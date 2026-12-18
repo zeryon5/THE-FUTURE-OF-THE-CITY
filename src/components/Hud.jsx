@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '../lib/store'
-import { CLASSES, QUESTS, SKILLS } from '../data/gameData'
+import { CLASSES, QUESTS, SKILLS, expToLevel } from '../data/gameData'
 import Minimap from './Minimap'
 import {
   User,
@@ -60,7 +60,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
   const skills = (cls.skills || []).map((id) => SKILLS[id]).filter(Boolean)
   const hpPct = Math.max(0, Math.min(100, (s.hp / (s.maxHp || 1)) * 100))
   const mpPct = Math.max(0, Math.min(100, (s.mp / (s.maxMp || 1)) * 100))
-  const expNeed = Math.max(1, Math.round(80 * Math.pow(s.level, 1.6)))
+  const expNeed = Math.max(1, expToLevel(s.level))
 
   useEffect(() => {
     const updateClock = () => {
@@ -97,7 +97,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
         <div className="relative shrink-0">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
-            className="pointer-events-auto group relative h-[76px] w-[76px] overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[112px] sm:w-[112px]">
+            className="pointer-events-auto group relative h-[58px] w-[58px] overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[78px] sm:w-[78px]">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
               {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <img src="/images/player-portrait.webp" alt="Ảnh đại diện mặc định" className="h-full w-full rounded-full object-cover" />}
             </span>
@@ -106,7 +106,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
 
           <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 to-orange-500 px-2 text-[9px] font-black leading-[15px] text-[#2a1500]">VIP 0</span>
         </div>
-        <div className="relative min-w-0 w-[min(47vw,280px)] rounded-r-2xl border-y border-r border-fuchsia-400/60 bg-gradient-to-r from-[#18051f]/85 via-[#22082f]/70 to-[#16051f]/75 px-2 py-1.5 shadow-[0_0_18px_rgba(217,70,239,.22)] sm:w-[min(34vw,520px)] sm:px-4 sm:py-3">
+        <div className="relative min-w-0 w-[min(39vw,230px)] rounded-r-2xl border-y border-r border-fuchsia-400/60 bg-gradient-to-r from-[#18051f]/85 via-[#22082f]/70 to-[#16051f]/75 px-2 py-1.5 shadow-[0_0_18px_rgba(217,70,239,.22)] sm:w-[min(29vw,390px)] sm:px-4 sm:py-3">
           <div className="mb-1 flex items-baseline gap-1.5 sm:gap-2">
             <span className="shrink-0 text-[10px] font-black text-fuchsia-100 sm:text-base">Lv.{s.level}</span>
             <p className="min-w-0 truncate text-xs font-black text-white sm:text-xl">{s.name}</p>
@@ -146,14 +146,14 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
 
       {/* Top right currencies and network */}
-      <div className="absolute right-3 top-3 flex flex-col items-end gap-1 sm:right-4">
+      <div className="absolute left-2 bottom-2 flex flex-col items-start gap-1 sm:left-3 sm:bottom-3">
         <div className="flex gap-1">
           <span className="hud-chip gap-1 text-amber-200"><Coins size={11}/>{s.gold.toLocaleString('vi-VN')}</span>
           <span className="hud-chip gap-1 text-sky-200"><Gem size={11}/>{s.gems}</span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="hud-chip gap-1 text-emerald-200"><Wifi size={10}/>{s.onlineCount}</span>
-          <span className="hud-chip text-fuchsia-200/70">{fps} FPS</span>
+          <span className="rounded-md border border-emerald-300/30 bg-black/45 px-1.5 py-0.5 text-[8px] text-emerald-200"><Wifi size={9} className="inline"/> {s.onlineCount}</span>
+          <span className="rounded-md border border-fuchsia-300/25 bg-black/45 px-1.5 py-0.5 text-[8px] text-fuchsia-200/80">{fps} FPS</span>
           <button onClick={()=>onPanel('settings')} className="pointer-events-auto grid h-6 w-6 place-items-center rounded-full border border-fuchsia-200/30 bg-[#18082b]/80 text-fuchsia-100"><Cog size={12}/></button>
         </div>
       </div>
@@ -175,20 +175,20 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       )}
 
       {/* Compact square mission panel inspired by reference UI */}
-      <div className="pointer-events-auto absolute left-3 top-[142px] z-20 w-[min(344px,42vw)] overflow-visible sm:left-4 sm:top-[150px] sm:w-[344px]">
-        <div className="relative overflow-hidden rounded-[17px] border border-fuchsia-300/80 bg-gradient-to-br from-[#32104f]/95 via-[#190927]/95 to-[#10051e]/95 shadow-[0_0_20px_rgba(192,80,255,.32),inset_0_0_22px_rgba(168,85,247,.12)] backdrop-blur-md">
-          <div className="flex h-[43px] border-b border-fuchsia-300/70 bg-gradient-to-r from-[#8425b5]/90 to-[#35106e]/95">
-            <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-tl-[15px] text-[13px] font-black sm:text-base ${questTab==='quest'?'bg-gradient-to-r from-fuchsia-500/85 to-violet-600/85 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,.45)]':'text-fuchsia-100/65'}`}>Nhiệm Vụ</button>
+      <div className="pointer-events-auto absolute left-3 top-[132px] z-20 w-[min(300px,34vw)] overflow-visible sm:left-4 sm:top-[138px] sm:w-[300px]">
+        <div className="relative overflow-hidden rounded-[3px] border border-fuchsia-300/80 bg-gradient-to-br from-[#32104f]/95 via-[#190927]/95 to-[#10051e]/95 shadow-[0_0_20px_rgba(192,80,255,.32),inset_0_0_22px_rgba(168,85,247,.12)] backdrop-blur-md">
+          <div className="flex h-[36px] border-b border-fuchsia-300/70 bg-gradient-to-r from-[#8425b5]/90 to-[#35106e]/95">
+            <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-none text-[13px] font-black sm:text-base ${questTab==='quest'?'bg-gradient-to-r from-fuchsia-500/85 to-violet-600/85 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,.45)]':'text-fuchsia-100/65'}`}>Nhiệm Vụ</button>
             <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-fuchsia-200/35 text-[13px] font-black sm:text-base ${questTab==='team'?'bg-gradient-to-r from-fuchsia-500/70 to-violet-600/75 text-white':'text-fuchsia-100/65'}`}>Tổ Đội</button>
           </div>
-          <div className="min-h-[206px] px-3 py-2">
+          <div className="min-h-[166px] px-2 py-1">
             {questTab==='quest' ? <>
               {[
                 {id:activeQuest[0]?.id||'main',name:activeQuest[0]?.def?.name||'Diệt Quái Bóng Tối',desc:activeQuest[0]? `Tiến độ nhiệm vụ (${activeQuest[0].progress}/${activeQuest[0].def.need})`:'Tiêu diệt Quái Hư Không (0/50)',Icon:Target,tag:'[Chính]',pct:activeQuest[0]?Math.min(100,activeQuest[0].progress/activeQuest[0].def.need*100):0},
                 {id:activeQuest[1]?.id||'collect',name:activeQuest[1]?.def?.name||'Thu Thập Nguyên Liệu',desc:activeQuest[1]? `Tiến độ nhiệm vụ (${activeQuest[1].progress}/${activeQuest[1].def.need})`:'Thu thập Tinh Thạch (0/20)',Icon:Gem,tag:'[Phụ]',pct:activeQuest[1]?Math.min(100,activeQuest[1].progress/activeQuest[1].def.need*100):0},
                 {id:'daily',name:'Nhiệm Vụ Dã Ngoại',desc:'Hoàn thành 3 nhiệm vụ (0/3)',Icon:CalendarDays,tag:'[Ngày]',pct:0}
               ].map((q,i)=>(
-                <div key={q.id} className={`flex min-h-[62px] items-center gap-2.5 ${i<2?'border-b border-fuchsia-300/15':''}`}>
+                <div key={q.id} className={`flex min-h-[50px] items-center gap-2.5 ${i<2?'border-b border-fuchsia-300/15':''}`}>
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-fuchsia-300/55 bg-gradient-to-br from-fuchsia-500/20 to-violet-700/20 text-fuchsia-200 shadow-[0_0_10px_rgba(192,80,255,.22)]"><q.Icon size={21}/></span>
                   <div className="min-w-0 flex-1 py-1">
                     <p className="truncate text-[11px] font-black text-white sm:text-[13px]"><span className="text-amber-300">{q.tag}</span> {q.name}</p>
@@ -210,7 +210,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
 
       {/* Bottom quick inventory, party and world chat */}
-      <div className="pointer-events-auto absolute bottom-3 left-1/2 flex w-[min(690px,68vw)] -translate-x-1/2 flex-col items-center gap-2 sm:bottom-3">
+      <div className="pointer-events-auto absolute bottom-3 left-1/2 flex w-[min(520px,48vw)] -translate-x-1/2 flex-col items-center gap-1 sm:bottom-2">
         <div className="flex items-center justify-center gap-2">
           <button onClick={()=>onPanel('guild')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/70 bg-[#210b3b]/85 text-fuchsia-100 shadow-[0_0_12px_rgba(192,80,255,.4)]"><Users size={17}/></button>
           {[0,1].map(i=><button key={i} onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-fuchsia-100"><Plus size={17}/></button>)}
