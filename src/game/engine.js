@@ -342,9 +342,11 @@ export class GameEngine {
     let ly = 0
     this.canvas.style.touchAction = 'none'
     this.onDown = (e) => {
+      // Ignore HUD buttons, joystick and menus; drag directly on the 3D canvas to orbit.
       if (e.target !== this.canvas) return
+      e.preventDefault?.()
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      this.canvas.setPointerCapture?.(e.pointerId)
+      try { this.canvas.setPointerCapture?.(e.pointerId) } catch {}
       if (activePointers.size === 1) {
         orbitPointer = e.pointerId
         lx = e.clientX
@@ -357,7 +359,6 @@ export class GameEngine {
     }
     this.onMove = (e) => {
       if (!activePointers.has(e.pointerId)) return
-      const previous = activePointers.get(e.pointerId)
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (activePointers.size >= 2) {
         const pts = [...activePointers.values()]
@@ -372,12 +373,14 @@ export class GameEngine {
       if (orbitPointer !== e.pointerId) return
       const dx = e.clientX - lx
       const dy = e.clientY - ly
-      this.camYawTarget -= dx * 0.0055
+      // Intentionally unbounded yaw: repeated horizontal swipes can orbit through 360° and beyond.
+      this.camYawTarget -= dx * 0.007
       this.camPitchTarget = clamp(this.camPitchTarget + dy * 0.004, -0.22, 1.15)
       lx = e.clientX
       ly = e.clientY
     }
     this.onUp = (e) => {
+      if (!activePointers.has(e.pointerId)) return
       activePointers.delete(e.pointerId)
       if (activePointers.size < 2) lastPinchDistance = 0
       if (activePointers.size === 1) {
@@ -385,8 +388,11 @@ export class GameEngine {
         orbitPointer = remaining[0]
         lx = remaining[1].x
         ly = remaining[1].y
-      } else if (!activePointers.size) orbitPointer = null
+      } else {
+        orbitPointer = null
+      }
     }
+    this.onCancel = (e) => this.onUp(e)
     this.onWheel = (e) => {
       e.preventDefault()
       this.camDist = clamp(this.camDist + e.deltaY * 0.0075, 3.4, 16)
@@ -394,6 +400,7 @@ export class GameEngine {
     this.canvas.addEventListener('pointerdown', this.onDown)
     window.addEventListener('pointermove', this.onMove)
     window.addEventListener('pointerup', this.onUp)
+    window.addEventListener('pointercancel', this.onCancel)
     this.canvas.addEventListener('wheel', this.onWheel, { passive: false })
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault())
 
