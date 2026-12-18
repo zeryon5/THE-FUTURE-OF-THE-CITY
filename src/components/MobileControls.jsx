@@ -124,14 +124,14 @@ export default function MobileControls({ engineRef, onAttack }) {
     const p = layout[key]
     const size = key === 'move' ? 'clamp(104px, 12vw, 126px)' : key === 'attack' ? 'clamp(88px, 10vw, 112px)' : key === 'jump' ? 'clamp(56px, 6.5vw, 66px)' : key === 'sprint' ? 'clamp(52px, 6vw, 60px)' : 'clamp(54px, 6.2vw, 64px)'
     const style = { width: size, height: size, opacity: p.opacity / 100, touchAction: 'none' }
-    if (key === 'move') Object.assign(style, { left: '3%', bottom: '10%' })
-    if (key === 'attack') Object.assign(style, { right: '5%', bottom: '8%' })
-    if (key === 'jump') Object.assign(style, { right: '6%', bottom: '38%' })
-    if (key === 'sprint') Object.assign(style, { right: '24%', bottom: '8%' })
-    if (key === 'skill1') Object.assign(style, { right: '20%', bottom: '27%' })
-    if (key === 'skill2') Object.assign(style, { right: '30%', bottom: '11%' })
-    if (key === 'skill3') Object.assign(style, { right: '13%', bottom: '34%' })
-    if (key === 'skill4') Object.assign(style, { right: '5%', bottom: '46%' })
+    if (key === 'move') Object.assign(style, { left: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
+    if (key === 'attack') Object.assign(style, { right: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
+    if (key === 'jump') Object.assign(style, { right: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
+    if (key === 'sprint') Object.assign(style, { right: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
+    if (key === 'skill1') Object.assign(style, { right: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
+    if (key === 'skill2') Object.assign(style, { right: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
+    if (key === 'skill3') Object.assign(style, { right: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
+    if (key === 'skill4') Object.assign(style, { right: `${layout[key].x}%`, bottom: `${layout[key].y}%` })
     if (editing) {
       const defaults = DEFAULTS[key]
       const scale = window.innerWidth / 100
@@ -145,7 +145,7 @@ export default function MobileControls({ engineRef, onAttack }) {
   const labels = { move: 'DI CHUYỂN', sprint: 'CHẠY', jump: 'NHẢY', attack: 'ĐÁNH', skill1: 'KN 1', skill2: 'KN 2', skill3: 'KN 3', skill4: 'KN 4' }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-[60] select-none [@media(hover:hover)_and_(pointer:fine)]:hidden" aria-label="Điều khiển nhân vật">
+    <div className="pointer-events-none absolute inset-0 z-[60] select-none" aria-label="Điều khiển nhân vật">
       <button type="button" onClick={() => setEditing((v) => !v)} className="pointer-events-auto absolute right-3 top-[104px] z-[5] grid h-10 w-10 place-items-center rounded-full border border-fuchsia-200/40 bg-[#160a2c]/80 text-fuchsia-100 shadow-lg" aria-label="Tùy chỉnh nút điều khiển">
         <Settings2 size={19} />
       </button>
