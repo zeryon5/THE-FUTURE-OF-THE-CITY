@@ -37,6 +37,8 @@ export default function App() {
   const setUser = useGame((s) => s.setUser)
   const initCharacter = useGame((s) => s.initCharacter)
   const [bootText, setBootText] = useState('Đang kết nối máy chủ thành phố...')
+  const [bootReady, setBootReady] = useState(false)
+  const [nextScreen, setNextScreen] = useState('auth')
 
   useEffect(() => {
     let alive = true
@@ -52,16 +54,15 @@ export default function App() {
       await new Promise((r) => setTimeout(r, 420))
       const u = authStore.getUser()
       if (!u || !authStore.getToken()) {
-        step('Sẵn sàng.')
-        await new Promise((r) => setTimeout(r, 260))
-        if (alive) setScreen('auth')
+        step('Đã tải xong thế giới.')
+        if (alive) { setNextScreen('auth'); setBootReady(true) }
         return
       }
       step('Đang khôi phục nhân vật...')
       try {
         const fresh = await refreshAuth()
         if (!fresh?.record) {
-          if (alive) setScreen('auth')
+          if (alive) { setNextScreen('auth'); setBootReady(true) }
           return
         }
         const rec = fresh.record
@@ -83,10 +84,10 @@ export default function App() {
             x: p.x ?? 0,
             z: p.z ?? 16,
           })
-          if (alive) setScreen('game')
+          if (alive) { setNextScreen('game'); setBootReady(true) }
           return
         }
-        if (alive) setScreen('create')
+        if (alive) { setNextScreen('create'); setBootReady(true) }
       } catch {
         if (alive) setScreen('create')
       }
@@ -99,7 +100,7 @@ export default function App() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0b0518] text-foreground">
-      {screen === 'loading' && <LoadingScreen text={bootText} />}
+      {screen === 'loading' && <LoadingScreen text={bootText} ready={bootReady} onStart={() => setScreen(nextScreen || 'auth')} />}
       {screen === 'auth' && <AuthScreen />}
       {screen === 'create' && <CharacterCreate />}
       {screen === 'game' && <Game />}
