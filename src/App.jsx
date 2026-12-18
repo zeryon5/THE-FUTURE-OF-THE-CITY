@@ -40,6 +40,31 @@ export default function App() {
   const [bootReady, setBootReady] = useState(false)
   const [nextScreen, setNextScreen] = useState('auth')
 
+  // Best-effort landscape lock for supported browsers / installed PWAs.
+  useEffect(() => {
+    if (screen !== 'game') return
+    let cancelled = false
+    const requestLandscape = async () => {
+      try {
+        if (window.screen?.orientation?.lock) {
+          await window.screen.orientation.lock('landscape')
+        }
+      } catch (error) {
+        // iOS Safari does not expose orientation.lock; the installed PWA
+        // can still use the landscape preference in manifest.webmanifest.
+        console.info('[TFC] Landscape lock is not available in this browser.', error)
+      }
+    }
+    requestLandscape()
+    const retryOnGesture = () => { if (!cancelled) requestLandscape() }
+    window.addEventListener('pointerdown', retryOnGesture, { once: true, passive: true })
+    return () => {
+      cancelled = true
+      window.removeEventListener('pointerdown', retryOnGesture)
+      try { window.screen?.orientation?.unlock?.() } catch { /* unsupported */ }
+    }
+  }, [screen])
+
   useEffect(() => {
     let alive = true
     try {
