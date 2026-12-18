@@ -613,7 +613,8 @@ export function updateTrafficSystem(traffic, dt, elapsed) {
 function buildRoadNetwork(scene, quality = 'high') {
   // Raised road ribbons follow the existing terrain; shared materials keep draw calls low.
   const asphalt = new THREE.MeshStandardMaterial({ color: '#242b3b', roughness: 0.88, metalness: 0.12 })
-  const sidewalk = new THREE.MeshStandardMaterial({ color: '#77758b', roughness: 0.92 })
+  const sidewalk = new THREE.MeshStandardMaterial({ color: '#aaa7b5', roughness: 0.94 })
+  const sidewalkJoint = new THREE.MeshBasicMaterial({ color: '#777487' })
   const lanePaint = new THREE.MeshBasicMaterial({ color: '#f5d995' })
   const edgePaint = new THREE.MeshBasicMaterial({ color: '#d7e8ff' })
 
@@ -662,6 +663,12 @@ function buildRoadNetwork(scene, quality = 'high') {
     return { x: Math.cos(a) * 48, z: Math.sin(a) * 48 }
   })
   ribbon(ring, 10.8, asphalt, 0.2)
+  // Continuous outer pedestrian walkway around the circular boulevard.
+  const ringWalkOuter = ring.map(p => {
+    const r = Math.hypot(p.x, p.z) || 1
+    return { x: p.x * (55.9 / r), z: p.z * (55.9 / r) }
+  })
+  ribbon(ringWalkOuter, 2.35, sidewalk, 0.26)
 
   const medianMat = new THREE.MeshStandardMaterial({ color: '#536b4d', roughness: 0.96 })
   const curbMat = new THREE.MeshStandardMaterial({ color: '#c8c6bd', roughness: 0.9 })
@@ -671,17 +678,17 @@ function buildRoadNetwork(scene, quality = 'high') {
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * TAU
     const points = roadPoints(20, 154, a, 72)
-    // Two separated carriageways with a landscaped central divider.
-    ribbon(points, 4.35, asphalt, 0.2)
+    // Two independent carriageways. No asphalt slab beneath the planted median.
     const offsetPoints = (offset) => points.map(p => ({
       x: p.x - Math.sin(a) * offset,
       z: p.z + Math.cos(a) * offset,
     }))
     ribbon(offsetPoints(-2.95), 4.35, asphalt, 0.205)
     ribbon(offsetPoints(2.95), 4.35, asphalt, 0.205)
-    ribbon(offsetPoints(0), 1.45, medianMat, 0.29)
-    ribbon(offsetPoints(-0.78), 0.12, curbMat, 0.31)
-    ribbon(offsetPoints(0.78), 0.12, curbMat, 0.31)
+    // Raised curbs and a planted median between opposing traffic directions.
+    ribbon(offsetPoints(0), 1.65, medianMat, 0.30)
+    ribbon(offsetPoints(-0.91), 0.16, curbMat, 0.34)
+    ribbon(offsetPoints(0.91), 0.16, curbMat, 0.34)
 
     // Broken lane markings run in the direction of travel on both carriageways.
     for (let d = 25; d < 150; d += 8) {
@@ -715,14 +722,28 @@ function buildRoadNetwork(scene, quality = 'high') {
       }
     }
 
-    // Sidewalks outside the dual carriageways.
+    // Raised pedestrian sidewalks on both outer sides of the divided road.
     for (const side of [-1, 1]) {
-      const offset = side * 6.1
+      const offset = side * 6.55
       const walk = points.map(p => ({
         x: p.x - Math.sin(a) * offset,
         z: p.z + Math.cos(a) * offset,
       }))
-      ribbon(walk, 1.55, sidewalk, 0.24)
+      ribbon(walk, 2.25, sidewalk, 0.27)
+      const curb = points.map(p => ({
+        x: p.x - Math.sin(a) * side * 5.28,
+        z: p.z + Math.cos(a) * side * 5.28,
+      }))
+      ribbon(curb, 0.18, curbMat, 0.34)
+      // Short paving joints make the pedestrian path read as a real sidewalk.
+      for (let d = 29; d < 151; d += 4) {
+        const x = Math.cos(a) * d - Math.sin(a) * side * 6.55
+        const z = Math.sin(a) * d + Math.cos(a) * side * 6.55
+        const joint = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.018, 0.045), sidewalkJoint)
+        joint.position.set(x, terrainHeight(x, z) + 0.29, z)
+        joint.rotation.y = -a
+        scene.add(joint)
+      }
     }
   }
 
@@ -748,6 +769,21 @@ function buildRoadNetwork(scene, quality = 'high') {
       const fa = k * TAU / 10
       flower.position.set(x + Math.cos(fa) * 2.15, terrainHeight(x, z) + 0.82, z + Math.sin(fa) * 2.15)
       scene.add(flower)
+    }
+  }
+  // Pedestrian crossing stripes at each roundabout approach.
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * TAU
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 6; k++) {
+        const r = 40 + k * 0.72
+        const x = Math.cos(a) * r - Math.sin(a) * side * 2.95
+        const z = Math.sin(a) * r + Math.cos(a) * side * 2.95
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.035, 1.35), edgePaint)
+        stripe.position.set(x, terrainHeight(x, z) + 0.31, z)
+        stripe.rotation.y = -a
+        scene.add(stripe)
+      }
     }
   }
   // Thin lane dashes around the ring road.
