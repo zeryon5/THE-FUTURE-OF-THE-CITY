@@ -393,6 +393,60 @@ function buildNeonStreetDetails(scene, quality = 'high') {
   scene.userData.neonSigns = signs
 }
 
+export function buildTrafficSystem(scene, quality = 'high') {
+  const cars = []
+  const bodyGeo = new THREE.BoxGeometry(2, 0.72, 3.6)
+  const roofGeo = new THREE.BoxGeometry(1.45, 0.46, 1.7)
+  const wheelGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 8)
+  const bodyMats = ['#263b60', '#44284f', '#1d5364', '#68405c'].map(color => new THREE.MeshStandardMaterial({ color, metalness: 0.65, roughness: 0.3 }))
+  const glass = new THREE.MeshBasicMaterial({ color: '#8deaff', transparent: true, opacity: 0.7 })
+  const wheelMat = new THREE.MeshStandardMaterial({ color: '#10121d' })
+  const head = new THREE.MeshBasicMaterial({ color: '#d8f6ff' })
+  const tail = new THREE.MeshBasicMaterial({ color: '#ff416d' })
+  const count = quality === 'high' ? 8 : 4
+  for (let i = 0; i < count; i++) {
+    const g = new THREE.Group()
+    const body = new THREE.Mesh(bodyGeo, bodyMats[i % bodyMats.length]); body.position.y = 0.65; g.add(body)
+    const roof = new THREE.Mesh(roofGeo, glass); roof.position.set(0, 1.2, -0.1); g.add(roof)
+    const wheels = []
+    for (const side of [-1, 1]) for (const z of [-1.12, 1.12]) {
+      const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.z = Math.PI / 2; w.position.set(side * 0.98, 0.3, z); g.add(w); wheels.push(w)
+    }
+    const front = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.06), head); front.position.set(0, 0.7, 1.83); g.add(front)
+    const rear = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.06), tail); rear.position.set(0, 0.7, -1.83); g.add(rear)
+    scene.add(g)
+    cars.push({ group: g, wheels, phase: i / count * TAU, lane: i % 2 ? 2 : -2, speed: 5 + (i % 3) * 1.4 })
+  }
+  const signals = []
+  for (let i = 0; i < 4; i++) {
+    const x = Math.cos(i * Math.PI / 2) * 34, z = Math.sin(i * Math.PI / 2) * 34
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 5.4, 8), new THREE.MeshStandardMaterial({ color: '#29364e' }))
+    pole.position.set(x, 2.7, z); scene.add(pole)
+    const bulbs = ['#ff405d', '#ffd166', '#51f5a8'].map((color, j) => {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color, transparent: true }))
+      b.position.set(x, 5.4 - j * 0.38, z + 0.22); scene.add(b); return b
+    })
+    signals.push({ bulbs, phase: i * 0.7 })
+  }
+  return { cars, signals }
+}
+
+export function updateTrafficSystem(traffic, dt, elapsed) {
+  if (!traffic) return
+  traffic.cars.forEach(car => {
+    const a = (elapsed * car.speed / 42 + car.phase) % TAU
+    const radius = 34 + car.lane
+    const x = Math.cos(a) * radius, z = Math.sin(a) * radius
+    car.group.position.set(x, terrainHeight(x, z), z)
+    car.group.rotation.y = -a
+    car.wheels.forEach(w => { w.rotation.x += dt * car.speed * 1.8 })
+  })
+  traffic.signals.forEach(signal => {
+    const phase = (elapsed + signal.phase) % 12
+    signal.bulbs.forEach((b, j) => { b.material.opacity = ((phase < 5 && j === 0) || (phase >= 5 && phase < 6.2 && j === 1) || (phase >= 6.2 && j === 2)) ? 1 : 0.18 })
+  })
+}
+
 export function buildCity(scene, colliders, quality) {
   const m = cityMats()
   buildTokyoSkyline(scene, quality)
