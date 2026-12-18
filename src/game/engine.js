@@ -1096,6 +1096,20 @@ export class GameEngine {
     if (!m.parts) return
     const s = Math.sin(m.walkPhase) * amount
     if (m.parts.tail) m.parts.tail.rotation.x = -0.85 + s * 0.2
+    // Four-legged creatures use diagonal gait pairs; humanoid monsters articulate shoulders, elbows, hips and knees.
+    if (m.parts.legs) {
+      m.parts.legs.forEach((leg) => {
+        const swing = Math.sin(m.walkPhase + (leg.phase || 0)) * amount
+        if (leg.hip) leg.hip.rotation.x = swing * 0.48
+        if (leg.knee) leg.knee.rotation.x = Math.max(0, -swing) * 0.62
+      })
+    }
+    if (m.parts.arms) {
+      m.parts.arms.forEach((arm) => {
+        arm.shoulder.rotation.x = Math.sin(m.walkPhase + (arm.side < 0 ? 0 : Math.PI)) * amount * 0.24
+        arm.elbow.rotation.x = 0.12 + Math.max(0, amount) * 0.12
+      })
+    }
     if (m.parts.aura) m.parts.aura.rotation.z += dt * 0.5
     if (amount > 0.5) m.group.position.y = terrainHeight(m.group.position.x, m.group.position.z) + Math.abs(s) * 0.06
   }
