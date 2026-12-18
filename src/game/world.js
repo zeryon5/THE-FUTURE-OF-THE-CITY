@@ -81,7 +81,8 @@ function buildStreetFurniture(scene, quality = 'high') {
     }
   }
 }
-\nexport function buildSky(scene) {
+
+export function buildSky(scene) {
   const skyGeo = new THREE.SphereGeometry(400, 32, 20)
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
