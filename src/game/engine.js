@@ -113,6 +113,7 @@ export class GameEngine {
     const sky = buildSky(this.scene)
     this.starField = sky.starField
     this.moonSprite = sky.moonSprite
+    this.skyMaterial = sky.skyMaterial
   }
 
   buildWorld() {
@@ -688,6 +689,18 @@ export class GameEngine {
     }
     const cfg = settings[phase]
     if (this.scene?.background) this.scene.background.set(cfg.sky)
+    if (this.skyMaterial?.uniforms) {
+      const palettes = {
+        night: ['#08020f', '#3b0f5e', '#83308f'],
+        sunny: ['#3987c7', '#70b7e5', '#c4e7ff'],
+        cool: ['#25375f', '#718bb4', '#c1c7dd'],
+        dusk: ['#100824', '#633a80', '#d0789e'],
+      }
+      const colors = palettes[phase]
+      this.skyMaterial.uniforms.top.value.set(colors[0])
+      this.skyMaterial.uniforms.mid.value.set(colors[1])
+      this.skyMaterial.uniforms.bottom.value.set(colors[2])
+    }
     if (this.scene?.fog) this.scene.fog.color.set(cfg.fog)
     if (this.moonLight) this.moonLight.intensity = cfg.sun
     if (this.hemiLight) this.hemiLight.intensity = cfg.hemi
