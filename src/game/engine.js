@@ -149,7 +149,7 @@ export class GameEngine {
     this.parts = parts
     this.player.position.set(0, terrainHeight(0, 16) + 0.1, 16)
     this.scene.add(this.player)
-    loadPhotorealModel(this.player, 'https://assets.stoicsoft.com/1designtool/3d/models/elf-ranger/f5359088e9/model.glb', { fallback, height: 1.8 })
+    loadPhotorealModel(this.player, '/models/hero-rigged.glb', { fallback, height: 1.8 })
       .then(({ model, mixer }) => {
         if (this.disposed) return
         this.playerModel = model
