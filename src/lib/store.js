@@ -213,7 +213,7 @@ export const useGame = create((set, get) => ({
     let { exp, level } = get()
     exp += amount
     let leveled = false
-    while (exp >= expToLevel(level) && level < 60) {
+    while (exp >= expToLevel(level) && level < 65) {
       exp -= expToLevel(level)
       level++
       leveled = true
