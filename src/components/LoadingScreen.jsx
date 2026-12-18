@@ -19,6 +19,8 @@ export default function LoadingScreen({ text = 'Đang tải thế giới...', re
                 <linearGradient id="startCore" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2b006c"/><stop offset=".5" stopColor="#8c10db"/><stop offset="1" stopColor="#31005f"/></linearGradient>
                 <filter id="startGlow" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
               </defs>
+              <path d="M130 72 Q380 15 630 72 L680 112 L630 165 Q380 210 130 165 L80 112 Z" fill="url(#startCore)" stroke="url(#startMetal)" strokeWidth="7" strokeLinejoin="round" filter="url(#startGlow)"/>
+              <path d="M148 82 Q380 34 612 82 L650 112 L612 151 Q380 190 148 151 L110 112 Z" fill="#4d079b" fillOpacity="1" stroke="#f3c4ff" strokeWidth="2"/>
               <g filter="url(#startGlow)" fill="none" stroke="url(#startMetal)" strokeWidth="5" strokeLinejoin="round">
                 <path d="M145 65 C95 28 55 34 18 8 C35 48 58 72 90 88 C52 82 28 99 12 126 C62 119 94 111 128 95 L155 82"/>
                 <path d="M615 65 C665 28 705 34 742 8 C725 48 702 72 670 88 C708 82 732 99 748 126 C698 119 666 111 632 95 L605 82"/>
@@ -48,7 +50,7 @@ export default function LoadingScreen({ text = 'Đang tải thế giới...', re
         .tfc-loading-track { height:10px; border:1px solid rgba(255,220,255,.55); border-radius:99px; overflow:hidden; background:rgba(18,5,35,.72); box-shadow:0 0 16px rgba(224,76,255,.38),inset 0 1px 5px rgba(0,0,0,.8); }
         .tfc-loading-track span { display:block; width:38%; height:100%; border-radius:99px; background:linear-gradient(90deg,#a52cff,#f05be8,#ffe0ff); box-shadow:0 0 14px #e45dff; animation:tfc-load 1.8s ease-in-out infinite; }
         .tfc-loading-progress p { margin-top:12px; color:#fff0ff; font-size:clamp(13px,2.5vw,17px); font-weight:700; text-shadow:0 2px 8px #180025,0 0 14px #8c25c9; }
-        .tfc-start-button { position:relative; display:block; width:min(46vw,390px); min-width:250px; padding:0; border:0; background:transparent; cursor:pointer; filter:drop-shadow(0 0 9px rgba(227,91,255,.95)) drop-shadow(0 0 24px rgba(169,40,255,.72)); animation:tfc-start-float 2.3s ease-in-out infinite; -webkit-tap-highlight-color:transparent; }
+        .tfc-start-button { position:relative; display:block; width:min(36vw,300px); min-width:205px; padding:0; border:0; background:transparent; cursor:pointer; filter:drop-shadow(0 0 9px rgba(227,91,255,.95)) drop-shadow(0 0 24px rgba(169,40,255,.72)); animation:tfc-start-float 2.3s ease-in-out infinite; -webkit-tap-highlight-color:transparent; }
         .tfc-start-art { display:block; width:100%; height:auto; overflow:visible; }
         .tfc-start-hit-label { position:absolute; left:50%; top:57%; transform:translate(-50%,-50%); font-size:0; }
         .tfc-start-button:active { transform:scale(.96); filter:brightness(1.25) drop-shadow(0 0 22px #ef8cff); }
@@ -56,7 +58,7 @@ export default function LoadingScreen({ text = 'Đang tải thế giới...', re
         @keyframes tfc-cover-in { from{opacity:0;transform:scale(1.025)} to{opacity:1;transform:scale(1)} }
         @keyframes tfc-start-float { 0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 8px rgba(227,91,255,.8)) drop-shadow(0 0 18px rgba(169,40,255,.55))} 50%{transform:translateY(-5px) scale(1.025);filter:drop-shadow(0 0 14px rgba(255,190,255,1)) drop-shadow(0 0 30px rgba(190,60,255,.9))} }
         @keyframes tfc-load { 0%{transform:translateX(-110%)} 100%{transform:translateX(310%)} }
-        @media(max-width:600px) { .tfc-loading-cover{background-position:center center}.tfc-loading-content{transform:translateY(28vh)}.tfc-loading-progress{width:min(82vw,520px)}.tfc-start-button{width:min(68vw,310px);min-width:220px} }
+        @media(max-width:600px) { .tfc-loading-cover{background-position:center center}.tfc-loading-content{transform:translateY(28vh)}.tfc-loading-progress{width:min(82vw,520px)}.tfc-start-button{width:min(54vw,245px);min-width:185px} }
         @media(prefers-reduced-motion:reduce) { .tfc-start-button,.tfc-loading-cover{animation:none} }
       `}</style>
     </div>
