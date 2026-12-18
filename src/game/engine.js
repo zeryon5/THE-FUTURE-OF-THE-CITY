@@ -962,6 +962,15 @@ export class GameEngine {
         this.parts.headBone.rotation.y = Math.sin(this.elapsed * 1.2) * 0.08 * (1 - sp)
         this.parts.headBone.rotation.x = this.attackTimer > 0.15 ? -0.08 : 0
       }
+      // Subtle finger articulation on the procedural skinned rig.
+      if (this.parts.skeleton?.bones) {
+        const fingerFlex = this.attackTimer > 0.15 ? -0.24 : Math.sin(this.elapsed * 1.8) * 0.035
+        this.parts.skeleton.bones.forEach((joint) => {
+          if (/^(Thumb|Index|Middle|Ring|Pinky)[123]_[LR]$/.test(joint.name)) {
+            joint.rotation.x = fingerFlex * (joint.name.startsWith('Thumb') ? 0.7 : 1)
+          }
+        })
+      }
       this.parts.tailL.rotation.z = Math.sin(this.elapsed * 2.1) * 0.12
       this.parts.tailR.rotation.z = -Math.sin(this.elapsed * 2.1 + 0.4) * 0.12
       if (this.parts.capeL) this.parts.capeL.rotation.z = -0.12 + Math.sin(this.elapsed * 2.2) * 0.055 * (0.35 + sp)
