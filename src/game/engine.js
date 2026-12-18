@@ -803,6 +803,24 @@ export class GameEngine {
       }
     }
 
+    // NPC idle rig animation: relaxed arms, subtle breathing and independent neck/head motion.
+    this.npcs?.forEach((npc, index) => {
+      const parts = npc.parts
+      if (!parts) return
+      const phase = this.elapsed * 1.35 + index * 0.9
+      const sway = Math.sin(phase) * 0.035
+      if (parts.armL) parts.armL.rotation.x = -0.04 + sway
+      if (parts.armR) parts.armR.rotation.x = -0.04 - sway
+      if (parts.elbowL) parts.elbowL.rotation.x = 0.12 + Math.max(0, sway) * 0.5
+      if (parts.elbowR) parts.elbowR.rotation.x = 0.12 + Math.max(0, -sway) * 0.5
+      if (parts.wristL) parts.wristL.rotation.z = Math.sin(phase * 0.7) * 0.025
+      if (parts.wristR) parts.wristR.rotation.z = -Math.sin(phase * 0.7) * 0.025
+      if (parts.neck) parts.neck.rotation.y = Math.sin(phase * 0.45) * 0.035
+      if (parts.head) parts.head.rotation.y = Math.sin(phase * 0.4) * 0.045
+      if (parts.kneeL) parts.kneeL.rotation.x = Math.max(0, sway) * 0.12
+      if (parts.kneeR) parts.kneeR.rotation.x = Math.max(0, -sway) * 0.12
+    })
+
     // Advance imported GLB animation clips without changing the legacy movement rig.
     this.characterMixers?.forEach((mixer) => mixer.update(dt))
 
