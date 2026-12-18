@@ -8,6 +8,21 @@ export function loadPhotorealModel(parent, url, { fallback = null, height = 1.9 
   return new Promise((resolve, reject) => {
     loader.load(url, (gltf) => {
       const model = gltf.scene
+      let meshCount = 0
+      let skinnedMeshCount = 0
+      model.traverse((node) => {
+        if (node.isMesh && node.geometry?.attributes?.position?.count > 0) meshCount++
+        if (node.isSkinnedMesh && node.geometry?.attributes?.position?.count > 0) skinnedMeshCount++
+      })
+      // A skeleton-only GLB must never hide the visible procedural player fallback.
+      if (fallback && skinnedMeshCount === 0) {
+        reject(new Error(`Character GLB has no skinned mesh (meshes: ${meshCount}, skinned: ${skinnedMeshCount}); keeping visible fallback.`))
+        return
+      }
+      if (meshCount === 0) {
+        reject(new Error('Character GLB contains no renderable mesh; keeping visible fallback.'))
+        return
+      }
       model.traverse((node) => {
         if (!node.isMesh) return
         node.castShadow = true
