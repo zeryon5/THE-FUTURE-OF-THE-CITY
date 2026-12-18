@@ -6,10 +6,10 @@ const DEFAULTS = {
   sprint: { x: 5, y: 142, size: 58, opacity: 82 },
   jump: { x: 92, y: 76, size: 58, opacity: 82 },
   attack: { x: 5, y: 0, size: 82, opacity: 92 },
-  skill1: { x: 5, y: 92, size: 58, opacity: 88 },
-  skill2: { x: 5, y: 160, size: 58, opacity: 88 },
-  skill3: { x: 5, y: 228, size: 58, opacity: 88 },
-  skill4: { x: 5, y: 296, size: 58, opacity: 88 },
+  skill1: { x: 5, y: 220, size: 54, opacity: 88 },
+  skill2: { x: 5, y: 282, size: 54, opacity: 88 },
+  skill3: { x: 72, y: 220, size: 54, opacity: 88 },
+  skill4: { x: 72, y: 282, size: 54, opacity: 88 },
 }
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
@@ -107,7 +107,7 @@ export default function MobileControls({ engineRef, onAttack }) {
     if (!editing || !drag || drag.id !== e.pointerId) return
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y
     patchControl(drag.key, {
-      x: clamp(drag.start.x - (drag.key === 'move' || drag.key === 'sprint' ? 0 : 0) + (drag.key === 'jump' ? -dx : dx), 4, window.innerWidth - 65),
+      x: clamp(drag.start.x + (drag.key === 'move' ? dx : -dx), 4, window.innerWidth - 65),
       y: clamp(drag.start.y - dy, 4, window.innerHeight - 65),
     })
   }
@@ -151,10 +151,10 @@ export default function MobileControls({ engineRef, onAttack }) {
         </div>
       )}
 
-      <div ref={baseRef} onPointerDown={startJoystick} onPointerMove={updateJoystick} onPointerUp={moveDrag} onPointerMoveCapture={moveDrag}
+      <div ref={baseRef} onPointerDown={startJoystick} onPointerMove={updateJoystick}
         className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border border-fuchsia-200/45 bg-[#160a2c]/65 shadow-[inset_0_0_24px_rgba(0,0,0,.65),0_0_24px_rgba(192,80,255,.2)] backdrop-blur-md ${editing && selected === 'move' ? 'ring-2 ring-fuchsia-300' : ''}`}
         style={{ ...posStyle('move'), boxShadow: active ? '0 0 30px rgba(232,121,249,.7)' : undefined }}
-        onPointerDownCapture={beginDrag('move')} aria-label="Joystick di chuyển">
+        onPointerDownCapture={beginDrag('move')} onPointerMoveCapture={moveDrag} aria-label="Joystick di chuyển">
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-[9px] font-black tracking-[.18em] text-fuchsia-100/35">{editing ? 'KÉO' : 'DI CHUYỂN'}</div>
         <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-fuchsia-100/65 bg-gradient-to-br from-fuchsia-400/90 to-violet-700/95 shadow-[0_0_18px_rgba(232,121,249,.7)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><Footprints size={21} className="text-white" /></div>
       </div>
