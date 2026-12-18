@@ -33,21 +33,33 @@ export function buildCharacter(classId = 'swordsman', isRemote = false) {
   const hair2Mat = mat(p.hair2, { roughness: 0.5 })
   const bootMat = mat('#1b1023', { roughness: 0.5, metalness: 0.25 })
 
-  // legs
-  const legGeo = new THREE.CapsuleGeometry(0.082, 0.5, 4, 8)
+  // Articulated leg chains: hip -> knee -> ankle -> foot.
   ;[-1, 1].forEach((side) => {
-    const pivot = new THREE.Group()
-    pivot.position.set(side * 0.105, 0.86, 0)
-    const leg = new THREE.Mesh(legGeo, skinMat)
-    leg.position.y = -0.3
-    leg.castShadow = !isRemote
-    pivot.add(leg)
-    const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.1, 0.34, 8), bootMat)
-    boot.position.y = -0.68
-    boot.castShadow = !isRemote
-    pivot.add(boot)
-    g.add(pivot)
-    parts[side === -1 ? 'legL' : 'legR'] = pivot
+    const hip = new THREE.Group()
+    hip.position.set(side * 0.105, 0.86, 0)
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.28, 4, 8), skinMat)
+    upper.position.y = -0.18
+    upper.castShadow = !isRemote
+    hip.add(upper)
+    const knee = new THREE.Group()
+    knee.position.y = -0.39
+    knee.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skinMat))
+    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.28, 4, 8), skinMat)
+    lower.position.y = -0.2
+    lower.castShadow = !isRemote
+    knee.add(lower)
+    const ankle = new THREE.Group()
+    ankle.position.y = -0.39
+    const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.1, 0.28, 8), bootMat)
+    boot.position.set(0, -0.12, 0.035)
+    ankle.add(boot)
+    const foot = new THREE.Group()
+    foot.position.set(0, -0.25, 0.04)
+    ankle.add(foot)
+    knee.add(ankle); hip.add(knee); g.add(hip)
+    const suffix = side === -1 ? 'L' : 'R'
+    parts['leg' + suffix] = hip; parts['knee' + suffix] = knee
+    parts['ankle' + suffix] = ankle; parts['foot' + suffix] = foot
   })
 
   // skirt
@@ -74,27 +86,37 @@ export function buildCharacter(classId = 'swordsman', isRemote = false) {
   belt.rotation.x = Math.PI / 2
   g.add(belt)
 
-  // arms
-  const armGeo = new THREE.CapsuleGeometry(0.062, 0.34, 4, 8)
+  // Articulated arm chains: shoulder -> elbow -> wrist, held naturally at the sides.
   ;[-1, 1].forEach((side) => {
-    const pivot = new THREE.Group()
-    pivot.position.set(side * 0.222, 1.31, 0)
-    const arm = new THREE.Mesh(armGeo, skinMat)
-    arm.position.y = -0.23
-    arm.castShadow = !isRemote
-    pivot.add(arm)
+    const shoulder = new THREE.Group()
+    shoulder.position.set(side * 0.222, 1.31, 0)
+    shoulder.rotation.z = -side * 0.045
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.23, 4, 8), skinMat)
+    upperArm.position.y = -0.15; upperArm.castShadow = !isRemote; shoulder.add(upperArm)
     const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.068, 0.16, 8), cloth2Mat)
-    sleeve.position.y = -0.13
-    pivot.add(sleeve)
-    g.add(pivot)
-    parts[side === -1 ? 'armL' : 'armR'] = pivot
+    sleeve.position.y = -0.1; shoulder.add(sleeve)
+    const elbow = new THREE.Group()
+    elbow.position.y = -0.31
+    elbow.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), skinMat))
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.22, 4, 8), skinMat)
+    forearm.position.y = -0.15; forearm.castShadow = !isRemote; elbow.add(forearm)
+    const wrist = new THREE.Group()
+    wrist.position.y = -0.31
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), skinMat)
+    hand.position.y = -0.035; wrist.add(hand); elbow.add(wrist)
+    shoulder.add(elbow); g.add(shoulder)
+    const suffix = side === -1 ? 'L' : 'R'
+    parts['arm' + suffix] = shoulder; parts['elbow' + suffix] = elbow; parts['wrist' + suffix] = wrist
   })
 
-  // head
+  // Independent neck and head pivots for natural head turns.
+  const neckPivot = new THREE.Group()
+  neckPivot.position.y = 1.43
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.16, 8), skinMat)
+  neck.position.y = 0.05; neckPivot.add(neck)
   const headPivot = new THREE.Group()
-  headPivot.position.y = 1.52
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.1, 8), skinMat)
-  headPivot.add(neck)
+  headPivot.position.y = 0.09; neckPivot.add(headPivot)
+  parts.neck = neckPivot
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.185, 20, 18), skinMat)
   head.position.y = 0.15
   head.scale.set(1, 1.06, 0.97)
@@ -151,7 +173,7 @@ export function buildCharacter(classId = 'swordsman', isRemote = false) {
   headPivot.add(orn)
   parts.ornament = orn
 
-  g.add(headPivot)
+  g.add(neckPivot)
   parts.head = headPivot
 
   // weapon
