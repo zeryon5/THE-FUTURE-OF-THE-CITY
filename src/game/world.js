@@ -614,6 +614,19 @@ function buildRoadNetwork(scene, quality = 'high') {
   }
 }
 
+// Road exclusion test shared by vegetation and building placement.
+function isRoadFootprint(x, z, margin = 0) {
+  const radius = Math.hypot(x, z)
+  if (Math.abs(radius - 48) < 4.25 + margin) return true
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * TAU
+    const along = x * Math.cos(a) + z * Math.sin(a)
+    const across = Math.abs(-x * Math.sin(a) + z * Math.cos(a))
+    if (along >= 16 && along <= 158 && across < 3.6 + margin) return true
+  }
+  return false
+}
+
 export function buildCity(scene, colliders, quality) {
   // Real-world scale: 1 world unit = 1 metre; avenue width 7.2 m, sidewalks 1.8 m.
   const m = cityMats()
@@ -653,6 +666,8 @@ export function buildCity(scene, colliders, quality) {
     [40, 6, 0.9, 1.6],
     [-42, 2, 0.88, -1.6],
   ].forEach(([x, z, s, ry]) => {
+    // Keep house footprints and their collision radii off the road surface.
+    if (isRoadFootprint(x, z, 4.2 * s)) return
     makeHouse(scene, x, z, s, ry, m)
     colliders.push({ x, z, r: 3.4 * s })
   })
@@ -738,10 +753,14 @@ export function buildForest(scene, quality) {
   const treeDummy = new THREE.Object3D()
   const treeColor = new THREE.Color()
   for (let i = 0; i < greenCount; i++) {
-    const a = Math.random() * TAU
-    const d = 56 + Math.random() * 112
-    const x = Math.cos(a) * d
-    const z = Math.sin(a) * d
+    let x = 0, z = 0, tries = 0
+    do {
+      const a = Math.random() * TAU
+      const d = 56 + Math.random() * 112
+      x = Math.cos(a) * d
+      z = Math.sin(a) * d
+      tries++
+    } while (tries < 100 && isRoadFootprint(x, z, 5.2))
     const y = terrainHeight(x, z)
     const scale = 0.8 + Math.random() * 0.85
     treeDummy.position.set(x, y + 1.9 * scale, z)
@@ -782,7 +801,7 @@ export function buildForest(scene, quality) {
       x = Math.cos(a) * d
       z = Math.sin(a) * d
       tries++
-    } while (tries < 20 && Math.abs(Math.sqrt(x * x + z * z) - 46) < 7)
+    } while (tries < 100 && (isRoadFootprint(x, z, 5.0) || Math.hypot(x, z) < 34))
 
     const y = terrainHeight(x, z)
     const sc = 0.75 + Math.random() * 0.7
