@@ -468,6 +468,7 @@ export class GameEngine {
       if (target) this.damageMob(target, Math.round(atk * (sk.power || 0.6)), false)
     } else {
       const target = this.findTarget(sk.range || 4)
+      if (sk.type === 'melee') this.spawnSlashFx(color, 2.1)
       if (target) {
         this.damageMob(target, Math.round(atk * (sk.power || 1.5) * (crit ? 1.9 : 1)), crit)
         this.spawnImpactFx(target.group.position, color, crit ? 26 : 14)
