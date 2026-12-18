@@ -174,7 +174,7 @@ export default function MobileControls({ engineRef, onAttack }) {
         className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border-0 bg-transparent shadow-[0_0_18px_rgba(217,70,239,.45)] ${editing && selected === 'move' ? 'ring-2 ring-white' : ''}`}
         style={{ ...posStyle('move'), boxShadow: active ? '0 0 38px rgba(232,121,249,1)' : undefined }}
         onPointerDownCapture={beginDrag('move')} onPointerMoveCapture={moveDrag} aria-label="Joystick di chuyển">
-        <img src="/images/joystick-reference.jpg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>
+        <img src="/images/joystick-reference.webp" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>
         {(active || editing) && <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-fuchsia-100/90 bg-gradient-to-br from-fuchsia-300/80 to-violet-700/85 shadow-[0_0_22px_rgba(232,121,249,1)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><span className="text-[8px] font-black text-white">{editing?'KÉO':''}</span></div>}
       </div>
 
@@ -192,7 +192,7 @@ export default function MobileControls({ engineRef, onAttack }) {
         <button key={key} type="button" onPointerDown={action} onPointerDownCapture={beginDrag(key)} onPointerMove={moveDrag}
           className={`${buttonClass} ${color} ${editing && selected === key ? 'ring-2 ring-white' : ''} `}
           style={posStyle(key)} aria-label={labels[key]} title={labels[key]}>
-          {key.startsWith('skill') ? <><span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-no-repeat" style={{backgroundImage:'url(/images/skill-icons.webp)',backgroundSize:'400% 100%',backgroundPosition:((Number(key.slice(-1))-1)*100/3)+'% center'}}/><span className="pointer-events-none absolute inset-[3px] rounded-full border border-fuchsia-100/70 shadow-[0_0_9px_rgba(232,121,249,.55)]"/></> : key==='attack' ? <img src="/images/attack-reference.jpg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/> : <>{icon}<span className={'mt-0.5 font-black tracking-wider '+(size==='attack'?'text-[12px]':'text-[9px]')}>{label || labels[key]}</span></>}
+          {key.startsWith('skill') ? <><span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-no-repeat" style={{backgroundImage:'url(/images/skill-icons.webp)',backgroundSize:'400% 100%',backgroundPosition:((Number(key.slice(-1))-1)*100/3)+'% center'}}/><span className="pointer-events-none absolute inset-[3px] rounded-full border border-fuchsia-100/70 shadow-[0_0_9px_rgba(232,121,249,.55)]"/></> : key==='attack' ? <img src="/images/attack-reference.webp" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/> : <>{icon}<span className={'mt-0.5 font-black tracking-wider '+(size==='attack'?'text-[12px]':'text-[9px]')}>{label || labels[key]}</span></>}
         </button>
       ))}
     </div>
