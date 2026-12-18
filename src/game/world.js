@@ -2,7 +2,86 @@
 import * as THREE from 'three'
 import { terrainHeight, noise2, makeRadialTexture, TAU } from './noise'
 
-export function buildSky(scene) {
+
+export function buildClouds(scene, quality = 'high') {
+  // World units are metres (1 Three.js unit = 1 metre); cloud height and spacing follow that scale.
+  const clouds = []
+  const cloudMat = new THREE.MeshStandardMaterial({
+    color: '#f4f1ff', roughness: 1, transparent: true, opacity: 0.86,
+    depthWrite: false, emissive: '#5d6685', emissiveIntensity: 0.12,
+  })
+  const puffGeo = new THREE.SphereGeometry(1, 10, 7)
+  const count = quality === 'high' ? 13 : 7
+  for (let i = 0; i < count; i++) {
+    const group = new THREE.Group()
+    const scale = 3.8 + (i % 4) * 1.25
+    const puffs = 4 + (i % 3)
+    for (let j = 0; j < puffs; j++) {
+      const puff = new THREE.Mesh(puffGeo, cloudMat)
+      puff.position.set((j - (puffs - 1) / 2) * scale * 0.62, Math.sin(j * 1.7) * scale * 0.13, Math.cos(j * 2.1) * scale * 0.18)
+      puff.scale.set(scale * (0.82 + (j % 2) * 0.24), scale * 0.42, scale * 0.58)
+      group.add(puff)
+    }
+    const a = i / count * TAU
+    const radius = 70 + (i % 5) * 24
+    group.position.set(Math.cos(a) * radius, 48 + (i % 4) * 7, Math.sin(a) * radius)
+    group.userData.drift = 0.8 + (i % 4) * 0.22
+    group.userData.baseY = group.position.y
+    group.userData.phase = i * 1.37
+    scene.add(group)
+    clouds.push(group)
+  }
+  return clouds
+}
+
+export function updateClouds(clouds, dt, elapsed) {
+  if (!clouds) return
+  clouds.forEach((cloud) => {
+    cloud.position.x += cloud.userData.drift * dt
+    cloud.position.y = cloud.userData.baseY + Math.sin(elapsed * 0.16 + cloud.userData.phase) * 0.45
+    if (cloud.position.x > 210) cloud.position.x = -210
+  })
+}
+
+function buildStreetFurniture(scene, quality = 'high') {
+  const poleMat = new THREE.MeshStandardMaterial({ color: '#30394e', metalness: 0.72, roughness: 0.34 })
+  const lampMat = new THREE.MeshBasicMaterial({ color: '#ffe2a6' })
+  const glowMat = new THREE.MeshBasicMaterial({ color: '#8deaff' })
+  const signMat = new THREE.MeshStandardMaterial({ color: '#17243b', metalness: 0.45, roughness: 0.5, emissive: '#071a2c', emissiveIntensity: 0.3 })
+  const count = quality === 'high' ? 24 : 12
+  for (let i = 0; i < count; i++) {
+    const a = i / count * TAU
+    const r = 57 + (i % 2) * 4
+    const x = Math.cos(a) * r, z = Math.sin(a) * r
+    const y = terrainHeight(x, z)
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 5.2, 7), poleMat)
+    pole.position.set(x, y + 2.6, z)
+    scene.add(pole)
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.1, 0.1), poleMat)
+    arm.position.set(x + Math.cos(a) * 0.55, y + 5.05, z + Math.sin(a) * 0.55)
+    arm.rotation.y = -a
+    scene.add(arm)
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 7), lampMat)
+    bulb.position.set(x + Math.cos(a) * 1.05, y + 4.95, z + Math.sin(a) * 1.05)
+    scene.add(bulb)
+    if (quality === 'high' && i % 3 === 0) {
+      const light = new THREE.PointLight('#ffd9a0', 0.45, 10)
+      light.position.copy(bulb.position)
+      scene.add(light)
+    }
+    if (i % 2 === 0) {
+      const board = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.62, 0.1), signMat)
+      board.position.set(x - Math.sin(a) * 1.15, y + 2.35, z + Math.cos(a) * 1.15)
+      board.rotation.y = -a
+      scene.add(board)
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.055, 0.025), glowMat)
+      stripe.position.set(board.position.x, board.position.y + 0.08, board.position.z + 0.07)
+      stripe.rotation.y = -a
+      scene.add(stripe)
+    }
+  }
+}
+\nexport function buildSky(scene) {
   const skyGeo = new THREE.SphereGeometry(400, 32, 20)
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -534,11 +613,11 @@ function buildRoadNetwork(scene, quality = 'high') {
   }
 }
 
-export function buildCity(scene, colliders, quality) {
+export function buildCity(scene, colliders, quality) {\n  // Real-world scale: 1 world unit = 1 metre; avenue width 7.2 m, sidewalks 1.8 m.
   const m = cityMats()
   buildTokyoSkyline(scene, quality)
   buildNeonStreetDetails(scene, quality)
-  buildRoadNetwork(scene, quality)
+  buildRoadNetwork(scene, quality)\n  buildStreetFurniture(scene, quality)
 
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(22, 22.6, 0.5, 48), m.stone)
   plaza.position.y = -0.28
