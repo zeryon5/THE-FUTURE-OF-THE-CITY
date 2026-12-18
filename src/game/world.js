@@ -62,7 +62,7 @@ export function buildSky(scene) {
   moonSprite.position.set(-118, 104, -205)
   scene.add(moonSprite)
 
-  return { starField, moonSprite }
+  return { starField, moonSprite, skyMaterial: skyMat }
 }
 
 export function buildTerrain(scene, quality) {
