@@ -124,7 +124,8 @@ export class GameEngine {
     this.ground = t.ground
     this.waterMat = t.waterMat
     const c = buildCity(this.scene, this.colliders, this.quality)
-    this.trafficSystem = buildTrafficSystem(this.scene, this.quality)\n    this.clouds = buildClouds(this.scene, this.quality)
+    this.trafficSystem = buildTrafficSystem(this.scene, this.quality)
+    this.clouds = buildClouds(this.scene, this.quality)
     this.waterfallMat = c.waterfallMat
     buildForest(this.scene, this.quality)
     const p = buildPetals(this.scene, this.quality)
