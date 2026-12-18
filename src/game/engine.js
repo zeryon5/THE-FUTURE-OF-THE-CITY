@@ -7,7 +7,7 @@ import { buildLunarElfCharacter } from './lunarElf'
 import { loadPhotorealModel } from './photoreal'
 import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
 import { sfx } from '../lib/audio'
-import { buildCherryBlossomTree, buildShootingStars, updateScenicEffects } from './scenicEffects'
+import { buildCherryBlossomTree, buildShootingStars, buildWeatherEffects, updateScenicEffects, updateWeatherEffects } from './scenicEffects'
 
 const TAU = Math.PI * 2
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -134,6 +134,8 @@ export class GameEngine {
     this.fireflyData = f.data
     const cherry = buildCherryBlossomTree(this.scene, this.quality)
     const shooting = buildShootingStars(this.scene, this.quality)
+    const weather = buildWeatherEffects(this.scene, this.quality)
+    this.weatherEffects = weather
     this.scenicEffects = { ...cherry, streaks: shooting.streaks, shootingGroup: shooting.group }
   }
 
@@ -735,6 +737,7 @@ export class GameEngine {
     this.elapsed += dt
     this.update(dt)
     updateScenicEffects(this.scenicEffects, dt, this.elapsed)
+    updateWeatherEffects(this.weatherEffects, dt, this.elapsed, this.player.position)
     this.updateCombatEffects(dt)
     this.updateVietnamDayNight()
     this.renderer.render(this.scene, this.camera)
