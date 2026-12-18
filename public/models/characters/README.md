@@ -16,3 +16,16 @@ The game now supports optional, high-detail GLB character models. Add licensed o
 - Use assets that you own or are licensed to redistribute.
 
 If a model file is absent or fails to load, the game automatically keeps its existing procedural character as a fallback. No external model API or paid service is required at runtime.
+
+
+## VRM humanoid character slots
+
+The runtime also supports VRM 0.x / 1.0 with a humanoid skeleton:
+
+- `hero.vrm` — main player.
+- `npc-default.vrm` — shared NPC fallback.
+- `npc-<npc-id>.vrm` — optional individual NPC variant, where the id matches `src/data/gameData.js`.
+
+VRM files must contain a humanoid skeleton, at least one renderable SkinnedMesh and real skin weights. Keep each file optimized for mobile and use assets whose licence allows modification, redistribution and use in a game.
+
+The VRM loader is wired into the player and NPC runtime, but these binary files must be added to this folder before the new appearance can show. If a VRM is missing or invalid, the previous visible character remains as a safety fallback.
