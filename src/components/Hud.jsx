@@ -31,7 +31,8 @@ import {
   Mic,
   Send,
   FlaskConical,
-  Heart,\n  CalendarDays,
+  Heart,
+  CalendarDays,
 } from 'lucide-react'
 
 const RAIL = [
