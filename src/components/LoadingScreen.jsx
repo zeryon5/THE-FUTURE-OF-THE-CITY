@@ -6,7 +6,7 @@ export default function LoadingScreen({ text = 'Đang tải thế giới...', re
         {[...Array(34)].map((_, i) => (
           <i key={i} style={{ left: `${(i * 37.17) % 100}%`, top: `${(i * 19.31) % 100}%`, animationDelay: `${(i % 8) * -.7}s`, animationDuration: `${4 + (i % 5)}s` }} />
         ))}
-      </div>
+      </div>}
       {!ready && <div className="tfc-loading-planet" aria-hidden="true" />}
       {!ready && <div className="tfc-loading-orbit" aria-hidden="true" />}
       {!ready && <div className="tfc-loading-city" aria-hidden="true">
@@ -15,8 +15,8 @@ export default function LoadingScreen({ text = 'Đang tải thế giới...', re
             {[...Array(8)].map((__, j) => <i key={j} />)}
           </span>
         ))}
-      </div>
-      <div className="tfc-loading-water" aria-hidden="true" />}
+      </div>}
+      {!ready && <div className="tfc-loading-water" aria-hidden="true" />}
       
       <div className="tfc-loading-content relative z-10 flex w-full flex-col items-center px-6 text-center">
         {!ready && <div className="tfc-loading-emblem mb-6 flex items-center justify-center">☾</div>}
