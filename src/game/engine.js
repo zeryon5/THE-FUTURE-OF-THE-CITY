@@ -212,7 +212,7 @@ export class GameEngine {
         .then((result) => { if (result?.mixer && !this.disposed) this.characterMixers.push(result.mixer) })
         .catch(() => {})
       this.colliders.push({ x: n.x, z: n.z, r: 0.9 })
-      this.npcs.push({ ...n, group: g, ring, parts: npcParts })
+      this.npcs.push({ ...n, group: g, ring, parts: npcParts, home: new THREE.Vector3(n.x, g.position.y, n.z), wanderTarget: new THREE.Vector3(n.x, 0, n.z), wanderTimer: 1 + Math.random() * 3, walkPhase: Math.random() * TAU, speed: 0.65 + Math.random() * 0.3, reacting: false })
     })
   }
 
@@ -880,22 +880,58 @@ export class GameEngine {
       }
     }
 
-    // NPC idle rig animation: relaxed arms, subtle breathing and independent neck/head motion.
+    // Townspeople wander within their home radius and acknowledge nearby players.
     this.npcs?.forEach((npc, index) => {
       const parts = npc.parts
-      if (!parts) return
-      const phase = this.elapsed * 1.35 + index * 0.9
-      const sway = Math.sin(phase) * 0.035
-      if (parts.armL) parts.armL.rotation.x = -0.04 + sway
-      if (parts.armR) parts.armR.rotation.x = -0.04 - sway
-      if (parts.elbowL) parts.elbowL.rotation.x = 0.12 + Math.max(0, sway) * 0.5
-      if (parts.elbowR) parts.elbowR.rotation.x = 0.12 + Math.max(0, -sway) * 0.5
-      if (parts.wristL) parts.wristL.rotation.z = Math.sin(phase * 0.7) * 0.025
-      if (parts.wristR) parts.wristR.rotation.z = -Math.sin(phase * 0.7) * 0.025
-      if (parts.neck) parts.neck.rotation.y = Math.sin(phase * 0.45) * 0.035
-      if (parts.head) parts.head.rotation.y = Math.sin(phase * 0.4) * 0.045
-      if (parts.kneeL) parts.kneeL.rotation.x = Math.max(0, sway) * 0.12
-      if (parts.kneeR) parts.kneeR.rotation.x = Math.max(0, -sway) * 0.12
+      const dxPlayer = p.x - npc.group.position.x
+      const dzPlayer = p.z - npc.group.position.z
+      const playerDist = Math.hypot(dxPlayer, dzPlayer)
+      npc.reacting = playerDist < 6
+      npc.wanderTimer -= dt
+      const dxTarget = npc.wanderTarget.x - npc.group.position.x
+      const dzTarget = npc.wanderTarget.z - npc.group.position.z
+      const targetDist = Math.hypot(dxTarget, dzTarget)
+      if (npc.reacting) {
+        npc.group.rotation.y = Math.atan2(dxPlayer, dzPlayer)
+      } else if (targetDist < 0.7 || npc.wanderTimer <= 0) {
+        npc.wanderTimer = 2.5 + Math.random() * 4
+        if (Math.random() < 0.28) {
+          npc.wanderTarget.set(npc.home.x, 0, npc.home.z)
+        } else {
+          const a = Math.random() * TAU
+          const radius = 1.5 + Math.random() * 4
+          npc.wanderTarget.set(npc.home.x + Math.cos(a) * radius, 0, npc.home.z + Math.sin(a) * radius)
+        }
+      }
+      let moving = false
+      if (!npc.reacting && targetDist > 0.7) {
+        const step = Math.min(targetDist, npc.speed * dt)
+        npc.group.position.x += dxTarget / targetDist * step
+        npc.group.position.z += dzTarget / targetDist * step
+        npc.group.position.y = terrainHeight(npc.group.position.x, npc.group.position.z) + 0.1
+        npc.group.rotation.y = Math.atan2(dxTarget, dzTarget)
+        npc.walkPhase += dt * 6.5
+        moving = true
+      }
+      npc.x = npc.group.position.x
+      npc.z = npc.group.position.z
+      if (npc.ring?.material) npc.ring.material.opacity = npc.reacting ? 0.72 : 0.42
+      const phase = moving ? npc.walkPhase : this.elapsed * 1.25 + index * 0.9
+      const sway = moving ? Math.sin(phase) * 0.42 : Math.sin(phase) * 0.035
+      if (parts) {
+        if (parts.legL) parts.legL.rotation.x = moving ? sway : 0
+        if (parts.legR) parts.legR.rotation.x = moving ? -sway : 0
+        if (parts.kneeL) parts.kneeL.rotation.x = moving ? Math.max(0, -sway) * 0.6 : 0
+        if (parts.kneeR) parts.kneeR.rotation.x = moving ? Math.max(0, sway) * 0.6 : 0
+        if (parts.armL) parts.armL.rotation.x = moving ? -sway * 0.55 : -0.04 + sway
+        if (parts.armR) parts.armR.rotation.x = moving ? sway * 0.55 : -0.04 - sway
+        if (parts.elbowL) parts.elbowL.rotation.x = 0.12 + Math.max(0, sway) * 0.5
+        if (parts.elbowR) parts.elbowR.rotation.x = 0.12 + Math.max(0, -sway) * 0.5
+        if (parts.wristL) parts.wristL.rotation.z = Math.sin(phase * 0.7) * 0.025
+        if (parts.wristR) parts.wristR.rotation.z = -Math.sin(phase * 0.7) * 0.025
+        if (parts.neck) parts.neck.rotation.y = npc.reacting ? Math.sin(this.elapsed * 2) * 0.04 : Math.sin(phase * 0.45) * 0.035
+        if (parts.head) parts.head.rotation.y = npc.reacting ? Math.sin(this.elapsed * 2.4) * 0.06 : Math.sin(phase * 0.4) * 0.045
+      }
     })
 
     // Advance imported GLB animation clips without changing the legacy movement rig.
