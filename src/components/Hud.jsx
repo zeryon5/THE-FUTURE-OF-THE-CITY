@@ -130,10 +130,10 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
         </div>
       </div>
 
-      <div className="absolute right-3 top-[58px] flex items-center gap-2 rounded-lg border border-cyan-200/20 bg-[#080d20]/70 px-2 py-1 text-right backdrop-blur-md sm:right-4 sm:top-[62px]">
-        <span className="text-[9px] font-bold tracking-wider text-cyan-100/65">{dayLabel}</span>
-        <span className="font-mono text-[12px] font-black tabular-nums text-cyan-100" style={{ textShadow: '0 0 10px rgba(96,210,255,.65)' }}>{vnTime}</span>
-        <span className="text-[8px] text-cyan-100/45">VN</span>
+      <div className="absolute left-1/2 top-2 flex -translate-x-1/2 items-center justify-center gap-2 whitespace-nowrap text-center">
+        <span className="text-[10px] font-bold tracking-[0.16em] text-cyan-100/75 sm:text-xs">{dayLabel}</span>
+        <span className="font-mono text-[14px] font-black tabular-nums text-cyan-50 sm:text-base" style={{ textShadow: '0 0 12px rgba(96,210,255,.8)' }}>{vnTime}</span>
+        <span className="text-[9px] font-semibold tracking-wider text-cyan-100/55">VN</span>
       </div>
 
       {/* ---------- target bar ---------- */}
