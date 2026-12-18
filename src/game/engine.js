@@ -153,7 +153,7 @@ export class GameEngine {
     this.parts = parts
     this.player.position.set(0, terrainHeight(0, 16) + 0.1, 16)
     this.scene.add(this.player)
-    loadVrmCharacter(this.player, '/models/characters/hero.vrm', { height: 1.8 })
+    loadVrmCharacter(this.player, '/models/characters/darkness.vrm', { height: 1.8 })
       .then(({ model, vrm, bones }) => {
         if (this.disposed) return
         this.playerModel = model
