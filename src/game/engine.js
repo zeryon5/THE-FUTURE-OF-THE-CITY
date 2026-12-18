@@ -131,7 +131,7 @@ export class GameEngine {
     this.fireflyData = f.data
     const cherry = buildCherryBlossomTree(this.scene, this.quality)
     const shooting = buildShootingStars(this.scene, this.quality)
-    this.scenicEffects = { ...cherry, streaks: shooting.streaks }
+    this.scenicEffects = { ...cherry, streaks: shooting.streaks, shootingGroup: shooting.group }
   }
 
   buildPlayer() {
@@ -708,6 +708,7 @@ export class GameEngine {
     if (this.starField) this.starField.visible = phase === 'night' || phase === 'dusk'
     if (this.moonSprite) this.moonSprite.visible = phase === 'night' || phase === 'dusk'
     this.dayPhase = phase
+    if (this.scenicEffects?.shootingGroup) this.scenicEffects.shootingGroup.visible = phase === 'night' || phase === 'dusk'
     this.vietnamClock = new Intl.DateTimeFormat('vi-VN', {
       timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
     }).format(new Date())
