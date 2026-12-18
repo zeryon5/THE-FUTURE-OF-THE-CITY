@@ -37,11 +37,26 @@ const RAIL = [
 export default function Hud({ engineRef, onPanel, onAttack, target, fps, region }) {
   const s = useGame()
   const [cds, setCds] = useState([0, 0, 0, 0])
+  const [vnTime, setVnTime] = useState(() => new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false }))
+  const [dayLabel, setDayLabel] = useState('')
   const cls = CLASSES[s.cls] || CLASSES.swordsman
   const skills = (cls.skills || []).map((id) => SKILLS[id]).filter(Boolean)
   const hpPct = Math.max(0, Math.min(100, (s.hp / (s.maxHp || 1)) * 100))
   const mpPct = Math.max(0, Math.min(100, (s.mp / (s.maxMp || 1)) * 100))
   const expNeed = Math.max(1, Math.round(80 * Math.pow(s.level, 1.6)))
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date()
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
+      const minutes = Number(parts.find((p) => p.type === 'hour')?.value || 0) * 60 + Number(parts.find((p) => p.type === 'minute')?.value || 0)
+      setVnTime(new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now))
+      setDayLabel(minutes < 330 ? 'ĐÊM' : minutes < 780 ? 'BAN NGÀY' : minutes < 1060 ? 'TRỜI MÁT' : 'HOÀNG HÔN')
+    }
+    updateClock()
+    const clockTimer = setInterval(updateClock, 1000)
+    return () => clearInterval(clockTimer)
+  }, [])
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -113,6 +128,12 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
             <Cog size={12} />
           </button>
         </div>
+      </div>
+
+      <div className="absolute right-3 top-[58px] flex items-center gap-2 rounded-lg border border-cyan-200/20 bg-[#080d20]/70 px-2 py-1 text-right backdrop-blur-md sm:right-4 sm:top-[62px]">
+        <span className="text-[9px] font-bold tracking-wider text-cyan-100/65">{dayLabel}</span>
+        <span className="font-mono text-[12px] font-black tabular-nums text-cyan-100" style={{ textShadow: '0 0 10px rgba(96,210,255,.65)' }}>{vnTime}</span>
+        <span className="text-[8px] text-cyan-100/45">VN</span>
       </div>
 
       {/* ---------- target bar ---------- */}
