@@ -616,6 +616,7 @@ export const SHOP_ITEMS = [
 ]
 
 export function expToLevel(level) {
+  if (level >= 65) return 0
   return Math.floor(120 * Math.pow(level, 1.65))
 }
 
