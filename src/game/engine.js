@@ -1030,8 +1030,8 @@ export class GameEngine {
       const rightUpLeg = bone('rightupleg')
       const leftLeg = bone('leftleg')
       const rightLeg = bone('rightleg')
-      if (leftArm) leftArm.rotation.z = -1.05 + swing * 0.45 - airborne * 0.22
-      if (rightArm) rightArm.rotation.z = 1.05 - swing * 0.45 + airborne * 0.22
+      if (leftArm) leftArm.rotation.z = 1.15 + swing * 0.22 + airborne * 0.08
+      if (rightArm) rightArm.rotation.z = -1.15 - swing * 0.22 - airborne * 0.08
       if (leftForeArm) leftForeArm.rotation.z = -0.12 - Math.max(0, -swing) * 0.35
       if (rightForeArm) rightForeArm.rotation.z = 0.12 + Math.max(0, swing) * 0.35
       if (leftUpLeg) leftUpLeg.rotation.x = swing
