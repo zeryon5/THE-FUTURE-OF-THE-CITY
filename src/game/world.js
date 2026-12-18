@@ -447,10 +447,98 @@ export function updateTrafficSystem(traffic, dt, elapsed) {
   })
 }
 
+
+function buildRoadNetwork(scene, quality = 'high') {
+  // Raised road ribbons follow the existing terrain; shared materials keep draw calls low.
+  const asphalt = new THREE.MeshStandardMaterial({ color: '#242b3b', roughness: 0.88, metalness: 0.12 })
+  const sidewalk = new THREE.MeshStandardMaterial({ color: '#77758b', roughness: 0.92 })
+  const lanePaint = new THREE.MeshBasicMaterial({ color: '#f5d995' })
+  const edgePaint = new THREE.MeshBasicMaterial({ color: '#d7e8ff' })
+
+  function ribbon(points, width, material, yOffset = 0.16) {
+    const vertices = []
+    const indices = []
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i]
+      const prev = points[Math.max(0, i - 1)]
+      const next = points[Math.min(points.length - 1, i + 1)]
+      const dx = next.x - prev.x
+      const dz = next.z - prev.z
+      const len = Math.hypot(dx, dz) || 1
+      const nx = -dz / len
+      const nz = dx / len
+      for (const side of [-1, 1]) {
+        const x = p.x + nx * width * 0.5 * side
+        const z = p.z + nz * width * 0.5 * side
+        vertices.push(x, terrainHeight(x, z) + yOffset, z)
+      }
+      if (i < points.length - 1) {
+        const a = i * 2
+        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+      }
+    }
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
+    geo.setIndex(indices)
+    geo.computeVertexNormals()
+    const mesh = new THREE.Mesh(geo, material)
+    mesh.receiveShadow = true
+    scene.add(mesh)
+    return mesh
+  }
+
+  const roadPoints = (start, end, angle, steps = 60) => Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps
+    const r = start + (end - start) * t
+    return { x: Math.cos(angle) * r, z: Math.sin(angle) * r }
+  })
+
+  // A complete ring road with eight spokes connecting the city to the outer districts.
+  const ring = Array.from({ length: 181 }, (_, i) => {
+    const a = i / 180 * TAU
+    return { x: Math.cos(a) * 48, z: Math.sin(a) * 48 }
+  })
+  ribbon(ring, 8.5, asphalt, 0.2)
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * TAU
+    ribbon(roadPoints(20, 154, a, 54), 7.2, asphalt, 0.19)
+    ribbon(roadPoints(20, 154, a, 54), 0.18, edgePaint, 0.23)
+    // Dashed center lines.
+    for (let d = 25; d < 150; d += 8) {
+      const x = Math.cos(a) * d
+      const z = Math.sin(a) * d
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 3.2), lanePaint)
+      mark.position.set(x, terrainHeight(x, z) + 0.27, z)
+      mark.rotation.y = -a
+      scene.add(mark)
+    }
+    // Short sidewalks on both sides of each avenue.
+    for (const side of [-1, 1]) {
+      const offset = side * 5.1
+      const points = roadPoints(23, 151, a, 48).map(p => ({
+        x: p.x - Math.sin(a) * offset,
+        z: p.z + Math.cos(a) * offset,
+      }))
+      ribbon(points, 1.8, sidewalk, 0.22)
+    }
+  }
+  // Thin lane dashes around the ring road.
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * TAU
+    const x = Math.cos(a) * 48
+    const z = Math.sin(a) * 48
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 2.4), lanePaint)
+    dash.position.set(x, terrainHeight(x, z) + 0.28, z)
+    dash.rotation.y = -a
+    scene.add(dash)
+  }
+}
+
 export function buildCity(scene, colliders, quality) {
   const m = cityMats()
   buildTokyoSkyline(scene, quality)
   buildNeonStreetDetails(scene, quality)
+  buildRoadNetwork(scene, quality)
 
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(22, 22.6, 0.5, 48), m.stone)
   plaza.position.y = -0.28
@@ -553,6 +641,45 @@ export function buildForest(scene, quality) {
         emissiveIntensity: 1,
       })
   )
+
+  // Add green park trees alongside the existing cherry-blossom grove.
+  const greenTrunkMat = new THREE.MeshStandardMaterial({ color: '#49352c', roughness: 0.95 })
+  const greenCanopyMats = [
+    new THREE.MeshStandardMaterial({ color: '#276b4a', roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: '#3b8754', roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: '#1e563f', roughness: 0.92 }),
+  ]
+  const greenCount = quality === 'high' ? 92 : 48
+  const greenTrunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.34, 3.8, 6), greenTrunkMat, greenCount)
+  const greenCrowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.8, 1), greenCanopyMats[0], greenCount)
+  greenCrowns.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(greenCount * 3), 3)
+  const treeDummy = new THREE.Object3D()
+  const treeColor = new THREE.Color()
+  for (let i = 0; i < greenCount; i++) {
+    const a = Math.random() * TAU
+    const d = 56 + Math.random() * 112
+    const x = Math.cos(a) * d
+    const z = Math.sin(a) * d
+    const y = terrainHeight(x, z)
+    const scale = 0.8 + Math.random() * 0.85
+    treeDummy.position.set(x, y + 1.9 * scale, z)
+    treeDummy.scale.set(scale, scale, scale)
+    treeDummy.rotation.set(0, Math.random() * TAU, 0)
+    treeDummy.updateMatrix()
+    greenTrunks.setMatrixAt(i, treeDummy.matrix)
+    treeDummy.position.set(x, y + 4.2 * scale, z)
+    treeDummy.scale.set(1.35 * scale, 1.55 * scale, 1.35 * scale)
+    treeDummy.updateMatrix()
+    greenCrowns.setMatrixAt(i, treeDummy.matrix)
+    treeColor.copy(greenCanopyMats[i % greenCanopyMats.length].color)
+    greenCrowns.setColorAt(i, treeColor)
+  }
+  greenTrunks.instanceMatrix.needsUpdate = true
+  greenCrowns.instanceMatrix.needsUpdate = true
+  if (greenCrowns.instanceColor) greenCrowns.instanceColor.needsUpdate = true
+  greenTrunks.castShadow = quality === 'high'
+  greenCrowns.castShadow = quality === 'high'
+  scene.add(greenTrunks, greenCrowns)
 
   const count = quality === 'high' ? 190 : 110
   const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.42, 4.2, 6), trunkMat, count)
