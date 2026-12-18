@@ -299,6 +299,18 @@ export default function Game() {
     }
   }
 
+  useEffect(() => {
+    const onInteractKey = (e) => {
+      if (e.code !== 'KeyE' || e.repeat || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (npcNear && !dialog && !s.panel) {
+        e.preventDefault()
+        talk()
+      }
+    }
+    window.addEventListener('keydown', onInteractKey)
+    return () => window.removeEventListener('keydown', onInteractKey)
+  }, [npcNear, dialog, s.panel])
+
   const AtkPanel = s.panel ? PANELS[s.panel] : null
 
   return (
@@ -343,7 +355,7 @@ export default function Game() {
           onClick={talk}
           className="pointer-events-auto absolute bottom-[132px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-amber-300/50 bg-black/70 px-4 py-2 text-[11px] font-bold text-amber-200 backdrop-blur hover:border-amber-300"
         >
-          <MessageSquare size={13} /> Nói chuyện với {npcNear.name}
+          <MessageSquare size={13} /> Nói chuyện với {npcNear.name} <span className="rounded bg-amber-300/15 px-1.5 py-0.5 text-[9px]">E</span>
         </button>
       )}
 
@@ -402,6 +414,28 @@ export default function Game() {
                   className="btn-ghost-mystic flex-1 py-2 text-[11px]"
                 >
                   Bang hội
+                </button>
+              )}
+              {dialog.npc.id === 'smith' && (
+                <button
+                  onClick={() => {
+                    setDialog(null)
+                    s.setPanel('shop')
+                  }}
+                  className="btn-ghost-mystic flex-1 py-2 text-[11px]"
+                >
+                  Cửa hàng rèn
+                </button>
+              )}
+              {dialog.npc.id === 'elder' && (
+                <button
+                  onClick={() => {
+                    setDialog(null)
+                    s.setPanel('quest')
+                  }}
+                  className="btn-ghost-mystic flex-1 py-2 text-[11px]"
+                >
+                  Xem nhiệm vụ
                 </button>
               )}
             </div>
