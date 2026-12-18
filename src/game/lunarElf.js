@@ -100,17 +100,39 @@ export function buildLunarElfCharacter(isRemote = false) {
     const wrist = new THREE.Bone()
     wrist.name = side < 0 ? 'Wrist_L' : 'Wrist_R'
     wrist.position.set(side * 0.01, -0.32, 0)
-    shoulder.add(elbow); elbow.add(wrist); root.add(shoulder)
-    rigBones.push(shoulder, elbow, wrist)
+    const hand = new THREE.Bone()
+    hand.name = side < 0 ? 'Hand_L' : 'Hand_R'
+    hand.position.set(0, -0.055, 0.015)
+    shoulder.add(elbow); elbow.add(wrist); wrist.add(hand); root.add(shoulder)
+    rigBones.push(shoulder, elbow, wrist, hand)
     add(shoulder, new THREE.CapsuleGeometry(0.055, 0.33, 4, 9), skin, [0, -0.19, 0])
     add(elbow, new THREE.SphereGeometry(0.052, 12, 10), skin, [0, 0, 0])
     add(elbow, new THREE.CapsuleGeometry(0.047, 0.27, 4, 9), skin, [0, -0.14, 0])
     add(elbow, new THREE.ConeGeometry(0.105, 0.34, 8), pearl, [side * 0.025, -0.13, -0.015], [1, 1, 0.8], [0, 0, side * -0.12])
     add(wrist, new THREE.TorusGeometry(0.052, 0.012, 6, 14), gold, [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0])
-    add(wrist, new THREE.SphereGeometry(0.047, 10, 8), skin, [0, -0.055, 0.015])
+    add(hand, new THREE.SphereGeometry(0.052, 12, 10), skin, [0, -0.035, 0.005], [0.82, 1.18, 0.62])
+    const fingerNames = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']
+    fingerNames.forEach((fingerName, fingerIndex) => {
+      const spread = (fingerIndex - 2) * 0.022
+      const base = new THREE.Bone()
+      base.name = fingerName + '1_' + (side < 0 ? 'L' : 'R')
+      base.position.set(fingerIndex === 0 ? side * -0.045 : spread, -0.075, 0.006)
+      const mid = new THREE.Bone()
+      mid.name = fingerName + '2_' + (side < 0 ? 'L' : 'R')
+      mid.position.set(0, -0.045, 0)
+      const tip = new THREE.Bone()
+      tip.name = fingerName + '3_' + (side < 0 ? 'L' : 'R')
+      tip.position.set(0, -0.035, 0)
+      hand.add(base); base.add(mid); mid.add(tip)
+      rigBones.push(base, mid, tip)
+      add(base, new THREE.CapsuleGeometry(0.012, 0.035, 3, 6), skin, [0, -0.022, 0])
+      add(mid, new THREE.CapsuleGeometry(0.010, 0.027, 3, 6), skin, [0, -0.016, 0])
+      add(tip, new THREE.SphereGeometry(0.009, 7, 6), skin, [0, -0.012, 0])
+    })
     parts[side < 0 ? 'armL' : 'armR'] = shoulder
     parts[side < 0 ? 'elbowL' : 'elbowR'] = elbow
     parts[side < 0 ? 'wristL' : 'wristR'] = wrist
+    parts[side < 0 ? 'handL' : 'handR'] = hand
   })
 
   // Neck, delicate face, large eyes and pointed elf ears.
@@ -229,7 +251,13 @@ export function buildLunarElfCharacter(isRemote = false) {
     else if (regionName?.startsWith('Toe_')) allowedNames = [regionName.replace('Toe_', 'Foot_'), regionName, regionName.replace('Toe_', 'Ankle_')]
     else if (regionName?.startsWith('Shoulder_')) allowedNames = [regionName, regionName.replace('Shoulder_', 'Elbow_'), regionName.replace('Shoulder_', 'Wrist_')]
     else if (regionName?.startsWith('Elbow_')) allowedNames = [regionName.replace('Elbow_', 'Shoulder_'), regionName, regionName.replace('Elbow_', 'Wrist_')]
-    else if (regionName?.startsWith('Wrist_')) allowedNames = [regionName.replace('Wrist_', 'Elbow_'), regionName, regionName.replace('Wrist_', 'Shoulder_')]
+    else if (regionName?.startsWith('Wrist_')) allowedNames = [regionName.replace('Wrist_', 'Elbow_'), regionName, regionName.replace('Wrist_', 'Shoulder_'), regionName.replace('Wrist_', 'Hand_')]
+    else if (regionName?.startsWith('Hand_')) allowedNames = [regionName.replace('Hand_', 'Wrist_'), regionName, ...['Thumb','Index','Middle','Ring','Pinky'].flatMap(n => [n+'1_'+regionName.slice(-1), n+'2_'+regionName.slice(-1), n+'3_'+regionName.slice(-1)])]
+    else if (/^(Thumb|Index|Middle|Ring|Pinky)[123]_[LR]$/.test(regionName || '')) {
+      const side = regionName.slice(-1)
+      const family = regionName.replace(/[123]_[LR]$/, '')
+      allowedNames = [family+'1_'+side, family+'2_'+side, family+'3_'+side, 'Hand_'+side]
+    }
     else if (regionName === 'Head') allowedNames = ['Neck', 'Head']
     else allowedNames = ['Pelvis', 'Spine', 'Chest']
     const candidates = rigBones.map((bone, index) => ({ bone, index })).filter(({ bone }) => allowedNames.includes(bone.name))
