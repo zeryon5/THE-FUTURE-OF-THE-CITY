@@ -33,14 +33,16 @@ export function noise2(x, y) {
 export function terrainHeight(x, z) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return 0
   const d = Math.sqrt(x * x + z * z)
-  const hill = Math.max(0, (d - 24) / 34)
-  const n = noise2(x * 0.032, z * 0.032) * 7.5 + noise2(x * 0.09, z * 0.09) * 1.7
-  let h = hill * (5.2 + n)
-  const plaza = 1 - Math.min(1, d / 32)
-  h *= 1 - plaza * 0.92
+  // Broad, gentle hills: reduce high-frequency bumps and steep elevation gain
+  // so roads and walkable terrain remain smooth across the entire city.
+  const hill = Math.max(0, (d - 24) / 58)
+  const n = noise2(x * 0.018, z * 0.018) * 2.1 + noise2(x * 0.045, z * 0.045) * 0.45
+  let h = hill * (2.0 + n)
+  const plaza = 1 - Math.min(1, d / 36)
+  h *= 1 - plaza * 0.96
   const ring = Math.abs(d - 46)
-  if (ring < 8) h = h * 0.55 + 0.15
-  return h - 0.35
+  if (ring < 8) h = h * 0.72 + 0.08
+  return h - 0.18
 }
 
 export function makeRadialTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)') {
