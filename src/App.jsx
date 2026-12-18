@@ -89,7 +89,7 @@ export default function App() {
         }
         if (alive) { setNextScreen('create'); setBootReady(true) }
       } catch {
-        if (alive) setScreen('create')
+        if (alive) { setNextScreen('create'); setBootReady(true) }
       }
     }
     boot()
