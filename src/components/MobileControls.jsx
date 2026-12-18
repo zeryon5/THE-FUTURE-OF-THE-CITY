@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, Footprints, Swords, Zap, Settings2, Move, RotateCcw, Flame, Snowflake, Sparkles, Wind } from 'lucide-react'
 
 const DEFAULTS = {
-  move: { x: 4, y: 12, size: 176, opacity: 100 },
-  sprint: { x: 35, y: 8, size: 82, opacity: 100 },
-  jump: { x: 20, y: 47, size: 88, opacity: 100 },
-  attack: { x: 5, y: 10, size: 154, opacity: 100 },
-  skill1: { x: 22, y: 28, size: 88, opacity: 100 },
-  skill2: { x: 34, y: 13, size: 88, opacity: 100 },
-  skill3: { x: 13, y: 36, size: 88, opacity: 100 },
-  skill4: { x: 5, y: 48, size: 88, opacity: 100 },
+  move: { x: 3, y: 10, size: 122, opacity: 96 },
+  sprint: { x: 24, y: 8, size: 58, opacity: 96 },
+  jump: { x: 6, y: 38, size: 62, opacity: 96 },
+  attack: { x: 5, y: 8, size: 108, opacity: 100 },
+  skill1: { x: 20, y: 27, size: 62, opacity: 98 },
+  skill2: { x: 30, y: 11, size: 62, opacity: 98 },
+  skill3: { x: 13, y: 34, size: 62, opacity: 98 },
+  skill4: { x: 5, y: 46, size: 62, opacity: 98 },
 }
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
@@ -113,16 +113,16 @@ export default function MobileControls({ engineRef, onAttack }) {
   }
   const posStyle = (key) => {
     const p = layout[key]
-    const size = key === 'move' ? 'clamp(128px, 20vw, 190px)' : key === 'attack' ? 'clamp(112px, 17vw, 160px)' : key === 'jump' ? 'clamp(68px, 10vw, 96px)' : key === 'sprint' ? 'clamp(62px, 9vw, 86px)' : 'clamp(62px, 9vw, 88px)'
+    const size = key === 'move' ? 'clamp(104px, 12vw, 126px)' : key === 'attack' ? 'clamp(88px, 10vw, 112px)' : key === 'jump' ? 'clamp(56px, 6.5vw, 66px)' : key === 'sprint' ? 'clamp(52px, 6vw, 60px)' : 'clamp(54px, 6.2vw, 64px)'
     const style = { width: size, height: size, opacity: p.opacity / 100, touchAction: 'none' }
-    if (key === 'move') Object.assign(style, { left: '4%', bottom: '11%' })
-    if (key === 'attack') Object.assign(style, { right: '5%', bottom: '9%' })
-    if (key === 'jump') Object.assign(style, { right: '5%', bottom: '43%' })
-    if (key === 'sprint') Object.assign(style, { right: '33%', bottom: '8%' })
-    if (key === 'skill1') Object.assign(style, { right: '22%', bottom: '29%' })
-    if (key === 'skill2') Object.assign(style, { right: '34%', bottom: '12%' })
-    if (key === 'skill3') Object.assign(style, { right: '13%', bottom: '37%' })
-    if (key === 'skill4') Object.assign(style, { right: '5%', bottom: '47%' })
+    if (key === 'move') Object.assign(style, { left: '3%', bottom: '10%' })
+    if (key === 'attack') Object.assign(style, { right: '5%', bottom: '8%' })
+    if (key === 'jump') Object.assign(style, { right: '6%', bottom: '38%' })
+    if (key === 'sprint') Object.assign(style, { right: '24%', bottom: '8%' })
+    if (key === 'skill1') Object.assign(style, { right: '20%', bottom: '27%' })
+    if (key === 'skill2') Object.assign(style, { right: '30%', bottom: '11%' })
+    if (key === 'skill3') Object.assign(style, { right: '13%', bottom: '34%' })
+    if (key === 'skill4') Object.assign(style, { right: '5%', bottom: '46%' })
     if (editing) {
       const defaults = DEFAULTS[key]
       const scale = window.innerWidth / 100
