@@ -95,22 +95,14 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       <div className="absolute left-3 top-3 flex items-center gap-2 sm:left-4 sm:top-3 sm:gap-3">
         <div className="relative shrink-0">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
-            onClick={() => document.getElementById('tfotc-avatar-upload')?.click()}
+            onClick={() => onPanel('char')}
             className="pointer-events-auto group relative h-[64px] w-[64px] overflow-hidden rounded-full border-[3px] border-fuchsia-200 bg-gradient-to-br from-fuchsia-300 via-purple-700 to-[#120820] p-[2px] shadow-[0_0_0_2px_rgba(255,255,255,.28),0_0_24px_rgba(210,90,255,.9)] sm:h-[88px] sm:w-[88px]">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
               {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <span className="text-3xl font-black" style={{color:cls.color}}>{s.name?.trim()?.charAt(0)?.toUpperCase() || 'P'}</span>}
             </span>
             <span className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center bg-black/65 text-white opacity-0 transition group-hover:opacity-100"><Camera size={12}/></span>
           </button>
-          <input id="tfotc-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden"
-            onChange={(e) => {
-              const file=e.target.files?.[0]; if(!file)return
-              if(!file.type.startsWith('image/')){e.target.value='';return}
-              if(file.size>1500000){window.alert('Ảnh đại diện tối đa 1,5 MB.');e.target.value='';return}
-              const reader=new FileReader()
-              reader.onload=()=>{const value=String(reader.result||'');try{localStorage.setItem('tfotc-player-avatar',value);setPlayerAvatar(value)}catch{window.alert('Không thể lưu ảnh. Vui lòng chọn ảnh nhỏ hơn.')}e.target.value=''}
-              reader.readAsDataURL(file)
-            }}/>
+
           <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 to-orange-500 px-2 text-[9px] font-black leading-[15px] text-[#2a1500]">VIP 0</span>
         </div>
         <div className="w-[190px] sm:w-[270px]">
