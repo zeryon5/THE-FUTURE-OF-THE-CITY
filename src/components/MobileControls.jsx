@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Footprints, Swords, Zap, Settings2, Move, RotateCcw } from 'lucide-react'
+import { ArrowUp, Footprints, Swords, Zap, Settings2, Move, RotateCcw, Flame, Snowflake, Sparkles, Wind } from 'lucide-react'
 
 const DEFAULTS = {
-  move: { x: 5, y: 0, size: 116, opacity: 78 },
-  sprint: { x: 5, y: 142, size: 58, opacity: 82 },
-  jump: { x: 92, y: 76, size: 58, opacity: 82 },
-  attack: { x: 5, y: 0, size: 82, opacity: 92 },
-  skill1: { x: 5, y: 220, size: 54, opacity: 88 },
-  skill2: { x: 5, y: 282, size: 54, opacity: 88 },
-  skill3: { x: 72, y: 220, size: 54, opacity: 88 },
-  skill4: { x: 72, y: 282, size: 54, opacity: 88 },
+  move: { x: 4, y: 12, size: 176, opacity: 100 },
+  sprint: { x: 35, y: 8, size: 82, opacity: 100 },
+  jump: { x: 20, y: 47, size: 88, opacity: 100 },
+  attack: { x: 5, y: 10, size: 154, opacity: 100 },
+  skill1: { x: 22, y: 28, size: 88, opacity: 100 },
+  skill2: { x: 34, y: 13, size: 88, opacity: 100 },
+  skill3: { x: 13, y: 36, size: 88, opacity: 100 },
+  skill4: { x: 5, y: 48, size: 88, opacity: 100 },
 }
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
@@ -26,13 +26,13 @@ export default function MobileControls({ engineRef, onAttack }) {
   const [editing, setEditing] = useState(false)
   const [selected, setSelected] = useState('move')
   const [layout, setLayout] = useState(() => {
-    try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('tfc-mobile-controls') || '{}') } }
+    try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('tfc-mobile-controls-v2') || '{}') } }
     catch { return DEFAULTS }
   })
   const maxR = 43
   const saveLayout = (next) => {
     setLayout(next)
-    try { localStorage.setItem('tfc-mobile-controls', JSON.stringify(next)) } catch {}
+    try { localStorage.setItem('tfc-mobile-controls-v2', JSON.stringify(next)) } catch {}
   }
   const patchControl = (key, patch) => saveLayout({ ...layout, [key]: { ...layout[key], ...patch } })
 
@@ -113,16 +113,26 @@ export default function MobileControls({ engineRef, onAttack }) {
   }
   const posStyle = (key) => {
     const p = layout[key]
-    const style = { width: p.size, height: p.size, opacity: p.opacity / 100, touchAction: 'none' }
-    if (key === 'move') Object.assign(style, { left: p.x, bottom: p.y + 20 })
-    else if (key === 'sprint') Object.assign(style, { right: p.x, bottom: p.y + 20 })
-    else if (key === 'jump') Object.assign(style, { right: p.x, bottom: p.y + 20 })
-    else if (key === 'attack') Object.assign(style, { right: p.x, bottom: p.y + 20 })
-    else Object.assign(style, { right: p.x, bottom: p.y + 20 })
+    const size = key === 'move' ? 'clamp(128px, 20vw, 190px)' : key === 'attack' ? 'clamp(112px, 17vw, 160px)' : key === 'jump' ? 'clamp(68px, 10vw, 96px)' : key === 'sprint' ? 'clamp(62px, 9vw, 86px)' : 'clamp(62px, 9vw, 88px)'
+    const style = { width: size, height: size, opacity: p.opacity / 100, touchAction: 'none' }
+    if (key === 'move') Object.assign(style, { left: '4%', bottom: '11%' })
+    if (key === 'attack') Object.assign(style, { right: '5%', bottom: '9%' })
+    if (key === 'jump') Object.assign(style, { right: '5%', bottom: '43%' })
+    if (key === 'sprint') Object.assign(style, { right: '33%', bottom: '8%' })
+    if (key === 'skill1') Object.assign(style, { right: '22%', bottom: '29%' })
+    if (key === 'skill2') Object.assign(style, { right: '34%', bottom: '12%' })
+    if (key === 'skill3') Object.assign(style, { right: '13%', bottom: '37%' })
+    if (key === 'skill4') Object.assign(style, { right: '5%', bottom: '47%' })
+    if (editing) {
+      const defaults = DEFAULTS[key]
+      const scale = window.innerWidth / 100
+      if (key === 'move') Object.assign(style, { left: `${p.x}%`, bottom: `${p.y}%` })
+      else Object.assign(style, { right: `${p.x}%`, bottom: `${p.y}%` })
+    }
     return style
   }
-  const buttonClass = 'pointer-events-auto absolute grid touch-none place-items-center rounded-full border text-white shadow-lg backdrop-blur-md transition active:scale-95'
-  const skillColors = ['border-cyan-200/60 bg-cyan-500/30 text-cyan-100','border-violet-200/60 bg-violet-500/30 text-violet-100','border-emerald-200/60 bg-emerald-500/30 text-emerald-100','border-amber-200/60 bg-amber-500/30 text-amber-100']
+  const buttonClass = 'pointer-events-auto absolute grid touch-none place-items-center rounded-full border-2 bg-gradient-to-br text-white shadow-[0_0_10px_rgba(217,70,239,.75),inset_0_0_14px_rgba(255,255,255,.18)] backdrop-blur-md transition active:scale-90'
+  const skillColors = ['from-fuchsia-500/35 to-violet-950/95 border-fuchsia-200/90 text-fuchsia-100','from-cyan-400/35 to-blue-950/95 border-cyan-200/90 text-cyan-100','from-violet-500/40 to-purple-950/95 border-violet-200/90 text-violet-100','from-pink-500/35 to-rose-950/95 border-pink-200/90 text-pink-100']
   const labels = { move: 'DI CHUYỂN', sprint: 'CHẠY', jump: 'NHẢY', attack: 'ĐÁNH', skill1: 'KN 1', skill2: 'KN 2', skill3: 'KN 3', skill4: 'KN 4' }
 
   return (
@@ -152,23 +162,36 @@ export default function MobileControls({ engineRef, onAttack }) {
       )}
 
       <div ref={baseRef} onPointerDown={startJoystick} onPointerMove={updateJoystick}
-        className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border border-fuchsia-200/45 bg-[#160a2c]/65 shadow-[inset_0_0_24px_rgba(0,0,0,.65),0_0_24px_rgba(192,80,255,.2)] backdrop-blur-md ${editing && selected === 'move' ? 'ring-2 ring-fuchsia-300' : ''}`}
-        style={{ ...posStyle('move'), boxShadow: active ? '0 0 30px rgba(232,121,249,.7)' : undefined }}
+        className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border-[3px] border-fuchsia-200 bg-[#19082f]/75 shadow-[0_0_10px_#e879f9,0_0_28px_rgba(217,70,239,.85),inset_0_0_28px_rgba(217,70,239,.35)] backdrop-blur-md ${editing && selected === 'move' ? 'ring-2 ring-white' : ''}`}
+        style={{ ...posStyle('move'), boxShadow: active ? '0 0 38px rgba(232,121,249,1)' : undefined }}
         onPointerDownCapture={beginDrag('move')} onPointerMoveCapture={moveDrag} aria-label="Joystick di chuyển">
-        <div className="pointer-events-none absolute inset-0 grid place-items-center text-[9px] font-black tracking-[.18em] text-fuchsia-100/35">{editing ? 'KÉO' : 'DI CHUYỂN'}</div>
-        <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-fuchsia-100/65 bg-gradient-to-br from-fuchsia-400/90 to-violet-700/95 shadow-[0_0_18px_rgba(232,121,249,.7)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><Footprints size={21} className="text-white" /></div>
+        <span className="pointer-events-none absolute inset-[8%] rounded-full border border-fuchsia-200/70 shadow-[inset_0_0_14px_rgba(217,70,239,.4)]"/>
+        <span className="pointer-events-none absolute inset-[20%] rounded-full border border-fuchsia-300/35"/>
+        <ArrowUp className="pointer-events-none absolute top-[9%] text-fuchsia-100" size={23}/>
+        <ArrowUp className="pointer-events-none absolute bottom-[9%] rotate-180 text-fuchsia-100" size={23}/>
+        <ArrowUp className="pointer-events-none absolute left-[9%] -rotate-90 text-fuchsia-100" size={23}/>
+        <ArrowUp className="pointer-events-none absolute right-[9%] rotate-90 text-fuchsia-100" size={23}/>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-fuchsia-100 bg-gradient-to-br from-fuchsia-300 to-violet-700 shadow-[0_0_22px_rgba(232,121,249,1)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><span className="text-[8px] font-black text-white">{editing?'KÉO':''}</span></div>
       </div>
 
       {[
-        { key: 'sprint', icon: <Zap size={22}/>, action: startSprint, color: 'border-amber-200/45 bg-[#28152c]/80' },
-        { key: 'jump', icon: <ArrowUp size={22}/>, action: jump, color: 'border-sky-200/55 bg-sky-500/25' },
-        { key: 'attack', icon: <Swords size={25}/>, action: (e) => { e.preventDefault(); if (!editing) onAttack?.() }, color: 'border-rose-200/75 bg-gradient-to-br from-rose-500/90 to-fuchsia-700/95' },
-        ...[0,1,2,3].map((i) => ({ key: `skill${i+1}`, icon: <Zap size={20}/>, action: (e) => { e.preventDefault(); if (!editing) engineRef.current?.useSkill(i) }, color: skillColors[i] })),
-      ].map(({ key, icon, action, color }) => (
+        { key: 'sprint', icon: <Wind size={25}/>, action: startSprint, color: 'from-fuchsia-500/30 to-purple-950/95 border-fuchsia-200/80', size: 'sm' },
+        { key: 'jump', icon: <ArrowUp size={29}/>, action: jump, color: 'from-sky-400/40 to-blue-950/95 border-sky-100/90', size: 'sm' },
+        { key: 'attack', icon: <Swords size={48}/>, action: (e) => { e.preventDefault(); if (!editing) onAttack?.() }, color: 'from-fuchsia-500/85 via-pink-600/90 to-purple-900 border-pink-100', size: 'attack' },
+        ...[
+          {icon:<Sparkles size={27}/>,name:'KN 1'},
+          {icon:<Flame size={27}/>,name:'KN 2'},
+          {icon:<Snowflake size={27}/>,name:'KN 3'},
+          {icon:<Zap size={27}/>,name:'KN 4'},
+        ].map((sk,i) => ({ key:`skill${i+1}`, icon:sk.icon, action:(e)=>{e.preventDefault();if(!editing)engineRef.current?.useSkill(i)}, color:skillColors[i], size:'skill', label:sk.name })),
+      ].map(({ key, icon, action, color, size, label }) => (
         <button key={key} type="button" onPointerDown={action} onPointerDownCapture={beginDrag(key)} onPointerMove={moveDrag}
-          className={`${buttonClass} ${color} ${editing && selected === key ? 'ring-2 ring-fuchsia-300' : ''}`}
+          className={`${buttonClass} ${color} ${editing && selected === key ? 'ring-2 ring-white' : ''} `}
           style={posStyle(key)} aria-label={labels[key]} title={labels[key]}>
-          {icon}<span className="text-[8px] font-black tracking-wider">{labels[key]}</span>
+          {icon}
+          <span className={`mt-0.5 font-black tracking-wider ${size==='attack'?'text-[12px]':'text-[9px]'}`}>{label || labels[key]}</span>
+          {key.startsWith('skill') && <span className="pointer-events-none absolute inset-[7px] rounded-full border border-white/45"/>}
+          {key==='attack' && <span className="pointer-events-none absolute inset-[7px] rounded-full border-2 border-pink-100/70"/>}
         </button>
       ))}
     </div>
