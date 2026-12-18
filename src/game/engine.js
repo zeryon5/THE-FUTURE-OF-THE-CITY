@@ -1,7 +1,7 @@
 // Core engine: scene, player, mobs, combat, camera, game loop
 import * as THREE from 'three'
 import { terrainHeight, whiteTexture, nameSprite } from './noise'
-import { buildSky, buildTerrain, buildCity, buildForest, buildPetals, buildFireflies } from './world'
+import { buildSky, buildTerrain, buildCity, buildForest, buildPetals, buildFireflies, buildTrafficSystem, updateTrafficSystem } from './world'
 import { buildCharacter, buildMob } from './character'
 import { buildLunarElfCharacter } from './lunarElf'
 import { loadPhotorealModel } from './photoreal'
@@ -124,6 +124,7 @@ export class GameEngine {
     this.ground = t.ground
     this.waterMat = t.waterMat
     const c = buildCity(this.scene, this.colliders, this.quality)
+    this.trafficSystem = buildTrafficSystem(this.scene, this.quality)
     this.waterfallMat = c.waterfallMat
     buildForest(this.scene, this.quality)
     const p = buildPetals(this.scene, this.quality)
@@ -738,6 +739,7 @@ export class GameEngine {
     this.update(dt)
     updateScenicEffects(this.scenicEffects, dt, this.elapsed)
     updateWeatherEffects(this.weatherEffects, dt, this.elapsed, this.player.position)
+    updateTrafficSystem(this.trafficSystem, dt, this.elapsed)
     this.updateCombatEffects(dt)
     this.updateVietnamDayNight()
     this.renderer.render(this.scene, this.camera)
