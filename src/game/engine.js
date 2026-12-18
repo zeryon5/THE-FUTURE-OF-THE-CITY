@@ -772,7 +772,7 @@ export class GameEngine {
       const settings = {
         night: { sky: '#100824', fog: '#160b2b', hemi: 0.48, sun: 0.28, exposure: 0.88, colors: ['#08020f', '#3b0f5e', '#83308f'] },
         sunny: { sky: '#79bce8', fog: '#b9d7e8', hemi: 1.35, sun: 1.55, exposure: 1.18, colors: ['#3987c7', '#70b7e5', '#c4e7ff'] },
-        cool: { sky: '#8195c4', fog: '#53617f', hemi: 1.0, sun: 0.82, exposure: 1.06, colors: ['#25375f', '#718bb4', '#c1c7dd'] },
+        cool: { sky: '#9bc9e8', fog: '#c5dceb', hemi: 1.28, sun: 1.32, exposure: 1.16, colors: ['#4b86bd', '#8fc5e8', '#d9efff'] },
         dusk: { sky: '#28183e', fog: '#38204b', hemi: 0.66, sun: 0.42, exposure: 0.94, colors: ['#100824', '#633a80', '#d0789e'] },
       }
       const cfg = settings[phase]
