@@ -340,9 +340,63 @@ function buildTokyoSkyline(scene, quality) {
   scene.add(landmark)
 }
 
+function buildNeonStreetDetails(scene, quality = 'high') {
+  const cyan = new THREE.MeshBasicMaterial({ color: '#54e8ff' })
+  const pink = new THREE.MeshBasicMaterial({ color: '#ff63d5' })
+  const warm = new THREE.MeshBasicMaterial({ color: '#ffd58a' })
+  const windowGeo = new THREE.BoxGeometry(0.34, 0.62, 0.045)
+  const windows = new THREE.InstancedMesh(windowGeo, warm, quality === 'high' ? 520 : 190)
+  const dummy = new THREE.Object3D()
+  let n = 0
+  const max = windows.count
+  for (let b = 0; b < (quality === 'high' ? 32 : 14); b++) {
+    const a = (b / (quality === 'high' ? 32 : 14)) * TAU
+    const radius = 76 + ((Math.sin(b * 127.1 + 311.7) * 43758.5453) % 1) * 45
+    const x = Math.cos(a) * radius
+    const z = Math.sin(a) * radius
+    const h = 16 + (b % 7) * 5
+    for (let floor = 1; floor < 8 && n < max; floor++) {
+      for (let col = -1; col <= 1 && n < max; col++) {
+        dummy.position.set(x + col * 1.0, terrainHeight(x, z) + floor * (h / 8), z + (Math.cos(a) * 2.6))
+        dummy.rotation.y = -a
+        dummy.scale.setScalar(0.82 + ((b + floor + col) % 3) * 0.12)
+        dummy.updateMatrix()
+        windows.setMatrixAt(n++, dummy.matrix)
+      }
+    }
+  }
+  windows.count = n
+  windows.instanceMatrix.needsUpdate = true
+  scene.add(windows)
+
+  const signs = []
+  const signColors = [cyan, pink, warm]
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU
+    const x = Math.cos(a) * 24
+    const z = Math.sin(a) * 24
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.38, 0.12), signColors[i % signColors.length])
+    sign.position.set(x, 2.7 + (i % 3) * 0.42, z)
+    sign.rotation.y = -a
+    scene.add(sign)
+    signs.push(sign)
+  }
+
+  // Thin illuminated road-edge strips make the central approach legible at night.
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 11), i % 2 ? pink : cyan)
+    strip.position.set(Math.cos(a) * 31, 0.16, Math.sin(a) * 31)
+    strip.rotation.y = -a
+    scene.add(strip)
+  }
+  scene.userData.neonSigns = signs
+}
+
 export function buildCity(scene, colliders, quality) {
   const m = cityMats()
   buildTokyoSkyline(scene, quality)
+  buildNeonStreetDetails(scene, quality)
 
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(22, 22.6, 0.5, 48), m.stone)
   plaza.position.y = -0.28
