@@ -536,9 +536,15 @@ export function buildTrafficSystem(scene, quality = 'high') {
     scene.add(g)
     const direction = i % 2 === 0 ? 1 : -1
     const lane = direction > 0 ? -1.65 : 1.65
-    const route = i < Math.ceil(types.length / 2)
-      ? { type: 'ring', radius: 48 + lane, direction, phase: i * (TAU / Math.ceil(types.length / 2)) }
-      : { type: 'spoke', angle: ((i - Math.ceil(types.length / 2)) % 8) * TAU / 8, lane, direction, phase: (i - Math.ceil(types.length / 2)) * 0.23 }
+    // Each vehicle follows a continuous lane path: outer avenue -> roundabout -> next avenue.
+    const route = {
+      type: 'junction-loop',
+      startAngle: (i % 8) * TAU / 8,
+      turn: i % 2 === 0 ? 1 : -1,
+      lane: direction > 0 ? -1.45 : 1.45,
+      phase: i * 19.5,
+      direction,
+    }
     const speed = type === 'motorcycle' ? 10 : type === 'bus' ? 5.2 : type === 'van' ? 6 : type === 'suv' ? 7 : 8
     cars.push({ group: g, wheels, route, speed, type })
   })
@@ -561,22 +567,38 @@ export function updateTrafficSystem(traffic, dt, elapsed) {
   traffic.cars.forEach(car => {
     const route = car.route
     let x, z, heading
-    if (route.type === 'ring') {
-      const a = route.phase + elapsed * car.speed / route.radius * route.direction
-      x = Math.cos(a) * route.radius
-      z = Math.sin(a) * route.radius
-      heading = -a + (route.direction < 0 ? Math.PI : 0)
-    } else {
-      const minR = 24, maxR = 150
-      const span = maxR - minR
-      const travel = ((elapsed * car.speed + route.phase * span * 3) % (span * 2))
-      const outward = travel < span
-      const r = minR + (outward ? travel : span * 2 - travel)
-      const direction = outward ? 1 : -1
-      const a = route.angle
-      x = Math.cos(a) * r - Math.sin(a) * route.lane
-      z = Math.sin(a) * r + Math.cos(a) * route.lane
-      heading = -a + (direction < 0 ? Math.PI : 0)
+    {
+      const outer = 150, junction = 48, lane = route.lane
+      const arcRadius = junction + lane
+      const arcLength = Math.PI / 4 * arcRadius
+      const radialLength = outer - junction
+      const cycleLength = radialLength * 2 + arcLength
+      // Stagger vehicles along the route so they do not form a single convoy.
+      const distance = (elapsed * car.speed + route.phase) % cycleLength
+      const a0 = route.startAngle
+      const a1 = a0 + route.turn * Math.PI / 4
+      if (distance < radialLength) {
+        // Approach the roundabout on the correct inbound lane.
+        const r = outer - distance
+        x = Math.cos(a0) * r - Math.sin(a0) * lane
+        z = Math.sin(a0) * r + Math.cos(a0) * lane
+        heading = Math.atan2(-Math.cos(a0), -Math.sin(a0))
+      } else if (distance < radialLength + arcLength) {
+        // Follow a curved quarter-turn around the planted central island.
+        const t = (distance - radialLength) / arcLength
+        const a = a0 + route.turn * (Math.PI / 4) * t
+        x = Math.cos(a) * arcRadius
+        z = Math.sin(a) * arcRadius
+        const dx = -Math.sin(a) * route.turn
+        const dz = Math.cos(a) * route.turn
+        heading = Math.atan2(dx, dz)
+      } else {
+        // Leave the roundabout on the connected outgoing avenue.
+        const r = junction + (distance - radialLength - arcLength)
+        x = Math.cos(a1) * r - Math.sin(a1) * lane
+        z = Math.sin(a1) * r + Math.cos(a1) * lane
+        heading = Math.atan2(Math.cos(a1), Math.sin(a1))
+      }
     }
     car.group.position.set(x, terrainHeight(x, z) + 0.04, z)
     car.group.rotation.y = heading
@@ -633,33 +655,99 @@ function buildRoadNetwork(scene, quality = 'high') {
     return { x: Math.cos(angle) * r, z: Math.sin(angle) * r }
   })
 
-  // A complete ring road with eight spokes connecting the city to the outer districts.
-  const ring = Array.from({ length: 181 }, (_, i) => {
-    const a = i / 180 * TAU
+  // Eight connected dual-carriageway avenues, each with a planted median.
+  // The circular boulevard links all avenues through landscaped roundabout junctions.
+  const ring = Array.from({ length: 241 }, (_, i) => {
+    const a = i / 240 * TAU
     return { x: Math.cos(a) * 48, z: Math.sin(a) * 48 }
   })
-  ribbon(ring, 8.5, asphalt, 0.2)
+  ribbon(ring, 10.8, asphalt, 0.2)
+
+  const medianMat = new THREE.MeshStandardMaterial({ color: '#536b4d', roughness: 0.96 })
+  const curbMat = new THREE.MeshStandardMaterial({ color: '#c8c6bd', roughness: 0.9 })
+  const flowerMats = ['#ff8fca', '#ffd166', '#f3efff', '#ff6b8b'].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.72 }))
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#6e4939', roughness: 1 })
+  const leafMat = new THREE.MeshStandardMaterial({ color: '#4e9b68', roughness: 0.92 })
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * TAU
-    ribbon(roadPoints(20, 154, a, 54), 7.2, asphalt, 0.19)
-    ribbon(roadPoints(20, 154, a, 54), 0.18, edgePaint, 0.23)
-    // Dashed center lines.
+    const points = roadPoints(20, 154, a, 72)
+    // Two separated carriageways with a landscaped central divider.
+    ribbon(points, 4.35, asphalt, 0.2)
+    const offsetPoints = (offset) => points.map(p => ({
+      x: p.x - Math.sin(a) * offset,
+      z: p.z + Math.cos(a) * offset,
+    }))
+    ribbon(offsetPoints(-2.95), 4.35, asphalt, 0.205)
+    ribbon(offsetPoints(2.95), 4.35, asphalt, 0.205)
+    ribbon(offsetPoints(0), 1.45, medianMat, 0.29)
+    ribbon(offsetPoints(-0.78), 0.12, curbMat, 0.31)
+    ribbon(offsetPoints(0.78), 0.12, curbMat, 0.31)
+
+    // Broken lane markings run in the direction of travel on both carriageways.
     for (let d = 25; d < 150; d += 8) {
+      for (const side of [-1, 1]) {
+        const x = Math.cos(a) * d - Math.sin(a) * side * 2.95
+        const z = Math.sin(a) * d + Math.cos(a) * side * 2.95
+        const mark = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.035, 3.1), lanePaint)
+        mark.position.set(x, terrainHeight(x, z) + 0.29, z)
+        mark.rotation.y = -a
+        scene.add(mark)
+      }
+    }
+
+    // Low flowering shrubs and small ornamental trees in the median.
+    for (let d = 28; d < 145; d += 13) {
       const x = Math.cos(a) * d
       const z = Math.sin(a) * d
-      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 3.2), lanePaint)
-      mark.position.set(x, terrainHeight(x, z) + 0.27, z)
-      mark.rotation.y = -a
-      scene.add(mark)
+      const baseY = terrainHeight(x, z) + 0.43
+      if (d % 26 === 2) {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 1.05, 7), trunkMat)
+        trunk.position.set(x, baseY + 0.52, z); scene.add(trunk)
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.72, 8, 7), leafMat)
+        crown.position.set(x, baseY + 1.42, z); scene.add(crown)
+      } else {
+        for (let k = 0; k < 5; k++) {
+          const flower = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 5), flowerMats[(k + d) % flowerMats.length])
+          const aFlower = k * TAU / 5
+          flower.position.set(x + Math.cos(aFlower) * 0.43, baseY + 0.2, z + Math.sin(aFlower) * 0.43)
+          scene.add(flower)
+        }
+      }
     }
-    // Short sidewalks on both sides of each avenue.
+
+    // Sidewalks outside the dual carriageways.
     for (const side of [-1, 1]) {
-      const offset = side * 5.1
-      const points = roadPoints(23, 151, a, 48).map(p => ({
+      const offset = side * 6.1
+      const walk = points.map(p => ({
         x: p.x - Math.sin(a) * offset,
         z: p.z + Math.cos(a) * offset,
       }))
-      ribbon(points, 1.8, sidewalk, 0.22)
+      ribbon(walk, 1.55, sidewalk, 0.24)
+    }
+  }
+
+  // Eight landscaped mini-roundabouts where the avenues meet the circular boulevard.
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * TAU
+    const x = Math.cos(a) * 48, z = Math.sin(a) * 48
+    const island = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.1, 3.25, 0.42, 32),
+      medianMat
+    )
+    island.position.set(x, terrainHeight(x, z) + 0.42, z)
+    scene.add(island)
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.16, 6, 32), curbMat)
+    rim.rotation.x = Math.PI / 2
+    rim.position.set(x, terrainHeight(x, z) + 0.67, z)
+    scene.add(rim)
+    const tree = new THREE.Mesh(new THREE.SphereGeometry(1.05, 10, 8), leafMat)
+    tree.position.set(x, terrainHeight(x, z) + 1.75, z)
+    scene.add(tree)
+    for (let k = 0; k < 10; k++) {
+      const flower = new THREE.Mesh(new THREE.SphereGeometry(0.19, 6, 5), flowerMats[k % flowerMats.length])
+      const fa = k * TAU / 10
+      flower.position.set(x + Math.cos(fa) * 2.15, terrainHeight(x, z) + 0.82, z + Math.sin(fa) * 2.15)
+      scene.add(flower)
     }
   }
   // Thin lane dashes around the ring road.
