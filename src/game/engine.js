@@ -5,6 +5,7 @@ import { buildSky, buildTerrain, buildCity, buildForest, buildPetals, buildFiref
 import { buildCharacter, buildMob } from './character'
 import { buildLunarElfCharacter } from './lunarElf'
 import { loadPhotorealModel } from './photoreal'
+import { loadVrmCharacter, updateVrmCharacter } from './vrmCharacters'
 import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
 import { sfx } from '../lib/audio'
 import { buildCherryBlossomTree, buildShootingStars, buildWeatherEffects, updateScenicEffects, updateWeatherEffects } from './scenicEffects'
@@ -42,6 +43,7 @@ export class GameEngine {
     this.buffs = {}
     this.mobs = []
     this.characterMixers = []
+    this.characterVrms = []
     this.combatEffects = []
     this.remote = new Map()
     this.colliders = []
@@ -151,17 +153,29 @@ export class GameEngine {
     this.parts = parts
     this.player.position.set(0, terrainHeight(0, 16) + 0.1, 16)
     this.scene.add(this.player)
-    loadPhotorealModel(this.player, '/models/hero-rigged.glb', { fallback, height: 1.8 })
-      .then(({ model, mixer }) => {
+    loadVrmCharacter(this.player, '/models/characters/hero.vrm', { height: 1.8 })
+      .then(({ model, vrm, bones }) => {
         if (this.disposed) return
         this.playerModel = model
-        this.playerBones = {}
-        model.traverse((node) => {
-          if (node.isBone) this.playerBones[node.name.replace(/^mixamorig/i, '').toLowerCase()] = node
-        })
-        if (mixer) this.characterMixers.push(mixer)
+        this.playerVrm = vrm
+        this.playerBones = bones
+        this.characterVrms.push(vrm)
+        fallback.visible = false
       })
-      .catch((error) => console.warn('[Player GLB] Could not load model; using custom elf fallback.', error))
+      .catch((error) => {
+        console.warn('[Player VRM] Hero VRM missing or invalid; trying legacy GLB.', error)
+        return loadPhotorealModel(this.player, '/models/hero-rigged.glb', { fallback, height: 1.8 })
+          .then(({ model, mixer }) => {
+            if (this.disposed) return
+            this.playerModel = model
+            this.playerBones = {}
+            model.traverse((node) => {
+              if (node.isBone) this.playerBones[node.name.replace(/^mixamorig/i, '').toLowerCase()] = node
+            })
+            if (mixer) this.characterMixers.push(mixer)
+          })
+      })
+      .catch((error) => console.warn('[Player] No external character asset loaded; procedural safety fallback remains visible.', error))
     this.walkPhase = 0
     this.speedNow = 0
 
@@ -210,10 +224,17 @@ export class GameEngine {
       g.position.set(n.x, terrainHeight(n.x, n.z) + 0.1, n.z)
       g.traverse((o) => { if (o.isMesh) o.frustumCulled = false })
       this.scene.add(g)
-      loadPhotorealModel(g, `/models/characters/npc-${n.id}.glb`, { fallback, height: 1.85 })
-        .catch(() => loadPhotorealModel(g, '/models/characters/npc-default.glb', { fallback, height: 1.85 }))
-        .then((result) => { if (result?.mixer && !this.disposed) this.characterMixers.push(result.mixer) })
-        .catch(() => {})
+      const npcAsset = `/models/characters/npc-${n.id}.vrm`
+      loadVrmCharacter(g, npcAsset, { height: 1.82 })
+        .catch(() => loadVrmCharacter(g, '/models/characters/npc-default.vrm', { height: 1.82 }))
+        .then(({ model, vrm, bones }) => {
+          if (this.disposed) return
+          fallback.visible = false
+          this.characterVrms.push(vrm)
+          const npc = this.npcs.find((entry) => entry.id === n.id)
+          if (npc) { npc.vrmModel = model; npc.vrm = vrm; npc.vrmBones = bones }
+        })
+        .catch((error) => console.warn(`[NPC ${n.id}] VRM missing or invalid; keeping safety fallback.`, error))
       this.colliders.push({ x: n.x, z: n.z, r: 0.9 })
       this.npcs.push({ ...n, group: g, ring, parts: npcParts, home: new THREE.Vector3(n.x, g.position.y, n.z), wanderTarget: new THREE.Vector3(n.x, 0, n.z), wanderTimer: 1 + Math.random() * 3, walkPhase: Math.random() * TAU, speed: 0.65 + Math.random() * 0.3, reacting: false })
     })
@@ -925,6 +946,7 @@ export class GameEngine {
 
     // Advance imported GLB animation clips without changing the legacy movement rig.
     this.characterMixers?.forEach((mixer) => mixer.update(dt))
+    this.characterVrms?.forEach((vrm) => updateVrmCharacter(vrm, dt))
 
     // ---- character anim ----
     const w = Math.sin(this.walkPhase)
