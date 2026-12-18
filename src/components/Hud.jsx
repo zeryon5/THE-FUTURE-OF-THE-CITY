@@ -135,7 +135,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       {/* Horizontal game menu like reference */}
       <div className="pointer-events-auto absolute left-1/2 top-[62px] hidden -translate-x-1/2 items-start gap-2 sm:flex">
         {[
-          ['shop',Store,'Shop'],['bag',Backpack,'Túi'],['skill',BookOpen,'Kỹ Năng'],['quest',Scroll,'Nhiệm Vụ'],['guild',Users,'Hảo Hữu'],['guild',Shield,'Bang'],['settings',Cog,'Cài Đặt']
+          ['shop',Store,'Shop'],['bag',Backpack,'Túi'],['skill',BookOpen,'Kỹ Năng'],['quest',Scroll,'Nhiệm Vụ'],['guild',Users,'Hảo Hữu'],['guild',Shield,'Bang']
         ].map(([key,Icon,label],i)=>(
           <button key={label} onClick={()=>onPanel(key)} className="group flex w-[52px] flex-col items-center gap-1 text-[9px] font-bold text-fuchsia-50 transition hover:-translate-y-1 hover:text-white">
             <span className="grid h-10 w-10 place-items-center rounded-full border border-fuchsia-300/70 bg-[#220b3e]/75 text-fuchsia-100 shadow-[0_0_15px_rgba(192,80,255,.55),inset_0_0_12px_rgba(216,180,254,.18)] group-hover:bg-fuchsia-500/40"><Icon size={19}/></span>
@@ -218,16 +218,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
         </form>
       </div>
 
-      {/* Skill hotkeys; MobileControls supplies the larger touch skill/action cluster */}
-      <div className="pointer-events-auto absolute bottom-[88px] left-1/2 hidden -translate-x-1/2 items-end gap-2 md:flex">
-        {skills.map((sk,i)=>{
-          const cd=cds[i]||0, ratio=cd>0?Math.min(1,cd/(sk.cd||3)):0
-          return <button key={sk.id||i} onClick={()=>engineRef.current?.useSkill(i)} title={sk.name} className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-xl border text-base shadow-[0_0_12px_rgba(192,80,255,.25)]" style={{borderColor:`${sk.color}aa`,background:`radial-gradient(circle at 50% 30%, ${sk.color}55, rgba(8,3,16,.9))`}}>
-            {['🗡️','✨','🔥','❄️'][i]||'✦'}<span className="absolute bottom-0.5 right-1 text-[8px] text-white/70">{i+1}</span>
-            {cd>0&&<span className="absolute inset-0 grid place-items-center bg-black/65 text-[10px] font-black text-white">{cd.toFixed(1)}</span>}
-          </button>
-        })}
-      </div>
+
     </div>
   )
 }
