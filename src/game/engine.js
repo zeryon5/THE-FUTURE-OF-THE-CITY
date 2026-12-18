@@ -928,6 +928,18 @@ export class GameEngine {
       if (npc.ring?.material) npc.ring.material.opacity = npc.reacting ? 0.72 : 0.42
       const phase = moving ? npc.walkPhase : this.elapsed * 1.25 + index * 0.9
       const sway = moving ? Math.sin(phase) * 0.42 : Math.sin(phase) * 0.035
+      if (npc.vrmBones) {
+        const bones = npc.vrmBones
+        if (bones.leftupleg) bones.leftupleg.rotation.x = moving ? sway * 0.72 : 0
+        if (bones.rightupleg) bones.rightupleg.rotation.x = moving ? -sway * 0.72 : 0
+        if (bones.leftleg) bones.leftleg.rotation.x = moving ? Math.max(0, -sway) * 0.45 : 0
+        if (bones.rightleg) bones.rightleg.rotation.x = moving ? Math.max(0, sway) * 0.45 : 0
+        if (bones.leftarm) bones.leftarm.rotation.z = -1.05 + (moving ? sway * 0.25 : 0)
+        if (bones.rightarm) bones.rightarm.rotation.z = 1.05 - (moving ? sway * 0.25 : 0)
+        if (bones.leftforearm) bones.leftforearm.rotation.z = -0.12
+        if (bones.rightforearm) bones.rightforearm.rotation.z = 0.12
+        if (bones.head) bones.head.rotation.y = npc.reacting ? Math.sin(this.elapsed * 2.4) * 0.06 : Math.sin(phase * 0.4) * 0.035
+      }
       if (parts) {
         if (parts.legL) parts.legL.rotation.x = moving ? sway : 0
         if (parts.legR) parts.legR.rotation.x = moving ? -sway : 0
