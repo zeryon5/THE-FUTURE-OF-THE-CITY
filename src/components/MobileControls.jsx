@@ -140,7 +140,7 @@ export default function MobileControls({ engineRef, onAttack }) {
     }
     return style
   }
-  const buttonClass = 'pointer-events-auto absolute grid touch-none place-items-center rounded-full border-2 bg-gradient-to-br text-white shadow-[0_0_10px_rgba(217,70,239,.75),inset_0_0_14px_rgba(255,255,255,.18)] backdrop-blur-md transition active:scale-90'
+  const buttonClass = 'pointer-events-auto absolute grid touch-none place-items-center overflow-hidden rounded-full border-0 bg-transparent text-white shadow-[0_0_16px_rgba(217,70,239,.45)] transition active:scale-95'
   const skillColors = ['from-fuchsia-500/35 to-violet-950/95 border-fuchsia-200/90 text-fuchsia-100','from-cyan-400/35 to-blue-950/95 border-cyan-200/90 text-cyan-100','from-violet-500/40 to-purple-950/95 border-violet-200/90 text-violet-100','from-pink-500/35 to-rose-950/95 border-pink-200/90 text-pink-100']
   const labels = { move: 'DI CHUYỂN', sprint: 'CHẠY', jump: 'NHẢY', attack: 'ĐÁNH', skill1: 'KN 1', skill2: 'KN 2', skill3: 'KN 3', skill4: 'KN 4' }
 
@@ -171,16 +171,11 @@ export default function MobileControls({ engineRef, onAttack }) {
       )}
 
       <div ref={baseRef} onPointerDown={startJoystick} onPointerMove={updateJoystick}
-        className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border-[3px] border-fuchsia-200 bg-[#19082f]/75 shadow-[0_0_10px_#e879f9,0_0_28px_rgba(217,70,239,.85),inset_0_0_28px_rgba(217,70,239,.35)] backdrop-blur-md ${editing && selected === 'move' ? 'ring-2 ring-white' : ''}`}
+        className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border-0 bg-transparent shadow-[0_0_18px_rgba(217,70,239,.45)] ${editing && selected === 'move' ? 'ring-2 ring-white' : ''}`}
         style={{ ...posStyle('move'), boxShadow: active ? '0 0 38px rgba(232,121,249,1)' : undefined }}
         onPointerDownCapture={beginDrag('move')} onPointerMoveCapture={moveDrag} aria-label="Joystick di chuyển">
-        <span className="pointer-events-none absolute inset-[8%] rounded-full border border-fuchsia-200/70 shadow-[inset_0_0_14px_rgba(217,70,239,.4)]"/>
-        <span className="pointer-events-none absolute inset-[20%] rounded-full border border-fuchsia-300/35"/>
-        <ArrowUp className="pointer-events-none absolute top-[9%] text-fuchsia-100" size={23}/>
-        <ArrowUp className="pointer-events-none absolute bottom-[9%] rotate-180 text-fuchsia-100" size={23}/>
-        <ArrowUp className="pointer-events-none absolute left-[9%] -rotate-90 text-fuchsia-100" size={23}/>
-        <ArrowUp className="pointer-events-none absolute right-[9%] rotate-90 text-fuchsia-100" size={23}/>
-        <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-fuchsia-100 bg-gradient-to-br from-fuchsia-300 to-violet-700 shadow-[0_0_22px_rgba(232,121,249,1)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><span className="text-[8px] font-black text-white">{editing?'KÉO':''}</span></div>
+        <img src="/images/joystick-reference.jpg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>
+        {(active || editing) && <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-fuchsia-100/90 bg-gradient-to-br from-fuchsia-300/80 to-violet-700/85 shadow-[0_0_22px_rgba(232,121,249,1)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><span className="text-[8px] font-black text-white">{editing?'KÉO':''}</span></div>}
       </div>
 
       {[
@@ -197,10 +192,7 @@ export default function MobileControls({ engineRef, onAttack }) {
         <button key={key} type="button" onPointerDown={action} onPointerDownCapture={beginDrag(key)} onPointerMove={moveDrag}
           className={`${buttonClass} ${color} ${editing && selected === key ? 'ring-2 ring-white' : ''} `}
           style={posStyle(key)} aria-label={labels[key]} title={labels[key]}>
-          {icon}
-          <span className={`mt-0.5 font-black tracking-wider ${size==='attack'?'text-[12px]':'text-[9px]'}`}>{label || labels[key]}</span>
-          {key.startsWith('skill') && <span className="pointer-events-none absolute inset-[7px] rounded-full border border-white/45"/>}
-          {key==='attack' && <span className="pointer-events-none absolute inset-[7px] rounded-full border-2 border-pink-100/70"/>}
+          {key==='attack' ? <img src="/images/attack-reference.jpg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/> : <>{icon}<span className={`mt-0.5 font-black tracking-wider ${size==='attack'?'text-[12px]':'text-[9px]'}`}>{label || labels[key]}</span>{key.startsWith('skill') && <span className="pointer-events-none absolute inset-[7px] rounded-full border border-white/45"/>}</>}
         </button>
       ))}
     </div>
