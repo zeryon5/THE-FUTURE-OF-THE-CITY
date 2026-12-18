@@ -1,30 +1,32 @@
-export default function LoadingScreen({ text = 'Đang tải thế giới...' }) {
+export default function LoadingScreen({ text = 'Đang tải thế giới...', ready = false, onStart }) {
   return (
-    <div className="tfc-loading fixed inset-0 z-[90] flex items-center justify-center overflow-hidden text-white">
-      <div className="tfc-loading-stars" aria-hidden="true">
+    <div className={`tfc-loading fixed inset-0 z-[90] flex items-center justify-center overflow-hidden text-white ${ready ? "tfc-loading-ready" : ""}`}>
+      {ready && <div className="tfc-loading-cover" aria-hidden="true" />}
+      {!ready && <div className="tfc-loading-stars" aria-hidden="true">
         {[...Array(34)].map((_, i) => (
           <i key={i} style={{ left: `${(i * 37.17) % 100}%`, top: `${(i * 19.31) % 100}%`, animationDelay: `${(i % 8) * -.7}s`, animationDuration: `${4 + (i % 5)}s` }} />
         ))}
       </div>
-      <div className="tfc-loading-planet" aria-hidden="true" />
-      <div className="tfc-loading-orbit" aria-hidden="true" />
-      <div className="tfc-loading-city" aria-hidden="true">
+      {!ready && <div className="tfc-loading-planet" aria-hidden="true" />}
+      {!ready && <div className="tfc-loading-orbit" aria-hidden="true" />}
+      {!ready && <div className="tfc-loading-city" aria-hidden="true">
         {[...Array(28)].map((_, i) => (
           <span key={i} style={{ '--h': `${38 + ((i * 17) % 92)}px`, '--w': `${17 + (i % 4) * 9}px` }}>
             {[...Array(8)].map((__, j) => <i key={j} />)}
           </span>
         ))}
       </div>
-      <div className="tfc-loading-water" aria-hidden="true" />
+      <div className="tfc-loading-water" aria-hidden="true" />}
+      
       <div className="tfc-loading-content relative z-10 flex w-full flex-col items-center px-6 text-center">
-        <div className="tfc-loading-emblem mb-6 flex items-center justify-center">☾</div>
-        <p className="tfc-loading-kicker">WELCOME TO THE OPEN WORLD</p>
-        <h1 className="tfc-loading-title">THE FUTURE <b>OF THE CITY</b></h1>
-        <p className="tfc-loading-subtitle">A LIVING OPEN WORLD</p>
-        <div className="tfc-loading-progress mt-14 w-[min(430px,72vw)]">
+        {!ready && <div className="tfc-loading-emblem mb-6 flex items-center justify-center">☾</div>}
+        {!ready && <p className="tfc-loading-kicker">WELCOME TO THE OPEN WORLD</p>}
+        {!ready && <h1 className="tfc-loading-title">THE FUTURE <b>OF THE CITY</b></h1>}
+        {!ready && <p className="tfc-loading-subtitle">A LIVING OPEN WORLD</p>}
+        {!ready ? <div className="tfc-loading-progress mt-14 w-[min(430px,72vw)]">
           <div><span /></div>
           <p>{text}</p>
-        </div>
+        </div> : <button type="button" onClick={onStart} className="tfc-start-button">BẮT ĐẦU <span>➜</span></button>}
       </div>
       <style>{`
         .tfc-loading { isolation:isolate; background:radial-gradient(ellipse at 50% 25%,#42105f 0%,#19082f 46%,#070311 100%); }
@@ -45,6 +47,13 @@ export default function LoadingScreen({ text = 'Đang tải thế giới...' }) 
         .tfc-loading-city span { width:var(--w);height:var(--h);border:1px solid rgba(221,135,255,.45);background:linear-gradient(180deg,rgba(120,47,174,.65),rgba(27,8,48,.95));display:flex;flex-wrap:wrap;align-content:space-evenly;justify-content:space-evenly;padding:4px 2px; }
         .tfc-loading-city span i { width:3px;height:4px;background:#ffb5fb;box-shadow:0 0 5px #ff5ce9;opacity:.8; }
         .tfc-loading-water { position:absolute;z-index:-1;bottom:0;left:0;right:0;height:8%;background:linear-gradient(180deg,rgba(200,62,255,.2),rgba(13,5,31,.9));border-top:1px solid rgba(255,117,246,.8);box-shadow:0 -8px 35px rgba(211,53,255,.4); }
+        .tfc-loading-ready { background:#090311; }
+        .tfc-loading-cover { position:absolute; inset:0; background-image:linear-gradient(180deg,rgba(9,3,20,.08),rgba(9,3,20,.34)),url('/images/city-start-screen.webp'); background-size:cover; background-position:center; animation:tfc-cover-in .9s ease-out both; }
+        .tfc-loading-ready .tfc-loading-content { transform:translateY(0); }
+        .tfc-start-button { margin-top:0; padding:15px 42px; border-radius:999px; border:1px solid rgba(255,220,255,.9); background:linear-gradient(100deg,#a42cff,#ed38e8 55%,#ffbd57); color:white; font-size:clamp(15px,2vw,21px); font-weight:900; letter-spacing:.16em; box-shadow:0 0 18px #e54cff,0 0 55px rgba(183,53,255,.8),inset 0 1px 0 rgba(255,255,255,.65); animation:tfc-button-pulse 2s ease-in-out infinite; }
+        .tfc-start-button span { margin-left:12px; font-size:1.2em; }
+        @keyframes tfc-cover-in { from{opacity:0;transform:scale(1.025)} to{opacity:1;transform:scale(1)} }
+        @keyframes tfc-button-pulse { 0%,100%{filter:brightness(1);transform:translateY(0)} 50%{filter:brightness(1.2);transform:translateY(-3px)} }
         @keyframes tfc-twinkle { from{opacity:.2;transform:scale(.7)} to{opacity:1;transform:scale(1.4)} }
         @keyframes tfc-load { 0%{transform:translateX(-110%)} 100%{transform:translateX(310%)} }
         @media(max-width:600px) { .tfc-loading-planet{right:-10%;top:8%;opacity:.5}.tfc-loading-city{height:16%;}.tfc-loading-content{transform:translateY(-5vh)}.tfc-loading-emblem{width:70px;height:70px;font-size:52px}.tfc-loading-subtitle{letter-spacing:.25em} }
