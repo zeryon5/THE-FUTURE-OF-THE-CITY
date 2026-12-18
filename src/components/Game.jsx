@@ -471,9 +471,13 @@ export default function Game() {
       {AtkPanel && <AtkPanel onClose={() => s.setPanel(null)} />}
 
       {isPortraitMobile && (
-        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-[#10051d] px-8 text-center text-white">
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-fuchsia-300/60 bg-fuchsia-500/10 shadow-[0_0_40px_rgba(217,70,239,.3)]"><span className="text-5xl">📱</span><span className="absolute -right-3 -top-3 text-3xl">↻</span></div>
-          <div><p className="text-xl font-black tracking-wide text-fuchsia-200">VUI LÒNG XOAY NGANG</p><p className="mt-2 max-w-xs text-sm text-fuchsia-100/65">THE FUTURE OF THE CITY được tối ưu để chơi ở chế độ màn hình ngang.</p></div>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black">
+          <img
+            src="/images/rotate-device.webp"
+            alt="Vui lòng xoay điện thoại sang ngang"
+            className="h-full w-full object-contain"
+            draggable="false"
+          />
         </div>
       )}
 
