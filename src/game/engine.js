@@ -11,6 +11,8 @@ import { buildCherryBlossomTree, buildShootingStars, updateScenicEffects } from 
 
 const TAU = Math.PI * 2
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+const VN_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const VN_CLOCK_FORMAT = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
 
 export class GameEngine {
   constructor(canvas, opts = {}) {
@@ -669,49 +671,40 @@ export class GameEngine {
 
 
   updateVietnamDayNight() {
-    const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).formatToParts(new Date())
+    const now = new Date()
+    const parts = VN_TIME_FORMAT.formatToParts(now)
     const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0)
     const minute = Number(parts.find((p) => p.type === 'minute')?.value || 0)
     const time = hour * 60 + minute
-    let phase
-    if (time < 330) phase = 'night'
-    else if (time < 780) phase = 'sunny'
-    else if (time < 1060) phase = 'cool'
-    else phase = 'dusk'
-
-    const settings = {
-      night: { sky: '#100824', fog: '#160b2b', hemi: 0.48, sun: 0.28, exposure: 0.88 },
-      sunny: { sky: '#79bce8', fog: '#b9d7e8', hemi: 1.35, sun: 1.55, exposure: 1.18 },
-      cool: { sky: '#8195c4', fog: '#53617f', hemi: 1.0, sun: 0.82, exposure: 1.06 },
-      dusk: { sky: '#28183e', fog: '#38204b', hemi: 0.66, sun: 0.42, exposure: 0.94 },
-    }
-    const cfg = settings[phase]
-    if (this.scene?.background) this.scene.background.set(cfg.sky)
-    if (this.skyMaterial?.uniforms) {
-      const palettes = {
-        night: ['#08020f', '#3b0f5e', '#83308f'],
-        sunny: ['#3987c7', '#70b7e5', '#c4e7ff'],
-        cool: ['#25375f', '#718bb4', '#c1c7dd'],
-        dusk: ['#100824', '#633a80', '#d0789e'],
+    const phase = time < 330 ? 'night' : time < 780 ? 'sunny' : time < 1060 ? 'cool' : 'dusk'
+    if (phase !== this.dayPhase) {
+      const settings = {
+        night: { sky: '#100824', fog: '#160b2b', hemi: 0.48, sun: 0.28, exposure: 0.88, colors: ['#08020f', '#3b0f5e', '#83308f'] },
+        sunny: { sky: '#79bce8', fog: '#b9d7e8', hemi: 1.35, sun: 1.55, exposure: 1.18, colors: ['#3987c7', '#70b7e5', '#c4e7ff'] },
+        cool: { sky: '#8195c4', fog: '#53617f', hemi: 1.0, sun: 0.82, exposure: 1.06, colors: ['#25375f', '#718bb4', '#c1c7dd'] },
+        dusk: { sky: '#28183e', fog: '#38204b', hemi: 0.66, sun: 0.42, exposure: 0.94, colors: ['#100824', '#633a80', '#d0789e'] },
       }
-      const colors = palettes[phase]
-      this.skyMaterial.uniforms.top.value.set(colors[0])
-      this.skyMaterial.uniforms.mid.value.set(colors[1])
-      this.skyMaterial.uniforms.bottom.value.set(colors[2])
+      const cfg = settings[phase]
+      this.scene?.background?.set(cfg.sky)
+      if (this.skyMaterial?.uniforms) {
+        this.skyMaterial.uniforms.top.value.set(cfg.colors[0])
+        this.skyMaterial.uniforms.mid.value.set(cfg.colors[1])
+        this.skyMaterial.uniforms.bottom.value.set(cfg.colors[2])
+      }
+      this.scene?.fog?.color?.set(cfg.fog)
+      if (this.moonLight) this.moonLight.intensity = cfg.sun
+      if (this.hemiLight) this.hemiLight.intensity = cfg.hemi
+      if (this.renderer) this.renderer.toneMappingExposure = cfg.exposure
+      if (this.starField) this.starField.visible = phase === 'night' || phase === 'dusk'
+      if (this.moonSprite) this.moonSprite.visible = phase === 'night' || phase === 'dusk'
+      if (this.scenicEffects?.shootingGroup) this.scenicEffects.shootingGroup.visible = phase === 'night' || phase === 'dusk'
+      this.dayPhase = phase
     }
-    if (this.scene?.fog) this.scene.fog.color.set(cfg.fog)
-    if (this.moonLight) this.moonLight.intensity = cfg.sun
-    if (this.hemiLight) this.hemiLight.intensity = cfg.hemi
-    if (this.renderer) this.renderer.toneMappingExposure = cfg.exposure
-    if (this.starField) this.starField.visible = phase === 'night' || phase === 'dusk'
-    if (this.moonSprite) this.moonSprite.visible = phase === 'night' || phase === 'dusk'
-    this.dayPhase = phase
-    if (this.scenicEffects?.shootingGroup) this.scenicEffects.shootingGroup.visible = phase === 'night' || phase === 'dusk'
-    this.vietnamClock = new Intl.DateTimeFormat('vi-VN', {
-      timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-    }).format(new Date())
+    const second = Math.floor(now.getTime() / 1000)
+    if (second !== this.lastVietnamClockSecond) {
+      this.lastVietnamClockSecond = second
+      this.vietnamClock = VN_CLOCK_FORMAT.format(now)
+    }
   }
 
   update(dt) {
