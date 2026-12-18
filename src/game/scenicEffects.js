@@ -140,3 +140,81 @@ export function updateScenicEffects(effects, dt, elapsed) {
     })
   }
 }
+
+
+export function buildWeatherEffects(scene, quality = 'high') {
+  const count = quality === 'high' ? 520 : 190
+  const positions = new Float32Array(count * 3)
+  const velocity = new Float32Array(count)
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 58
+    positions[i * 3 + 1] = Math.random() * 26
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 58
+    velocity[i] = 17 + Math.random() * 9
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const rain = new THREE.Points(geometry, new THREE.PointsMaterial({
+    color: '#b9dfff', size: quality === 'high' ? 0.105 : 0.13,
+    transparent: true, opacity: 0, depthWrite: false
+  }))
+  rain.frustumCulled = false
+  scene.add(rain)
+
+  const flashLight = new THREE.PointLight('#c8dcff', 0, 180, 1.7)
+  flashLight.position.set(0, 34, -28)
+  scene.add(flashLight)
+  const boltMat = new THREE.LineBasicMaterial({
+    color: '#e7f3ff', transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  })
+  const boltGeo = new THREE.BufferGeometry()
+  const bolt = new THREE.Line(boltGeo, boltMat)
+  scene.add(bolt)
+  return { rain, rainVelocity: velocity, flashLight, bolt, stormTimer: 7 + Math.random() * 12, flash: 0, weatherClock: 0, raining: false }
+}
+
+export function updateWeatherEffects(weather, dt, elapsed, playerPosition) {
+  if (!weather) return
+  weather.weatherClock += dt
+  // Calm-to-rain transitions are gradual and deterministic, keeping mobile rendering light.
+  const cycle = (weather.weatherClock % 150) / 150
+  const rainTarget = cycle > 0.58 && cycle < 0.82 ? 1 : 0
+  weather.raining = rainTarget > 0
+  const rain = weather.rain
+  rain.position.copy(playerPosition)
+  const rainOpacity = rainTarget ? 0.62 : 0
+  rain.material.opacity += (rainOpacity - rain.material.opacity) * Math.min(1, dt * 1.8)
+  const attr = rain.geometry.attributes.position
+  for (let i = 0; i < weather.rainVelocity.length; i++) {
+    const k = i * 3
+    attr.array[k] += Math.sin(elapsed * 0.8 + i) * dt * 0.18
+    attr.array[k + 1] -= weather.rainVelocity[i] * dt * (rainTarget ? 1 : 0.12)
+    attr.array[k + 2] += dt * 1.8
+    if (attr.array[k + 1] < 0) {
+      attr.array[k + 1] = 18 + Math.random() * 10
+      attr.array[k] = (Math.random() - 0.5) * 58
+      attr.array[k + 2] = (Math.random() - 0.5) * 58
+    }
+  }
+  attr.needsUpdate = true
+  weather.stormTimer -= dt
+  if (weather.stormTimer <= 0 && rainTarget) {
+    weather.flash = 0.16
+    weather.stormTimer = 8 + Math.random() * 16
+    const x = playerPosition.x + (Math.random() - 0.5) * 65
+    const z = playerPosition.z - 35 - Math.random() * 35
+    const pts = [new THREE.Vector3(x, 48, z)]
+    let y = 48
+    for (let j = 0; j < 7; j++) {
+      y -= 5.8
+      pts.push(new THREE.Vector3(x + (Math.random() - 0.5) * 7, y, z + (Math.random() - 0.5) * 4))
+    }
+    weather.bolt.geometry.dispose()
+    weather.bolt.geometry = new THREE.BufferGeometry().setFromPoints(pts)
+  }
+  weather.flash = Math.max(0, weather.flash - dt)
+  const intensity = weather.flash > 0 ? Math.sin((weather.flash / 0.16) * Math.PI) * 3.8 : 0
+  weather.flashLight.intensity = intensity
+  weather.bolt.material.opacity = intensity > 0 ? Math.min(1, intensity / 2.8) : 0
+}
