@@ -7,6 +7,7 @@ import { buildLunarElfCharacter } from './lunarElf'
 import { loadPhotorealModel } from './photoreal'
 import { CLASSES, MOB_TYPES, NPCS, SKILLS } from '../data/gameData'
 import { sfx } from '../lib/audio'
+import { buildCherryBlossomTree, buildShootingStars, updateScenicEffects } from './scenicEffects'
 
 const TAU = Math.PI * 2
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -81,7 +82,8 @@ export class GameEngine {
     this.camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 640)
     this.camera.position.set(0, 8, 20)
 
-    this.scene.add(new THREE.HemisphereLight('#c7a4ff', '#102638', 1.05))
+    this.hemiLight = new THREE.HemisphereLight('#c7a4ff', '#102638', 1.05)
+    this.scene.add(this.hemiLight)
 
     const moon = new THREE.DirectionalLight('#d9c2ff', 1.35)
     moon.position.set(-52, 74, 38)
@@ -126,6 +128,9 @@ export class GameEngine {
     const f = buildFireflies(this.scene)
     this.fireflies = f.points
     this.fireflyData = f.data
+    const cherry = buildCherryBlossomTree(this.scene, this.quality)
+    const shooting = buildShootingStars(this.scene, this.quality)
+    this.scenicEffects = { ...cherry, streaks: shooting.streaks }
   }
 
   buildPlayer() {
@@ -648,6 +653,8 @@ export class GameEngine {
     const dt = Math.min(0.05, this.clock.getDelta())
     this.elapsed += dt
     this.update(dt)
+    updateScenicEffects(this.scenicEffects, dt, this.elapsed)
+    this.updateVietnamDayNight()
     this.renderer.render(this.scene, this.camera)
 
     this.fpsAcc += dt
@@ -657,6 +664,40 @@ export class GameEngine {
       this.fpsAcc = 0
       this.fpsFrames = 0
     }
+  }
+
+
+  updateVietnamDayNight() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date())
+    const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0)
+    const minute = Number(parts.find((p) => p.type === 'minute')?.value || 0)
+    const time = hour * 60 + minute
+    let phase
+    if (time < 330) phase = 'night'
+    else if (time < 780) phase = 'sunny'
+    else if (time < 1060) phase = 'cool'
+    else phase = 'dusk'
+
+    const settings = {
+      night: { sky: '#100824', fog: '#160b2b', hemi: 0.48, sun: 0.28, exposure: 0.88 },
+      sunny: { sky: '#79bce8', fog: '#b9d7e8', hemi: 1.35, sun: 1.55, exposure: 1.18 },
+      cool: { sky: '#8195c4', fog: '#53617f', hemi: 1.0, sun: 0.82, exposure: 1.06 },
+      dusk: { sky: '#28183e', fog: '#38204b', hemi: 0.66, sun: 0.42, exposure: 0.94 },
+    }
+    const cfg = settings[phase]
+    if (this.scene?.background) this.scene.background.set(cfg.sky)
+    if (this.scene?.fog) this.scene.fog.color.set(cfg.fog)
+    if (this.moonLight) this.moonLight.intensity = cfg.sun
+    if (this.hemiLight) this.hemiLight.intensity = cfg.hemi
+    if (this.renderer) this.renderer.toneMappingExposure = cfg.exposure
+    if (this.starField) this.starField.visible = phase === 'night' || phase === 'dusk'
+    if (this.moonSprite) this.moonSprite.visible = phase === 'night' || phase === 'dusk'
+    this.dayPhase = phase
+    this.vietnamClock = new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).format(new Date())
   }
 
   update(dt) {
