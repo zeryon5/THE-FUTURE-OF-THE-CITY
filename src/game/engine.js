@@ -29,7 +29,9 @@ export class GameEngine {
     this.input = { forward: 0, right: 0, sprint: false }
     this.joy = { x: 0, y: 0 }
     this.camYaw = Math.PI
+    this.camYawTarget = this.camYaw
     this.camPitch = 0.34
+    this.camPitchTarget = this.camPitch
     this.camDist = 5.8
     this.camLookAt = new THREE.Vector3()
     this.velocityY = 0
@@ -310,24 +312,30 @@ export class GameEngine {
     }
     window.addEventListener('resize', this.onResize)
 
-    let dragging = false
+    let draggingPointer = null
     let lx = 0
     let ly = 0
+    this.canvas.style.touchAction = 'none'
     this.onDown = (e) => {
-      if (e.target !== this.canvas) return
-      dragging = true
+      if (e.target !== this.canvas || draggingPointer !== null) return
+      draggingPointer = e.pointerId
       lx = e.clientX
       ly = e.clientY
+      this.canvas.setPointerCapture?.(e.pointerId)
     }
     this.onMove = (e) => {
-      if (!dragging) return
-      this.camYaw -= (e.clientX - lx) * 0.0055
-      this.camPitch = clamp(this.camPitch + (e.clientY - ly) * 0.004, -0.22, 1.15)
+      if (draggingPointer === null || e.pointerId !== draggingPointer) return
+      const dx = e.clientX - lx
+      const dy = e.clientY - ly
+      this.camYawTarget -= dx * 0.0055
+      this.camPitchTarget = clamp(this.camPitchTarget + dy * 0.004, -0.22, 1.15)
       lx = e.clientX
       ly = e.clientY
     }
-    this.onUp = () => {
-      dragging = false
+    this.onUp = (e) => {
+      if (draggingPointer !== null && e.pointerId !== draggingPointer) return
+      if (draggingPointer !== null) this.canvas.releasePointerCapture?.(draggingPointer)
+      draggingPointer = null
     }
     this.onWheel = (e) => {
       e.preventDefault()
@@ -339,31 +347,7 @@ export class GameEngine {
     this.canvas.addEventListener('wheel', this.onWheel, { passive: false })
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault())
 
-    let tid = null
-    let tx = 0
-    let ty = 0
-    this.onTouchStart = (e) => {
-      if (e.touches.length === 1 && e.target === this.canvas) {
-        tid = e.touches[0].identifier
-        tx = e.touches[0].clientX
-        ty = e.touches[0].clientY
-      }
-    }
-    this.onTouchMove = (e) => {
-      if (tid === null) return
-      const t = Array.from(e.touches).find((x) => x.identifier === tid)
-      if (!t) return
-      this.camYaw -= (t.clientX - tx) * 0.0075
-      this.camPitch = clamp(this.camPitch + (t.clientY - ty) * 0.005, -0.22, 1.1)
-      tx = t.clientX
-      ty = t.clientY
-    }
-    this.onTouchEnd = () => {
-      tid = null
-    }
-    this.canvas.addEventListener('touchstart', this.onTouchStart, { passive: true })
-    this.canvas.addEventListener('touchmove', this.onTouchMove, { passive: true })
-    this.canvas.addEventListener('touchend', this.onTouchEnd)
+    // Pointer Events handle mouse, touch and pen uniformly; avoid duplicate touch listeners on iPhone.
 
     // keyboard
     this.keys = {}
@@ -740,7 +724,8 @@ export class GameEngine {
     this.update(dt)
     updateScenicEffects(this.scenicEffects, dt, this.elapsed)
     updateWeatherEffects(this.weatherEffects, dt, this.elapsed, this.player.position)
-    updateTrafficSystem(this.trafficSystem, dt, this.elapsed)\n    updateClouds(this.clouds, dt, this.elapsed)
+    updateTrafficSystem(this.trafficSystem, dt, this.elapsed)
+    updateClouds(this.clouds, dt, this.elapsed)
     this.updateCombatEffects(dt)
     this.updateVietnamDayNight()
     this.renderer.render(this.scene, this.camera)
@@ -794,6 +779,9 @@ export class GameEngine {
 
   update(dt) {
     const p = this.player.position
+    const cameraBlend = 1 - Math.exp(-dt * 14)
+    this.camYaw += (this.camYawTarget - this.camYaw) * cameraBlend
+    this.camPitch += (this.camPitchTarget - this.camPitch) * cameraBlend
 
     // ---- buffs / cooldowns ----
     Object.keys(this.buffs).forEach((k) => {
@@ -1247,9 +1235,7 @@ export class GameEngine {
     window.removeEventListener('keyup', this.onKeyUp)
     this.canvas.removeEventListener('pointerdown', this.onDown)
     this.canvas.removeEventListener('wheel', this.onWheel)
-    this.canvas.removeEventListener('touchstart', this.onTouchStart)
-    this.canvas.removeEventListener('touchmove', this.onTouchMove)
-    this.canvas.removeEventListener('touchend', this.onTouchEnd)
+    this.canvas.style.touchAction = ''
     this.scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose()
       if (o.material) {
