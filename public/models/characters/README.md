@@ -29,3 +29,5 @@ The runtime also supports VRM 0.x / 1.0 with a humanoid skeleton:
 VRM files must contain a humanoid skeleton, at least one renderable SkinnedMesh and real skin weights. Keep each file optimized for mobile and use assets whose licence allows modification, redistribution and use in a game.
 
 The VRM loader is wired into the player and NPC runtime, but these binary files must be added to this folder before the new appearance can show. If a VRM is missing or invalid, the previous visible character remains as a safety fallback.
+
+Deployment note: Vercel deploys automatically from the main branch after each commit. A successful deployment still requires the VRM binary assets listed above to be present.
