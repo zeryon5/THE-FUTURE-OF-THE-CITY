@@ -849,6 +849,26 @@ export class GameEngine {
       const capped = dist > 172 ? 172 / dist : 1
       let tx = nx * capped
       let tz = nz * capped
+
+      // Terrain step collision: do not let the player enter a near-vertical
+      // height discontinuity in one frame. Try each axis independently so
+      // the player can slide along the hillside instead of becoming stuck.
+      const currentGround = Math.max(Math.hypot(p.x, p.z) < 22 ? -0.03 : terrainHeight(p.x, p.z), terrainHeight(p.x, p.z))
+      const candidateGround = (x, z) => Math.max(Math.hypot(x, z) < 22 ? -0.03 : terrainHeight(x, z), terrainHeight(x, z))
+      const maxStep = Math.max(0.22, speed * dt * 0.9)
+      if (Math.abs(candidateGround(tx, tz) - currentGround) > maxStep) {
+        const xOnly = candidateGround(tx, p.z)
+        const zOnly = candidateGround(p.x, tz)
+        const canX = Math.abs(xOnly - currentGround) <= maxStep
+        const canZ = Math.abs(zOnly - currentGround) <= maxStep
+        if (canX && canZ) {
+          if (Math.abs(xOnly - currentGround) <= Math.abs(zOnly - currentGround)) tz = p.z
+          else tx = p.x
+        } else if (canX) tz = p.z
+        else if (canZ) tx = p.x
+        else { tx = p.x; tz = p.z }
+      }
+
       // collider push-out
       for (const c of this.colliders) {
         const ddx = tx - c.x
@@ -882,7 +902,9 @@ export class GameEngine {
         this.velocityY = 0
       }
     } else {
-      p.y += (groundY - p.y) * Math.min(1, dt * 14)
+      // Keep the feet exactly on the sampled terrain surface. Smoothing the
+      // vertical position caused the avatar to sink into steep slopes while walking.
+      p.y = groundY + 0.035
       if (this.keys && this.keys.Space && !this.paused && !this.dead) {
         this.onGround = false
         this.velocityY = 9.4
