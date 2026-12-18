@@ -19,6 +19,7 @@ import {
   Swords,
   ChevronRight,
   Target,
+  Camera,
 } from 'lucide-react'
 
 const RAIL = [
@@ -37,6 +38,7 @@ const RAIL = [
 export default function Hud({ engineRef, onPanel, onAttack, target, fps, region }) {
   const s = useGame()
   const [cds, setCds] = useState([0, 0, 0, 0])
+  const [playerAvatar, setPlayerAvatar] = useState(() => { try { return localStorage.getItem('tfotc-player-avatar') || '' } catch { return '' } })
   const [vnTime, setVnTime] = useState(() => new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false }))
   const [dayLabel, setDayLabel] = useState('')
   const cls = CLASSES[s.cls] || CLASSES.swordsman
@@ -77,14 +79,49 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- top left: player card ---------- */}
       <div className="absolute left-3 top-3 flex items-center gap-2.5">
-        <div className="relative">
-          <div className="h-12 w-12 overflow-hidden rounded-full border-2 border-fuchsia-300/60 bg-gradient-to-br from-fuchsia-500/40 to-purple-800/60 shadow-[0_0_18px_-3px_rgba(232,121,249,.9)] sm:h-14 sm:w-14">
-            <div className="flex h-full w-full items-center justify-center text-xl" style={{ color: cls.color }}>
-              {cls.weapon === 'sword' ? '⚔️' : cls.weapon === 'staff' ? '🔮' : '🏹'}
-            </div>
-          </div>
-          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-1.5 text-[9px] font-black text-[#2a1500]">
-            {s.level}
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            title="Tải ảnh đại diện"
+            aria-label="Tải ảnh đại diện người chơi"
+            onClick={() => document.getElementById('tfotc-avatar-upload')?.click()}
+            className="pointer-events-auto group relative h-[58px] w-[58px] overflow-hidden rounded-full border-[3px] border-amber-200/90 bg-gradient-to-br from-fuchsia-400 via-purple-700 to-[#120820] p-[2px] shadow-[0_0_0_2px_rgba(255,255,255,.22),0_0_22px_rgba(245,158,11,.45)] sm:h-[68px] sm:w-[68px]"
+          >
+            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
+              {playerAvatar ? (
+                <img src={playerAvatar} alt="Ảnh đại diện người chơi" className="h-full w-full rounded-full object-cover" />
+              ) : (
+                <span className="text-[25px] font-black" style={{ color: cls.color }}>
+                  {s.name?.trim()?.charAt(0)?.toUpperCase() || 'P'}
+                </span>
+              )}
+            </span>
+            <span className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center bg-black/65 text-white/90 opacity-0 transition group-hover:opacity-100">
+              <Camera size={11} />
+            </span>
+          </button>
+          <input
+            id="tfotc-avatar-upload"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              if (!file.type.startsWith('image/')) { e.target.value = ''; return }
+              if (file.size > 1500000) { window.alert('Ảnh đại diện tối đa 1,5 MB.'); e.target.value = ''; return }
+              const reader = new FileReader()
+              reader.onload = () => {
+                const value = String(reader.result || '')
+                try { localStorage.setItem('tfotc-player-avatar', value); setPlayerAvatar(value) }
+                catch { window.alert('Không thể lưu ảnh. Vui lòng chọn ảnh nhỏ hơn.'); }
+                e.target.value = ''
+              }
+              reader.readAsDataURL(file)
+            }}
+          />
+          <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-amber-100/70 bg-gradient-to-r from-amber-300 to-orange-500 px-2 text-[9px] font-black leading-[15px] text-[#2a1500] shadow">
+            Lv.{s.level}
           </span>
         </div>
         <div className="w-[176px] sm:w-[218px]">
