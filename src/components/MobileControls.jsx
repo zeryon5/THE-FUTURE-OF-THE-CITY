@@ -183,11 +183,11 @@ export default function MobileControls({ engineRef, onAttack }) {
       )}
 
       <div ref={baseRef} onPointerDown={startJoystick} onPointerMove={updateJoystick}
-        className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border-0 bg-transparent shadow-[0_0_18px_rgba(217,70,239,.45)] ${editing && selected === 'move' ? 'ring-2 ring-white' : ''}`}
-        style={{ ...posStyle('move'), boxShadow: active ? '0 0 38px rgba(232,121,249,1)' : undefined }}
+        className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border-0 bg-transparent shadow-[0_5px_16px_rgba(0,0,0,.32)] ${editing && selected === 'move' ? 'ring-2 ring-white' : ''}`}
+        style={{ ...posStyle('move'), boxShadow: active ? '0 0 22px rgba(196,173,131,.42)' : undefined }}
         onPointerDownCapture={beginDrag('move')} onPointerMoveCapture={moveDrag} aria-label="Joystick di chuyển">
-        <img src="/images/joystick-reference.webp" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>
-        {(active || editing) && <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-fuchsia-100/90 bg-gradient-to-br from-fuchsia-300/80 to-violet-700/85 shadow-[0_0_22px_rgba(232,121,249,1)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><span className="text-[8px] font-black text-white">{editing?'KÉO':''}</span></div>}
+        <img src="/images/joystick-midnight-champagne.svg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>
+        {(active || editing) && <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-[#e2d4b8]/90 bg-gradient-to-br from-[#e2d4b8]/85 to-[#7e8495]/90 shadow-[0_4px_14px_rgba(196,173,131,.42)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><span className="text-[8px] font-black text-white">{editing?'KÉO':''}</span></div>}
       </div>
 
       {[
