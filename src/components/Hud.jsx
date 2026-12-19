@@ -93,7 +93,9 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- Compact ornate MMORPG player status ---------- */}
-      <div className="absolute left-2 top-2 flex w-[min(344px,calc(100vw-16px))] items-center sm:left-4 sm:top-3">
+      <div className="absolute left-2 top-2 h-[104px] w-[344px] origin-top-left scale-50 sm:left-4 sm:top-3">
+        <div aria-hidden="true" className="absolute -inset-1 rounded-[30px] border-2 border-fuchsia-200/80 bg-[radial-gradient(ellipse_at_12%_50%,rgba(217,70,239,.38),transparent_35%),radial-gradient(ellipse_at_88%_8%,rgba(236,72,153,.28),transparent_35%),linear-gradient(110deg,rgba(28,5,43,.96),rgba(52,13,76,.94)_55%,rgba(24,5,39,.97))] shadow-[0_0_18px_rgba(217,70,239,.7),inset_0_0_18px_rgba(216,180,254,.22)]" />
+        <div className="relative z-20 flex h-full w-full items-center">
         <div className="relative z-20 h-[76px] w-[76px] shrink-0">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
@@ -123,6 +125,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
             <span className="whitespace-nowrap" style={{textShadow:'0 0 7px rgba(251,191,36,.7)'}}>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
             <span className="h-[4px] w-[22%] shrink-0 overflow-hidden rounded-full bg-black/70"><span className="block h-full rounded-full bg-gradient-to-r from-yellow-300 to-amber-500" style={{width:`${Math.min(100,(s.exp/expNeed)*100)}%`}}/></span>
           </div>
+        </div>
         </div>
       </div>
       {/* Game title and clock */}
