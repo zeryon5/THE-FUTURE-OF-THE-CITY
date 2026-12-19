@@ -220,10 +220,10 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
           <button onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-fuchsia-100"><RefreshCw size={15}/></button>
         </div>
         <form onSubmit={(e)=>{e.preventDefault();onPanel('chat')}} className="flex h-8 w-full items-center gap-1.5 rounded-xl border border-[#b8aa91]/35 bg-[#18212b]/95 px-1.5 py-0.5 shadow-[0_5px_16px_rgba(0,0,0,.24)] backdrop-blur-md">
-          <button type="button" onClick={()=>onPanel('chat')} className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#c4ad83]/15 text-[#e2d4b8]"><MessageCircle size={13}/</button>
+          <button type="button" onClick={()=>onPanel('chat')} className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#c4ad83]/15 text-[#e2d4b8]"><MessageCircle size={13}/></button>
           <span className="shrink-0 rounded-md bg-[#c4ad83]/15 px-1.5 py-0.5 text-[8px] font-bold text-[#e2d4b8]">Thế Giới</span>
           <input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} readOnly placeholder="Trò chuyện thế giới · Nhấn để mở khung chat" className="min-w-0 flex-1 bg-transparent text-[9px] text-[#f0eee8] outline-none placeholder:text-[#b8c0c9]/65"/>
-          <button type="submit" className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#b69a68] text-[#17212b]"><Send size={12}/</button>
+          <button type="submit" className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#b69a68] text-[#17212b]"><Send size={12}/></button>
         </form>
       </div>
 
