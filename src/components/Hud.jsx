@@ -140,8 +140,8 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
           ['shop',Store,'Shop'],['bag',Backpack,'Túi'],['skill',BookOpen,'Kỹ năng'],
           ['quest',Scroll,'Nhiệm vụ'],['guild',Users,'Hảo hữu'],['guild',Shield,'Bang']
         ].map(([key,Icon,label])=>(
-          <button key={label} type="button" onClick={()=>onPanel(key)} className="group flex min-w-0 flex-col items-center justify-center gap-0 text-[7px] font-bold leading-tight text-fuchsia-50 transition hover:-translate-y-0.5 hover:text-white sm:text-[8px]">
-            <span className="grid h-7 w-7 place-items-center rounded-full border border-fuchsia-300/70 bg-[#220b3e]/85 text-fuchsia-100 shadow-[0_0_9px_rgba(192,80,255,.45),inset_0_0_7px_rgba(216,180,254,.16)] group-hover:bg-fuchsia-500/40 sm:h-8 sm:w-8"><Icon size={14}/></span>
+          <button key={label} type="button" onClick={()=>onPanel(key)} className="group flex min-w-0 flex-col items-center justify-center gap-0 text-[7px] font-bold leading-tight text-[#eee7da] transition hover:-translate-y-0.5 hover:text-white sm:text-[8px]">
+            <span className="grid h-7 w-7 place-items-center rounded-full border border-[#b69a68]/65 bg-[#18212b]/95 text-[#e2d4b8] shadow-[0_3px_10px_rgba(0,0,0,.28),inset_0_1px_3px_rgba(255,255,255,.08)] group-hover:bg-[#b69a68]/25 sm:h-8 sm:w-8"><Icon size={14}/></span>
             <span className="whitespace-nowrap">{label}</span>
           </button>
         ))}
@@ -154,9 +154,9 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
           <span className="hud-chip gap-1 text-sky-200"><Gem size={11}/>{s.gems}</span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="rounded-md border border-emerald-300/30 bg-black/45 px-1.5 py-0.5 text-[8px] text-emerald-200"><Wifi size={9} className="inline"/> {s.onlineCount}</span>
-          <span className="rounded-md border border-fuchsia-300/25 bg-black/45 px-1.5 py-0.5 text-[8px] text-fuchsia-200/80">{fps} FPS</span>
-          <button onClick={()=>onPanel('settings')} className="pointer-events-auto grid h-6 w-6 place-items-center rounded-full border border-fuchsia-200/30 bg-[#18082b]/80 text-fuchsia-100"><Cog size={12}/></button>
+          <span className="rounded-md border border-[#b8aa91]/30 bg-[#18212b]/70 px-1.5 py-0.5 text-[8px] text-[#d9c9a9]"><Wifi size={9} className="inline"/> {s.onlineCount}</span>
+          <span className="rounded-md border border-[#b8aa91]/30 bg-[#18212b]/70 px-1.5 py-0.5 text-[8px] text-[#c8c2b7]">{fps} FPS</span>
+          <button onClick={()=>onPanel('settings')} className="pointer-events-auto grid h-6 w-6 place-items-center rounded-full border border-[#b8aa91]/40 bg-[#18212b]/90 text-[#e2d4b8]"><Cog size={12}/></button>
         </div>
       </div>
 
@@ -178,10 +178,10 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
 
       {/* Compact square mission panel inspired by reference UI */}
       <div className="pointer-events-auto absolute left-3 top-[132px] z-20 w-[min(42vw,220px)] overflow-visible sm:left-4 sm:top-[132px] sm:w-[min(17vw,210px)]">
-        <div className="relative overflow-hidden rounded-[3px] border border-fuchsia-300/80 bg-gradient-to-br from-[#32104f]/95 via-[#190927]/95 to-[#10051e]/95 shadow-[0_0_20px_rgba(192,80,255,.32),inset_0_0_22px_rgba(168,85,247,.12)] backdrop-blur-md">
-          <div className="flex h-[24px] border-b border-fuchsia-300/70 bg-gradient-to-r from-[#8425b5]/90 to-[#35106e]/95">
-            <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-none text-[10px] font-black sm:text-[10px] ${questTab==='quest'?'bg-gradient-to-r from-fuchsia-500/85 to-violet-600/85 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,.45)]':'text-fuchsia-100/65'}`}>Nhiệm Vụ</button>
-            <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-fuchsia-200/35 text-[11px] font-black sm:text-xs ${questTab==='team'?'bg-gradient-to-r from-fuchsia-500/70 to-violet-600/75 text-white':'text-fuchsia-100/65'}`}>Tổ Đội</button>
+        <div className="relative overflow-hidden rounded-[3px] border border-[#b8aa91]/55 bg-gradient-to-br from-[#273342]/95 via-[#1b2633]/95 to-[#121b26]/95 shadow-[0_8px_22px_rgba(0,0,0,.32),inset_0_1px_12px_rgba(226,212,184,.08)] backdrop-blur-md">
+          <div className="flex h-[24px] border-b border-[#b8aa91]/40 bg-gradient-to-r from-[#344253]/95 to-[#1b2633]/95">
+            <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-none text-[10px] font-black sm:text-[10px] ${questTab==='quest'?'bg-[#b69a68]/35 text-[#f5ead5] shadow-[inset_0_-2px_0_rgba(226,212,184,.45)]':'text-[#c8c2b7]/75'}`}>Nhiệm Vụ</button>
+            <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-fuchsia-200/35 text-[11px] font-black sm:text-xs ${questTab==='team'?'bg-[#b69a68]/25 text-[#f5ead5]':'text-[#c8c2b7]/75'}`}>Tổ Đội</button>
           </div>
           <div className="px-1.5 py-0.5">
             {questTab==='quest' ? <>
@@ -191,33 +191,33 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
                 {id:'daily',name:'Nhiệm Vụ Dã Ngoại',desc:'Hoàn thành 3 nhiệm vụ (0/3)',Icon:CalendarDays,tag:'[Ngày]',pct:0}
               ].map((q,i)=>(
                 <div key={q.id} className={`flex min-h-[31px] items-center gap-1 ${i<2?'border-b border-fuchsia-300/15':''}`}>
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-fuchsia-300/55 bg-gradient-to-br from-fuchsia-500/20 to-violet-700/20 text-fuchsia-200 shadow-[0_0_10px_rgba(192,80,255,.22)]"><q.Icon size={12}/></span>
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-[#b8aa91]/55 bg-gradient-to-br from-[#b69a68]/20 to-[#657286]/20 text-[#e2d4b8] shadow-[0_3px_9px_rgba(0,0,0,.22)]"><q.Icon size={12}/></span>
                   <div className="min-w-0 flex-1 py-1">
                     <p className="truncate text-[8px] font-black text-white sm:text-[9px]"><span className="text-amber-300">{q.tag}</span> {q.name}</p>
-                    <p className="truncate text-[7px] text-fuchsia-50/85 sm:text-[8px]">{q.desc}</p>
-                    <div className="mt-0.5 h-[2px] overflow-hidden rounded-full bg-black/60"><div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-cyan-300" style={{width:`${q.pct}%`}}/></div>
+                    <p className="truncate text-[7px] text-[#e2ddd3]/85 sm:text-[8px]">{q.desc}</p>
+                    <div className="mt-0.5 h-[2px] overflow-hidden rounded-full bg-black/60"><div className="h-full rounded-full bg-gradient-to-r from-[#b69a68] to-[#e2d4b8]" style={{width:`${q.pct}%`}}/></div>
                   </div>
                 </div>
               ))}
             </> : <div className="flex min-h-[96px] items-center gap-2 text-[11px] text-fuchsia-100/80"><Users size={22}/> Chưa có thành viên trong tổ đội <button onClick={()=>onPanel('guild')} className="ml-auto rounded-full border border-fuchsia-300/50 px-3 py-1 text-fuchsia-100">+</button></div>}
           </div>
         </div>
-        <button onClick={()=>onPanel('quest')} aria-label="Mở danh sách nhiệm vụ" className="absolute -right-3 top-[38%] grid h-8 w-6 place-items-center rounded-r-full border border-l-0 border-fuchsia-300/70 bg-[#35105f]/95 text-2xl text-fuchsia-100 shadow-[0_0_14px_rgba(192,80,255,.55)]">›</button>
+        <button onClick={()=>onPanel('quest')} aria-label="Mở danh sách nhiệm vụ" className="absolute -right-3 top-[38%] grid h-8 w-6 place-items-center rounded-r-full border border-l-0 border-[#b8aa91]/60 bg-[#24303e]/95 text-2xl text-[#e2d4b8] shadow-[0_4px_12px_rgba(0,0,0,.3)]">›</button>
       </div>
 
       {/* Minimap top right */}
       <div className="absolute right-2 top-2 flex flex-col items-end gap-1 sm:right-4 sm:top-3">
         <Minimap engineRef={engineRef} region={region}/>
-        <span className="rounded-full border border-fuchsia-300/40 bg-[#18082b]/85 px-3 py-1 text-[9px] font-bold text-white shadow-[0_0_12px_rgba(192,80,255,.3)]">{region}</span>
+        <span className="rounded-full border border-[#b8aa91]/45 bg-[#18212b]/90 px-3 py-1 text-[9px] font-bold text-[#eee7da] shadow-[0_4px_12px_rgba(0,0,0,.25)]">{region}</span>
       </div>
 
       {/* Bottom quick inventory, party and world chat */}
       <div className="pointer-events-auto absolute bottom-3 left-1/2 flex w-[min(420px,42vw)] -translate-x-1/2 flex-col items-center gap-1 sm:bottom-2">
         <div className="flex items-center justify-center gap-2">
-          <button onClick={()=>onPanel('guild')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/70 bg-[#210b3b]/85 text-fuchsia-100 shadow-[0_0_12px_rgba(192,80,255,.4)]"><Users size={17}/></button>
-          {[0,1].map(i=><button key={i} onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-fuchsia-100"><Plus size={17}/></button>)}
-          {['🧪','🧴','🍲'].map((it,i)=><button key={i} onClick={()=>onPanel('bag')} className="relative grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-lg">{it}<span className="absolute -bottom-1 -right-1 rounded-full bg-black px-1 text-[8px] font-black text-white">99</span></button>)}
-          <button onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-fuchsia-100"><RefreshCw size={15}/></button>
+          <button onClick={()=>onPanel('guild')} className="grid h-9 w-9 place-items-center rounded-full border border-[#b8aa91]/60 bg-[#18212b]/95 text-[#e2d4b8] shadow-[0_4px_12px_rgba(0,0,0,.28)]"><Users size={17}/></button>
+          {[0,1].map(i=><button key={i} onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-[#b8aa91]/50 bg-[#1c2734]/95 text-[#e2d4b8]"><Plus size={17}/></button>)}
+          {['🧪','🧴','🍲'].map((it,i)=><button key={i} onClick={()=>onPanel('bag')} className="relative grid h-9 w-9 place-items-center rounded-full border border-[#b8aa91]/50 bg-[#1c2734]/95 text-lg">{it}<span className="absolute -bottom-1 -right-1 rounded-full bg-black px-1 text-[8px] font-black text-white">99</span></button>)}
+          <button onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-[#b8aa91]/50 bg-[#1c2734]/95 text-[#e2d4b8]"><RefreshCw size={15}/></button>
         </div>
         <form onSubmit={(e)=>{e.preventDefault();onPanel('chat')}} className="flex h-8 w-full items-center gap-1.5 rounded-xl border border-[#b8aa91]/35 bg-[#18212b]/95 px-1.5 py-0.5 shadow-[0_5px_16px_rgba(0,0,0,.24)] backdrop-blur-md">
           <button type="button" onClick={()=>onPanel('chat')} className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#c4ad83]/15 text-[#e2d4b8]"><MessageCircle size={13}/></button>
