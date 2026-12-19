@@ -212,18 +212,18 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
 
       {/* Bottom quick inventory, party and world chat */}
-      <div className="pointer-events-auto absolute bottom-3 left-1/2 flex w-[min(520px,48vw)] -translate-x-1/2 flex-col items-center gap-1 sm:bottom-2">
+      <div className="pointer-events-auto absolute bottom-3 left-1/2 flex w-[min(420px,42vw)] -translate-x-1/2 flex-col items-center gap-1 sm:bottom-2">
         <div className="flex items-center justify-center gap-2">
           <button onClick={()=>onPanel('guild')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/70 bg-[#210b3b]/85 text-fuchsia-100 shadow-[0_0_12px_rgba(192,80,255,.4)]"><Users size={17}/></button>
           {[0,1].map(i=><button key={i} onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-fuchsia-100"><Plus size={17}/></button>)}
           {['🧪','🧴','🍲'].map((it,i)=><button key={i} onClick={()=>onPanel('bag')} className="relative grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-lg">{it}<span className="absolute -bottom-1 -right-1 rounded-full bg-black px-1 text-[8px] font-black text-white">99</span></button>)}
           <button onClick={()=>onPanel('bag')} className="grid h-9 w-9 place-items-center rounded-full border border-fuchsia-300/60 bg-[#160824]/85 text-fuchsia-100"><RefreshCw size={15}/></button>
         </div>
-        <form onSubmit={(e)=>{e.preventDefault();onPanel('chat')}} className="flex w-full items-center gap-2 rounded-full border border-fuchsia-300/70 bg-[#170727]/90 p-1 shadow-[0_0_18px_rgba(192,80,255,.35)] backdrop-blur-md">
-          <button type="button" onClick={()=>onPanel('chat')} className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-fuchsia-500/20 text-fuchsia-100"><MessageCircle size={15}/></button>
-          <span className="shrink-0 rounded bg-fuchsia-500/25 px-2 py-1 text-[8px] font-black text-fuchsia-100">Thế Giới</span>
-          <input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} readOnly placeholder="Trò chuyện thế giới · Nhấn để mở khung chat" className="min-w-0 flex-1 bg-transparent text-[10px] text-white outline-none placeholder:text-fuchsia-100/45"/>
-          <button type="submit" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-fuchsia-500/50 text-white"><Send size={14}/></button>
+        <form onSubmit={(e)=>{e.preventDefault();onPanel('chat')}} className="flex h-8 w-full items-center gap-1.5 rounded-xl border border-[#b8aa91]/35 bg-[#18212b]/95 px-1.5 py-0.5 shadow-[0_5px_16px_rgba(0,0,0,.24)] backdrop-blur-md">
+          <button type="button" onClick={()=>onPanel('chat')} className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#c4ad83]/15 text-[#e2d4b8]"><MessageCircle size={13}/</button>
+          <span className="shrink-0 rounded-md bg-[#c4ad83]/15 px-1.5 py-0.5 text-[8px] font-bold text-[#e2d4b8]">Thế Giới</span>
+          <input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} readOnly placeholder="Trò chuyện thế giới · Nhấn để mở khung chat" className="min-w-0 flex-1 bg-transparent text-[9px] text-[#f0eee8] outline-none placeholder:text-[#b8c0c9]/65"/>
+          <button type="submit" className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#b69a68] text-[#17212b]"><Send size={12}/</button>
         </form>
       </div>
 
