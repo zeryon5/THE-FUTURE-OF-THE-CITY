@@ -107,11 +107,11 @@ export default function Minimap({ engineRef, region }) {
   }, [engineRef])
 
   return (
-    <div className="pointer-events-none relative h-[104px] w-[104px] rounded-full sm:h-[132px] sm:w-[132px]">
+    <div className="pointer-events-none relative h-[88px] w-[88px] rounded-full sm:h-[112px] sm:w-[112px]">
       <canvas ref={ref} className="h-full w-full rounded-full" style={{ imageRendering: 'auto' }} />
       <div className="absolute inset-0 rounded-full border-2 border-fuchsia-200/80 shadow-[0_0_8px_2px_rgba(232,121,249,.8),0_0_24px_rgba(192,80,255,.55),inset_0_0_18px_rgba(0,0,0,.6)]" />
-      <div className="absolute inset-x-0 -bottom-4 text-center">
-        <span className="rounded-full bg-black/70 px-2 py-0.5 text-[8px] font-bold tracking-wide text-fuchsia-100/80">{region}</span>
+      <div className="absolute inset-x-0 -bottom-3 text-center">
+        <span className="rounded-full bg-black/70 px-1.5 py-0.5 text-[7px] font-bold tracking-wide text-fuchsia-100/80">{region}</span>
       </div>
     </div>
   )
