@@ -93,40 +93,38 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- MMORPG top status ---------- */}
-      <div className="absolute left-2 top-2 flex max-w-[min(42vw,360px)] items-center gap-0 sm:left-4 sm:top-3">
-        <div className="relative z-10 flex shrink-0 flex-col items-center">
+      <div className="absolute left-2 top-2 flex max-w-[min(58vw,510px)] items-center sm:left-4 sm:top-3">
+        <div className="relative z-20 flex w-[58px] shrink-0 flex-col items-center sm:w-[94px]">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
-            className="pointer-events-auto group relative h-[42px] w-[42px] shrink-0 overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[50px] sm:w-[50px]">
+            className="pointer-events-auto group relative h-[56px] w-[56px] shrink-0 overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-100 via-purple-500 to-[#17051f] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.38),0_0_14px_rgba(232,121,249,1),0_0_30px_rgba(168,85,247,.8)] sm:h-[88px] sm:w-[88px] sm:p-1">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
               {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <img src="/images/player-portrait.webp" alt="Ảnh đại diện mặc định" className="h-full w-full rounded-full object-cover" />}
             </span>
             <span className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center bg-black/65 text-white opacity-0 transition group-hover:opacity-100"><Camera size={12}/></span>
           </button>
-
-          <span className="pointer-events-none relative z-20 -mt-0.5 rounded-full border border-amber-100/90 bg-gradient-to-r from-amber-300 to-orange-500 px-1.5 text-[7px] font-black leading-[11px] text-[#2a1500] shadow-[0_0_8px_rgba(251,191,36,.6)]">VIP 0</span>
+          <span className="pointer-events-none relative z-30 -mt-1 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 px-3 py-[2px] text-[8px] font-black leading-none text-[#351600] shadow-[0_0_10px_rgba(251,191,36,.75)] sm:mt-[-7px] sm:px-4 sm:py-1 sm:text-[11px]">VIP 0</span>
         </div>
-        <div className="relative -ml-2 min-w-0 w-[min(34vw,230px)] rounded-r-2xl rounded-l-[9px] border border-l-0 border-fuchsia-400/70 bg-gradient-to-r from-[#18051f]/95 via-[#22082f]/90 to-[#16051f]/90 py-1 pl-3 pr-1.5 shadow-[0_0_16px_rgba(217,70,239,.28)] sm:w-[min(25vw,270px)] sm:pl-4 sm:pr-2">
-          <div className="mb-0.5 flex items-baseline gap-1 sm:gap-1.5">
-            <span className="shrink-0 text-[9px] font-black text-fuchsia-100 sm:text-xs">Lv.{s.level}</span>
-            <p className="min-w-0 truncate text-[11px] font-black text-white sm:text-sm">{s.name}</p>
-            <span className="shrink-0 truncate text-[8px] font-bold text-fuchsia-300 sm:text-xs">{cls.name}</span>
+        <div className="relative -ml-2 min-w-0 w-[min(48vw,420px)] overflow-hidden rounded-r-[18px] border border-fuchsia-300/75 bg-[radial-gradient(circle_at_88%_12%,rgba(236,72,153,.28),transparent_26%),radial-gradient(circle_at_70%_100%,rgba(168,85,247,.28),transparent_34%),linear-gradient(100deg,rgba(28,5,43,.97),rgba(43,9,63,.94)_55%,rgba(24,5,39,.97))] px-3 py-2 pl-4 shadow-[0_0_18px_rgba(217,70,239,.38),inset_0_0_18px_rgba(216,180,254,.12)] sm:ml-[-9px] sm:w-[min(39vw,430px)] sm:px-4 sm:py-2.5 sm:pl-6">
+          <div className="mb-1 flex min-w-0 items-baseline gap-1 sm:mb-1.5 sm:gap-2">
+            <span className="shrink-0 text-[10px] font-black text-white sm:text-base">Lv.{s.level}</span>
+            <p className="min-w-0 truncate text-[12px] font-black text-white sm:text-lg">{s.name}</p>
+            <span className="shrink-0 truncate text-[9px] font-bold text-fuchsia-300 sm:text-sm">{cls.name}</span>
           </div>
-          <div className="relative h-[11px] overflow-hidden rounded-[2px] border border-rose-100/80 bg-[#16051e] shadow-[0_0_12px_rgba(255,50,120,.5)] sm:h-[15px]">
-            <div className="h-full rounded-none bg-gradient-to-r from-rose-700 via-rose-500 to-orange-300" style={{width:`${hpPct}%`}}/>
-            <span className="absolute inset-0 text-center text-[8px] font-black leading-[10px] text-white sm:text-[10px] sm:leading-[13px]">{Math.ceil(s.hp).toLocaleString('vi-VN')} / {Math.round(s.maxHp).toLocaleString('vi-VN')}</span>
+          <div className="relative h-[14px] overflow-hidden border border-rose-100/90 bg-[#16051e] shadow-[0_0_10px_rgba(255,50,120,.55)] sm:h-[22px]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
+            <div className="h-full bg-gradient-to-r from-rose-700 via-rose-500 to-orange-300" style={{width:`${hpPct}%`}}/>
+            <span className="absolute inset-0 text-center text-[9px] font-black leading-[12px] text-white sm:text-sm sm:leading-[20px]">{Math.ceil(s.hp).toLocaleString('vi-VN')} / {Math.round(s.maxHp).toLocaleString('vi-VN')}</span>
           </div>
-          <div className="relative mt-0.5 h-[10px] overflow-hidden rounded-[2px] border border-cyan-100/80 bg-[#06152c] shadow-[0_0_10px_rgba(34,211,238,.4)] sm:h-[13px]">
-            <div className="h-full rounded-none bg-gradient-to-r from-blue-700 to-cyan-300" style={{width:`${mpPct}%`}}/>
-            <span className="absolute inset-0 text-center text-[7px] font-black leading-[9px] text-white sm:text-[9px] sm:leading-[11px]">{Math.ceil(s.mp).toLocaleString('vi-VN')} / {Math.round(s.maxMp).toLocaleString('vi-VN')}</span>
+          <div className="relative mt-1 h-[13px] overflow-hidden border border-cyan-100/90 bg-[#06152c] shadow-[0_0_9px_rgba(34,211,238,.45)] sm:h-[20px]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
+            <div className="h-full bg-gradient-to-r from-blue-700 to-cyan-300" style={{width:`${mpPct}%`}}/>
+            <span className="absolute inset-0 text-center text-[8px] font-black leading-[11px] text-white sm:text-xs sm:leading-[18px]">{Math.ceil(s.mp).toLocaleString('vi-VN')} / {Math.round(s.maxMp).toLocaleString('vi-VN')}</span>
           </div>
-          <div className="mt-0.5 flex items-center justify-between text-[9px] font-black text-amber-200 sm:text-xs">
-            <span className="whitespace-nowrap" style={{textShadow:'0 0 8px rgba(251,191,36,.65)'}}>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
-            <span className="hidden h-[4px] w-[30%] overflow-hidden rounded-full bg-black/70 sm:block"><span className="block h-full rounded-full bg-gradient-to-r from-yellow-300 to-amber-500" style={{width:`${Math.min(100,(s.exp/expNeed)*100)}%`}}/></span>
+          <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-black text-amber-200 sm:mt-1.5 sm:text-base">
+            <span className="whitespace-nowrap" style={{textShadow:'0 0 8px rgba(251,191,36,.7)'}}>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
+            <span className="h-[4px] w-[25%] shrink-0 overflow-hidden rounded-full bg-black/70 sm:h-[6px]"><span className="block h-full rounded-full bg-gradient-to-r from-yellow-300 to-amber-500" style={{width:`${Math.min(100,(s.exp/expNeed)*100)}%`}}/></span>
           </div>
         </div>
       </div>
-
       {/* Game title and clock */}
       <div className="absolute left-1/2 top-1 -translate-x-1/2 text-center">
         <div className="font-black italic leading-none tracking-tight text-white" style={{fontSize:'clamp(12px,1.8vw,25px)',textShadow:'0 0 8px #d946ef,0 0 22px #9333ea'}}>THE FUTURE<br/>OF THE CITY</div>
