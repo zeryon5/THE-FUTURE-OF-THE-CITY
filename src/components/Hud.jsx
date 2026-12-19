@@ -131,14 +131,15 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
         <div className="mt-1 whitespace-nowrap font-mono text-[10px] font-black text-cyan-100 sm:text-sm" style={{textShadow:'0 0 10px rgba(96,210,255,.8)'}}>{vnTime} <span className="text-[8px] text-fuchsia-200/70">VN · {dayLabel}</span></div>
       </div>
 
-      {/* Horizontal game menu like reference */}
-      <div className="pointer-events-auto absolute left-1/2 top-[54px] left-[57%] hidden -translate-x-1/2 items-start gap-1 sm:flex">
+      {/* Main menu: placed directly below the minimap in two compact rows */}
+      <div className="pointer-events-auto absolute right-2 top-[112px] z-30 grid w-[144px] grid-cols-3 gap-x-1.5 gap-y-2 sm:right-4 sm:top-[142px] sm:w-[174px] sm:gap-x-2 sm:gap-y-2">
         {[
-          ['shop',Store,'Shop'],['bag',Backpack,'Túi'],['skill',BookOpen,'Kỹ Năng'],['quest',Scroll,'Nhiệm Vụ'],['guild',Users,'Hảo Hữu'],['guild',Shield,'Bang']
-        ].map(([key,Icon,label],i)=>(
-          <button key={label} onClick={()=>onPanel(key)} className="group flex w-[44px] flex-col items-center gap-1 text-[8px] font-bold text-fuchsia-50 transition hover:-translate-y-1 hover:text-white">
-            <span className="grid h-8 w-8 place-items-center rounded-full border border-fuchsia-300/70 bg-[#220b3e]/75 text-fuchsia-100 shadow-[0_0_15px_rgba(192,80,255,.55),inset_0_0_12px_rgba(216,180,254,.18)] group-hover:bg-fuchsia-500/40"><Icon size={16}/></span>
-            {label}
+          ['shop',Store,'Shop'],['bag',Backpack,'Túi'],['skill',BookOpen,'Kỹ năng'],
+          ['quest',Scroll,'Nhiệm vụ'],['guild',Users,'Hảo hữu'],['guild',Shield,'Bang']
+        ].map(([key,Icon,label])=>(
+          <button key={label} type="button" onClick={()=>onPanel(key)} className="group flex min-w-0 flex-col items-center justify-center gap-0.5 text-[8px] font-bold leading-tight text-fuchsia-50 transition hover:-translate-y-0.5 hover:text-white sm:text-[9px]">
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-fuchsia-300/70 bg-[#220b3e]/85 text-fuchsia-100 shadow-[0_0_12px_rgba(192,80,255,.5),inset_0_0_10px_rgba(216,180,254,.18)] group-hover:bg-fuchsia-500/40 sm:h-9 sm:w-9"><Icon size={16}/></span>
+            <span className="whitespace-nowrap">{label}</span>
           </button>
         ))}
       </div>
