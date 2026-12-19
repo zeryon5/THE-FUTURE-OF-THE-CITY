@@ -93,11 +93,11 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- MMORPG top status ---------- */}
-      <div className="absolute left-2 top-2 flex max-w-[min(62vw,620px)] items-center gap-2 sm:left-4 sm:top-3 sm:gap-3">
+      <div className="absolute left-2 top-2 flex max-w-[min(43vw,520px)] items-center gap-2 sm:left-4 sm:top-3 sm:gap-3">
         <div className="relative shrink-0">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
-            className="pointer-events-auto group relative h-[58px] w-[58px] overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[78px] sm:w-[78px]">
+            className="pointer-events-auto group relative h-[48px] w-[48px] overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[62px] sm:w-[62px]">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
               {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <img src="/images/player-portrait.webp" alt="Ảnh đại diện mặc định" className="h-full w-full rounded-full object-cover" />}
             </span>
@@ -106,7 +106,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
 
           <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 to-orange-500 px-2 text-[9px] font-black leading-[15px] text-[#2a1500]">VIP 0</span>
         </div>
-        <div className="relative min-w-0 w-[min(39vw,230px)] rounded-r-2xl border-y border-r border-fuchsia-400/60 bg-gradient-to-r from-[#18051f]/85 via-[#22082f]/70 to-[#16051f]/75 px-2 py-1.5 shadow-[0_0_18px_rgba(217,70,239,.22)] sm:w-[min(29vw,390px)] sm:px-4 sm:py-3">
+        <div className="relative min-w-0 w-[min(27vw,190px)] rounded-r-2xl border-y border-r border-fuchsia-400/60 bg-gradient-to-r from-[#18051f]/85 via-[#22082f]/70 to-[#16051f]/75 px-1.5 py-1 shadow-[0_0_18px_rgba(217,70,239,.22)] sm:w-[min(22vw,300px)] sm:px-3 sm:py-2">
           <div className="mb-1 flex items-baseline gap-1.5 sm:gap-2">
             <span className="shrink-0 text-[10px] font-black text-fuchsia-100 sm:text-base">Lv.{s.level}</span>
             <p className="min-w-0 truncate text-xs font-black text-white sm:text-xl">{s.name}</p>
@@ -134,12 +134,12 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
 
       {/* Horizontal game menu like reference */}
-      <div className="pointer-events-auto absolute left-1/2 top-[62px] hidden -translate-x-1/2 items-start gap-2 sm:flex">
+      <div className="pointer-events-auto absolute left-1/2 top-[54px] left-[57%] hidden -translate-x-1/2 items-start gap-1 sm:flex">
         {[
           ['shop',Store,'Shop'],['bag',Backpack,'Túi'],['skill',BookOpen,'Kỹ Năng'],['quest',Scroll,'Nhiệm Vụ'],['guild',Users,'Hảo Hữu'],['guild',Shield,'Bang']
         ].map(([key,Icon,label],i)=>(
-          <button key={label} onClick={()=>onPanel(key)} className="group flex w-[52px] flex-col items-center gap-1 text-[9px] font-bold text-fuchsia-50 transition hover:-translate-y-1 hover:text-white">
-            <span className="grid h-10 w-10 place-items-center rounded-full border border-fuchsia-300/70 bg-[#220b3e]/75 text-fuchsia-100 shadow-[0_0_15px_rgba(192,80,255,.55),inset_0_0_12px_rgba(216,180,254,.18)] group-hover:bg-fuchsia-500/40"><Icon size={19}/></span>
+          <button key={label} onClick={()=>onPanel(key)} className="group flex w-[44px] flex-col items-center gap-1 text-[8px] font-bold text-fuchsia-50 transition hover:-translate-y-1 hover:text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-fuchsia-300/70 bg-[#220b3e]/75 text-fuchsia-100 shadow-[0_0_15px_rgba(192,80,255,.55),inset_0_0_12px_rgba(216,180,254,.18)] group-hover:bg-fuchsia-500/40"><Icon size={16}/></span>
             {label}
           </button>
         ))}
