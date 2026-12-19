@@ -93,11 +93,11 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- MMORPG top status ---------- */}
-      <div className="absolute left-2 top-2 flex max-w-[min(48vw,420px)] items-center gap-0 sm:left-4 sm:top-3 sm:gap-0">
+      <div className="absolute left-2 top-2 flex max-w-[min(38vw,340px)] items-center gap-1 sm:left-4 sm:top-3 sm:gap-1.5">
         <div className="relative shrink-0">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
-            className="pointer-events-auto group relative h-[42px] w-[42px] overflow-hidden rounded-l-full rounded-r-none border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[58px] sm:w-[58px]">
+            className="pointer-events-auto group relative h-[42px] w-[42px] shrink-0 overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-200 via-purple-600 to-[#120820] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.32),0_0_12px_rgba(232,121,249,.95),0_0_30px_rgba(168,85,247,.8)] sm:h-[50px] sm:w-[50px]">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
               {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <img src="/images/player-portrait.webp" alt="Ảnh đại diện mặc định" className="h-full w-full rounded-full object-cover" />}
             </span>
@@ -106,7 +106,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
 
           <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 to-orange-500 px-2 text-[9px] font-black leading-[15px] text-[#2a1500]">VIP 0</span>
         </div>
-        <div className="relative min-w-0 w-[min(34vw,190px)] rounded-r-lg border-y border-r border-fuchsia-400/60 bg-gradient-to-r from-[#18051f]/85 via-[#22082f]/70 to-[#16051f]/75 px-1.5 py-1 shadow-[0_0_14px_rgba(217,70,239,.2)] sm:w-[min(22vw,225px)] sm:px-2 sm:py-1">
+        <div className="relative min-w-0 w-[min(28vw,176px)] rounded-xl border border-fuchsia-400/60 bg-gradient-to-r from-[#18051f]/90 via-[#22082f]/80 to-[#16051f]/85 px-1.5 py-1 shadow-[0_0_14px_rgba(217,70,239,.2)] sm:w-[min(18vw,205px)] sm:px-2 sm:py-1">
           <div className="mb-0.5 flex items-baseline gap-1 sm:gap-1.5">
             <span className="shrink-0 text-[9px] font-black text-fuchsia-100 sm:text-xs">Lv.{s.level}</span>
             <p className="min-w-0 truncate text-[11px] font-black text-white sm:text-sm">{s.name}</p>
