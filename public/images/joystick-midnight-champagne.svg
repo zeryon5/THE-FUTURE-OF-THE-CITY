@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="disc" cx="48%" cy="38%" r="68%"><stop offset="0" stop-color="#344154"/><stop offset=".62" stop-color="#1c2736"/><stop offset="1" stop-color="#101722"/></radialGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1dfbd"/><stop offset=".28" stop-color="#9c8055"/><stop offset=".56" stop-color="#e5c99b"/><stop offset="1" stop-color="#766044"/></linearGradient>
+ <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#c9b99d"/></linearGradient>
+ <radialGradient id="knob" cx="35%" cy="25%" r="80%"><stop stop-color="#e4d9ef"/><stop offset=".55" stop-color="#a7a0b8"/><stop offset="1" stop-color="#686b7e"/></radialGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<circle cx="256" cy="256" r="241" fill="#070d16" opacity=".55" filter="url(#shadow)"/>
+<circle cx="256" cy="256" r="238" fill="url(#disc)" stroke="url(#rim)" stroke-width="9"/>
+<circle cx="256" cy="256" r="224" fill="none" stroke="#758095" stroke-opacity=".45" stroke-width="3"/>
+<circle cx="256" cy="256" r="178" fill="none" stroke="#b59a70" stroke-opacity=".62" stroke-width="2"/>
+<circle cx="256" cy="256" r="150" fill="none" stroke="#758095" stroke-opacity=".22" stroke-width="2"/>
+<g fill="none" stroke="#a9b1c2" stroke-opacity=".16" stroke-width="3">
+ <path d="M76 170q45-60 90 0m-78 16q38-47 76 0M348 170q45-60 90 0m-78 16q38-47 76 0"/>
+ <path d="M76 342q45 60 90 0m-78-16q38 47 76 0M348 342q45 60 90 0m-78-16q38 47 76 0"/>
+</g>
+<g fill="url(#arrow)" stroke="#b79b6d" stroke-width="2.5" stroke-linejoin="round">
+ <path d="M256 74 219 126 256 109 293 126Z"/>
+ <path d="M438 256 386 219 403 256 386 293Z"/>
+ <path d="M256 438 293 386 256 403 219 386Z"/>
+ <path d="M74 256 126 293 109 256 126 219Z"/>
+</g>
+<circle cx="256" cy="256" r="91" fill="#080e18" opacity=".65"/>
+<circle cx="256" cy="256" r="83" fill="url(#knob)" stroke="#e2d2b5" stroke-width="5"/>
+<circle cx="256" cy="256" r="74" fill="none" stroke="#fff8e9" stroke-opacity=".35" stroke-width="2"/>
+<g fill="#d8c49f" opacity=".9"><path d="M256 20l8 10-8 10-8-10z"/><path d="M492 256l-10 8-10-8 10-8z"/><path d="M256 492l-8-10 8-10 8 10z"/><path d="M20 256l10-8 10 8-10 8z"/></g>
+</svg>
