@@ -93,31 +93,31 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- MMORPG top status ---------- */}
-      <div className="absolute left-2 top-2 flex max-w-[min(58vw,510px)] items-center sm:left-4 sm:top-3">
-        <div className="relative z-20 flex w-[58px] shrink-0 flex-col items-center sm:w-[94px]">
+      <div className="absolute left-2 top-2 flex max-w-[min(48vw,390px)] items-center sm:left-4 sm:top-3">
+        <div className="relative z-20 flex w-[58px] shrink-0 flex-col items-center sm:w-[72px]">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
-            className="pointer-events-auto group relative h-[56px] w-[56px] shrink-0 overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-100 via-purple-500 to-[#17051f] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.38),0_0_14px_rgba(232,121,249,1),0_0_30px_rgba(168,85,247,.8)] sm:h-[88px] sm:w-[88px] sm:p-1">
+            className="pointer-events-auto group relative h-[56px] w-[56px] shrink-0 overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-100 via-purple-500 to-[#17051f] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.38),0_0_14px_rgba(232,121,249,1),0_0_30px_rgba(168,85,247,.8)] sm:h-[70px] sm:w-[70px] sm:p-1">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
               {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <img src="/images/player-portrait.webp" alt="Ảnh đại diện mặc định" className="h-full w-full rounded-full object-cover" />}
             </span>
             <span className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center bg-black/65 text-white opacity-0 transition group-hover:opacity-100"><Camera size={12}/></span>
           </button>
-          <span className="pointer-events-none relative z-30 -mt-1 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 px-3 py-[2px] text-[8px] font-black leading-none text-[#351600] shadow-[0_0_10px_rgba(251,191,36,.75)] sm:mt-[-7px] sm:px-4 sm:py-1 sm:text-[11px]">VIP 0</span>
+          <span className="pointer-events-none relative z-30 -mt-1 rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 px-3 py-[2px] text-[8px] font-black leading-none text-[#351600] shadow-[0_0_10px_rgba(251,191,36,.75)] sm:mt-[-6px] sm:px-3 sm:py-[3px] sm:text-[9px]">VIP 0</span>
         </div>
-        <div className="relative -ml-2 min-w-0 w-[min(48vw,420px)] overflow-hidden rounded-r-[18px] border border-fuchsia-300/75 bg-[radial-gradient(circle_at_88%_12%,rgba(236,72,153,.28),transparent_26%),radial-gradient(circle_at_70%_100%,rgba(168,85,247,.28),transparent_34%),linear-gradient(100deg,rgba(28,5,43,.97),rgba(43,9,63,.94)_55%,rgba(24,5,39,.97))] px-3 py-2 pl-4 shadow-[0_0_18px_rgba(217,70,239,.38),inset_0_0_18px_rgba(216,180,254,.12)] sm:ml-[-9px] sm:w-[min(39vw,430px)] sm:px-4 sm:py-2.5 sm:pl-6">
+        <div className="relative -ml-2 min-w-0 w-[min(48vw,420px)] overflow-hidden rounded-r-[18px] border border-fuchsia-300/75 bg-[radial-gradient(circle_at_88%_12%,rgba(236,72,153,.28),transparent_26%),radial-gradient(circle_at_70%_100%,rgba(168,85,247,.28),transparent_34%),linear-gradient(100deg,rgba(28,5,43,.97),rgba(43,9,63,.94)_55%,rgba(24,5,39,.97))] px-3 py-2 pl-4 shadow-[0_0_18px_rgba(217,70,239,.38),inset_0_0_18px_rgba(216,180,254,.12)] sm:ml-[-7px] sm:w-[min(31vw,350px)] sm:px-3 sm:py-2 sm:pl-5">
           <div className="mb-1 flex min-w-0 items-baseline gap-1 sm:mb-1.5 sm:gap-2">
-            <span className="shrink-0 text-[10px] font-black text-white sm:text-base">Lv.{s.level}</span>
-            <p className="min-w-0 truncate text-[12px] font-black text-white sm:text-lg">{s.name}</p>
-            <span className="shrink-0 truncate text-[9px] font-bold text-fuchsia-300 sm:text-sm">{cls.name}</span>
+            <span className="shrink-0 text-[10px] font-black text-white sm:text-sm">Lv.{s.level}</span>
+            <p className="min-w-0 truncate text-[12px] font-black text-white sm:text-base">{s.name}</p>
+            <span className="shrink-0 truncate text-[9px] font-bold text-fuchsia-300 sm:text-xs">{cls.name}</span>
           </div>
-          <div className="relative h-[14px] overflow-hidden border border-rose-100/90 bg-[#16051e] shadow-[0_0_10px_rgba(255,50,120,.55)] sm:h-[22px]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
+          <div className="relative h-[14px] overflow-hidden border border-rose-100/90 bg-[#16051e] shadow-[0_0_10px_rgba(255,50,120,.55)] sm:h-[18px]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
             <div className="h-full bg-gradient-to-r from-rose-700 via-rose-500 to-orange-300" style={{width:`${hpPct}%`}}/>
-            <span className="absolute inset-0 text-center text-[9px] font-black leading-[12px] text-white sm:text-sm sm:leading-[20px]">{Math.ceil(s.hp).toLocaleString('vi-VN')} / {Math.round(s.maxHp).toLocaleString('vi-VN')}</span>
+            <span className="absolute inset-0 text-center text-[9px] font-black leading-[12px] text-white sm:text-sm sm:leading-[16px]">{Math.ceil(s.hp).toLocaleString('vi-VN')} / {Math.round(s.maxHp).toLocaleString('vi-VN')}</span>
           </div>
-          <div className="relative mt-1 h-[13px] overflow-hidden border border-cyan-100/90 bg-[#06152c] shadow-[0_0_9px_rgba(34,211,238,.45)] sm:h-[20px]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
+          <div className="relative mt-1 h-[13px] overflow-hidden border border-cyan-100/90 bg-[#06152c] shadow-[0_0_9px_rgba(34,211,238,.45)] sm:h-[17px]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
             <div className="h-full bg-gradient-to-r from-blue-700 to-cyan-300" style={{width:`${mpPct}%`}}/>
-            <span className="absolute inset-0 text-center text-[8px] font-black leading-[11px] text-white sm:text-xs sm:leading-[18px]">{Math.ceil(s.mp).toLocaleString('vi-VN')} / {Math.round(s.maxMp).toLocaleString('vi-VN')}</span>
+            <span className="absolute inset-0 text-center text-[8px] font-black leading-[11px] text-white sm:text-xs sm:leading-[15px]">{Math.ceil(s.mp).toLocaleString('vi-VN')} / {Math.round(s.maxMp).toLocaleString('vi-VN')}</span>
           </div>
           <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-black text-amber-200 sm:mt-1.5 sm:text-base">
             <span className="whitespace-nowrap" style={{textShadow:'0 0 8px rgba(251,191,36,.7)'}}>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
@@ -173,11 +173,11 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       )}
 
       {/* Compact square mission panel inspired by reference UI */}
-      <div className="pointer-events-auto absolute left-3 top-[132px] z-20 w-[min(250px,29vw)] overflow-visible sm:left-4 sm:top-[138px] sm:w-[300px]">
+      <div className="pointer-events-auto absolute left-3 top-[132px] z-20 w-[min(42vw,220px)] overflow-visible sm:left-4 sm:top-[138px] sm:w-[min(22vw,270px)]">
         <div className="relative overflow-hidden rounded-[3px] border border-fuchsia-300/80 bg-gradient-to-br from-[#32104f]/95 via-[#190927]/95 to-[#10051e]/95 shadow-[0_0_20px_rgba(192,80,255,.32),inset_0_0_22px_rgba(168,85,247,.12)] backdrop-blur-md">
-          <div className="flex h-[27px] border-b border-fuchsia-300/70 bg-gradient-to-r from-[#8425b5]/90 to-[#35106e]/95">
-            <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-none text-[11px] font-black sm:text-sm ${questTab==='quest'?'bg-gradient-to-r from-fuchsia-500/85 to-violet-600/85 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,.45)]':'text-fuchsia-100/65'}`}>Nhiệm Vụ</button>
-            <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-fuchsia-200/35 text-[13px] font-black sm:text-base ${questTab==='team'?'bg-gradient-to-r from-fuchsia-500/70 to-violet-600/75 text-white':'text-fuchsia-100/65'}`}>Tổ Đội</button>
+          <div className="flex h-[24px] border-b border-fuchsia-300/70 bg-gradient-to-r from-[#8425b5]/90 to-[#35106e]/95">
+            <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-none text-[10px] font-black sm:text-xs ${questTab==='quest'?'bg-gradient-to-r from-fuchsia-500/85 to-violet-600/85 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,.45)]':'text-fuchsia-100/65'}`}>Nhiệm Vụ</button>
+            <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-fuchsia-200/35 text-[11px] font-black sm:text-sm ${questTab==='team'?'bg-gradient-to-r from-fuchsia-500/70 to-violet-600/75 text-white':'text-fuchsia-100/65'}`}>Tổ Đội</button>
           </div>
           <div className="px-1.5 py-0.5">
             {questTab==='quest' ? <>
@@ -186,11 +186,11 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
                 {id:activeQuest[1]?.id||'collect',name:activeQuest[1]?.def?.name||'Thu Thập Nguyên Liệu',desc:activeQuest[1]? `Tiến độ nhiệm vụ (${activeQuest[1].progress}/${activeQuest[1].def.need})`:'Thu thập Tinh Thạch (0/20)',Icon:Gem,tag:'[Phụ]',pct:activeQuest[1]?Math.min(100,activeQuest[1].progress/activeQuest[1].def.need*100):0},
                 {id:'daily',name:'Nhiệm Vụ Dã Ngoại',desc:'Hoàn thành 3 nhiệm vụ (0/3)',Icon:CalendarDays,tag:'[Ngày]',pct:0}
               ].map((q,i)=>(
-                <div key={q.id} className={`flex min-h-[34px] items-center gap-1.5 ${i<2?'border-b border-fuchsia-300/15':''}`}>
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-fuchsia-300/55 bg-gradient-to-br from-fuchsia-500/20 to-violet-700/20 text-fuchsia-200 shadow-[0_0_10px_rgba(192,80,255,.22)]"><q.Icon size={14}/></span>
+                <div key={q.id} className={`flex min-h-[31px] items-center gap-1 ${i<2?'border-b border-fuchsia-300/15':''}`}>
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-fuchsia-300/55 bg-gradient-to-br from-fuchsia-500/20 to-violet-700/20 text-fuchsia-200 shadow-[0_0_10px_rgba(192,80,255,.22)]"><q.Icon size={12}/></span>
                   <div className="min-w-0 flex-1 py-1">
-                    <p className="truncate text-[9px] font-black text-white sm:text-[10px]"><span className="text-amber-300">{q.tag}</span> {q.name}</p>
-                    <p className="truncate text-[8px] text-fuchsia-50/85 sm:text-[9px]">{q.desc}</p>
+                    <p className="truncate text-[8px] font-black text-white sm:text-[9px]"><span className="text-amber-300">{q.tag}</span> {q.name}</p>
+                    <p className="truncate text-[7px] text-fuchsia-50/85 sm:text-[8px]">{q.desc}</p>
                     <div className="mt-0.5 h-[2px] overflow-hidden rounded-full bg-black/60"><div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-cyan-300" style={{width:`${q.pct}%`}}/></div>
                   </div>
                 </div>
