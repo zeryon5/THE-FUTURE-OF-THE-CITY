@@ -177,30 +177,30 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       {/* Compact square mission panel inspired by reference UI */}
       <div className="pointer-events-auto absolute left-3 top-[132px] z-20 w-[min(250px,29vw)] overflow-visible sm:left-4 sm:top-[138px] sm:w-[300px]">
         <div className="relative overflow-hidden rounded-[3px] border border-fuchsia-300/80 bg-gradient-to-br from-[#32104f]/95 via-[#190927]/95 to-[#10051e]/95 shadow-[0_0_20px_rgba(192,80,255,.32),inset_0_0_22px_rgba(168,85,247,.12)] backdrop-blur-md">
-          <div className="flex h-[32px] border-b border-fuchsia-300/70 bg-gradient-to-r from-[#8425b5]/90 to-[#35106e]/95">
+          <div className="flex h-[27px] border-b border-fuchsia-300/70 bg-gradient-to-r from-[#8425b5]/90 to-[#35106e]/95">
             <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-none text-[11px] font-black sm:text-sm ${questTab==='quest'?'bg-gradient-to-r from-fuchsia-500/85 to-violet-600/85 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,.45)]':'text-fuchsia-100/65'}`}>Nhiệm Vụ</button>
             <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-fuchsia-200/35 text-[13px] font-black sm:text-base ${questTab==='team'?'bg-gradient-to-r from-fuchsia-500/70 to-violet-600/75 text-white':'text-fuchsia-100/65'}`}>Tổ Đội</button>
           </div>
-          <div className="min-h-[142px] px-1.5 py-1">
+          <div className="px-1.5 py-0.5">
             {questTab==='quest' ? <>
               {[
                 {id:activeQuest[0]?.id||'main',name:activeQuest[0]?.def?.name||'Diệt Quái Bóng Tối',desc:activeQuest[0]? `Tiến độ nhiệm vụ (${activeQuest[0].progress}/${activeQuest[0].def.need})`:'Tiêu diệt Quái Hư Không (0/50)',Icon:Target,tag:'[Chính]',pct:activeQuest[0]?Math.min(100,activeQuest[0].progress/activeQuest[0].def.need*100):0},
                 {id:activeQuest[1]?.id||'collect',name:activeQuest[1]?.def?.name||'Thu Thập Nguyên Liệu',desc:activeQuest[1]? `Tiến độ nhiệm vụ (${activeQuest[1].progress}/${activeQuest[1].def.need})`:'Thu thập Tinh Thạch (0/20)',Icon:Gem,tag:'[Phụ]',pct:activeQuest[1]?Math.min(100,activeQuest[1].progress/activeQuest[1].def.need*100):0},
                 {id:'daily',name:'Nhiệm Vụ Dã Ngoại',desc:'Hoàn thành 3 nhiệm vụ (0/3)',Icon:CalendarDays,tag:'[Ngày]',pct:0}
               ].map((q,i)=>(
-                <div key={q.id} className={`flex min-h-[44px] items-center gap-2 ${i<2?'border-b border-fuchsia-300/15':''}`}>
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fuchsia-300/55 bg-gradient-to-br from-fuchsia-500/20 to-violet-700/20 text-fuchsia-200 shadow-[0_0_10px_rgba(192,80,255,.22)]"><q.Icon size={17}/></span>
+                <div key={q.id} className={`flex min-h-[34px] items-center gap-1.5 ${i<2?'border-b border-fuchsia-300/15':''}`}>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-fuchsia-300/55 bg-gradient-to-br from-fuchsia-500/20 to-violet-700/20 text-fuchsia-200 shadow-[0_0_10px_rgba(192,80,255,.22)]"><q.Icon size={14}/></span>
                   <div className="min-w-0 flex-1 py-1">
-                    <p className="truncate text-[10px] font-black text-white sm:text-[11px]"><span className="text-amber-300">{q.tag}</span> {q.name}</p>
-                    <p className="truncate text-[9px] text-fuchsia-50/85 sm:text-[10px]">{q.desc}</p>
-                    <div className="mt-1 h-[3px] overflow-hidden rounded-full bg-black/60"><div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-cyan-300" style={{width:`${q.pct}%`}}/></div>
+                    <p className="truncate text-[9px] font-black text-white sm:text-[10px]"><span className="text-amber-300">{q.tag}</span> {q.name}</p>
+                    <p className="truncate text-[8px] text-fuchsia-50/85 sm:text-[9px]">{q.desc}</p>
+                    <div className="mt-0.5 h-[2px] overflow-hidden rounded-full bg-black/60"><div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-cyan-300" style={{width:`${q.pct}%`}}/></div>
                   </div>
                 </div>
               ))}
-            </> : <div className="flex min-h-[150px] items-center gap-2 text-[11px] text-fuchsia-100/80"><Users size={22}/> Chưa có thành viên trong tổ đội <button onClick={()=>onPanel('guild')} className="ml-auto rounded-full border border-fuchsia-300/50 px-3 py-1 text-fuchsia-100">+</button></div>}
+            </> : <div className="flex min-h-[96px] items-center gap-2 text-[11px] text-fuchsia-100/80"><Users size={22}/> Chưa có thành viên trong tổ đội <button onClick={()=>onPanel('guild')} className="ml-auto rounded-full border border-fuchsia-300/50 px-3 py-1 text-fuchsia-100">+</button></div>}
           </div>
         </div>
-        <button onClick={()=>onPanel('quest')} aria-label="Mở danh sách nhiệm vụ" className="absolute -right-3 top-[43%] grid h-10 w-7 place-items-center rounded-r-full border border-l-0 border-fuchsia-300/70 bg-[#35105f]/95 text-2xl text-fuchsia-100 shadow-[0_0_14px_rgba(192,80,255,.55)]">›</button>
+        <button onClick={()=>onPanel('quest')} aria-label="Mở danh sách nhiệm vụ" className="absolute -right-3 top-[38%] grid h-8 w-6 place-items-center rounded-r-full border border-l-0 border-fuchsia-300/70 bg-[#35105f]/95 text-2xl text-fuchsia-100 shadow-[0_0_14px_rgba(192,80,255,.55)]">›</button>
       </div>
 
       {/* Minimap top right */}
