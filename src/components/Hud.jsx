@@ -204,7 +204,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
 
       {/* Minimap top right */}
-      <div className="absolute right-3 top-[102px] flex flex-col items-end gap-1 sm:right-4 sm:top-[116px]">
+      <div className="absolute right-2 top-2 flex flex-col items-end gap-1 sm:right-4 sm:top-3">
         <Minimap engineRef={engineRef} region={region}/>
         <span className="rounded-full border border-fuchsia-300/40 bg-[#18082b]/85 px-3 py-1 text-[9px] font-bold text-white shadow-[0_0_12px_rgba(192,80,255,.3)]">{region}</span>
       </div>
