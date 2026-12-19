@@ -151,33 +151,33 @@ export default function MobileControls({ engineRef, onAttack }) {
     }
     return style
   }
-  const buttonClass = 'pointer-events-auto absolute grid touch-none place-items-center overflow-hidden rounded-full border-0 bg-transparent text-white shadow-[0_0_16px_rgba(217,70,239,.45)] transition active:scale-95'
-  const skillColors = ['from-fuchsia-500/35 to-violet-950/95 border-fuchsia-200/90 text-fuchsia-100','from-cyan-400/35 to-blue-950/95 border-cyan-200/90 text-cyan-100','from-violet-500/40 to-purple-950/95 border-violet-200/90 text-violet-100','from-pink-500/35 to-rose-950/95 border-pink-200/90 text-pink-100']
+  const buttonClass = 'pointer-events-auto absolute grid touch-none place-items-center overflow-hidden rounded-full border-0 bg-transparent text-white shadow-[0_5px_16px_rgba(0,0,0,.34)] transition active:scale-95'
+  const skillColors = ['from-[#b69a68]/35 to-[#17212b]/95 border-[#e2d4b8]/85 text-[#f1e5d0]','from-[#8793a3]/30 to-[#17212b]/95 border-[#c8d0d8]/80 text-[#e6e8e8]','from-[#8d826f]/35 to-[#17212b]/95 border-[#d8c49f]/85 text-[#eee4d2]','from-[#66788b]/35 to-[#17212b]/95 border-[#b8c5d2]/80 text-[#e0e5e9]']
   const labels = { move: 'DI CHUYỂN', sprint: 'CHẠY', jump: 'NHẢY', attack: 'ĐÁNH', skill1: 'KN 1', skill2: 'KN 2', skill3: 'KN 3', skill4: 'KN 4' }
 
   return (
     <div className="pointer-events-none absolute inset-0 z-[60] select-none" aria-label="Điều khiển nhân vật">
-      <button type="button" onClick={() => setAutoAttack(v => !v)} className={`pointer-events-auto absolute right-4 bottom-[22%] z-[6] flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-black shadow-lg ${autoAttack ? 'border-emerald-200 bg-emerald-500/35 text-emerald-100' : 'border-fuchsia-200/50 bg-[#160a2c]/85 text-fuchsia-100'}`} aria-pressed={autoAttack}><Swords size={14}/> AUTO {autoAttack ? 'BẬT' : 'TẮT'}</button>
-      <button type="button" onClick={() => setEditing((v) => !v)} className="pointer-events-auto absolute right-3 top-[104px] z-[5] grid h-10 w-10 place-items-center rounded-full border border-fuchsia-200/40 bg-[#160a2c]/80 text-fuchsia-100 shadow-lg" aria-label="Tùy chỉnh nút điều khiển">
+      <button type="button" onClick={() => setAutoAttack(v => !v)} className={`pointer-events-auto absolute right-4 bottom-[22%] z-[6] flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-black shadow-lg ${autoAttack ? 'border-[#e2d4b8] bg-[#b69a68]/35 text-[#fff2d7]' : 'border-[#b8aa91]/55 bg-[#18212b]/95 text-[#e2d4b8]'}`} aria-pressed={autoAttack}><Swords size={14}/> AUTO {autoAttack ? 'BẬT' : 'TẮT'}</button>
+      <button type="button" onClick={() => setEditing((v) => !v)} className="pointer-events-auto absolute right-3 top-[104px] z-[5] grid h-10 w-10 place-items-center rounded-full border border-[#b8aa91]/55 bg-[#18212b]/95 text-[#e2d4b8] shadow-lg" aria-label="Tùy chỉnh nút điều khiển">
         <Settings2 size={19} />
       </button>
 
       {editing && (
-        <div className="pointer-events-auto absolute left-1/2 top-3 z-[70] w-[min(330px,calc(100%-24px))] -translate-x-1/2 rounded-2xl border border-fuchsia-200/30 bg-[#10091f]/95 p-3 text-white shadow-2xl backdrop-blur-xl">
+        <div className="pointer-events-auto absolute left-1/2 top-3 z-[70] w-[min(330px,calc(100%-24px))] -translate-x-1/2 rounded-2xl border border-[#b8aa91]/55 bg-[#18212b]/96 p-3 text-white shadow-2xl backdrop-blur-xl">
           <div className="mb-2 flex items-center justify-between">
-            <div><p className="text-xs font-black text-fuchsia-100">TÙY CHỈNH ĐIỀU KHIỂN</p><p className="text-[10px] text-fuchsia-100/55">Chọn nút rồi kéo để đổi vị trí</p></div>
-            <button onClick={confirmSaveLayout} className="flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-500/25 px-3 py-1.5 text-xs font-black text-emerald-100 shadow-[0_0_12px_rgba(16,185,129,.25)]"><Save size={13}/> Lưu giao diện</button>
+            <div><p className="text-xs font-black text-fuchsia-100">TÙY CHỈNH ĐIỀU KHIỂN</p><p className="text-[10px] text-[#c8c2b7]/65">Chọn nút rồi kéo để đổi vị trí</p></div>
+            <button onClick={confirmSaveLayout} className="flex items-center gap-1.5 rounded-lg border border-[#b8aa91]/65 bg-[#b69a68]/20 px-3 py-1.5 text-xs font-black text-[#f1e5d0] shadow-[0_3px_10px_rgba(0,0,0,.25)]"><Save size={13}/> Lưu giao diện</button>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {Object.keys(DEFAULTS).map((key) => <button key={key} onClick={() => setSelected(key)} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${selected === key ? 'border-fuchsia-300 bg-fuchsia-500/30' : 'border-white/10 bg-white/5'}`}>{labels[key]}</button>)}
+            {Object.keys(DEFAULTS).map((key) => <button key={key} onClick={() => setSelected(key)} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${selected === key ? 'border-[#e2d4b8] bg-[#b69a68]/30' : 'border-white/10 bg-white/5'}`}>{labels[key]}</button>)}
           </div>
           <div className="mt-3 space-y-2 text-[10px]">
-            <label className="flex items-center justify-between gap-3">Kích thước <input aria-label="Kích thước nút" type="range" min="44" max="132" value={layout[selected].size} onChange={(e) => patchControl(selected, { size: Number(e.target.value) })} className="w-36 accent-fuchsia-400" /><b>{layout[selected].size}px</b></label>
-            <label className="flex items-center justify-between gap-3">Độ trong suốt <input aria-label="Độ trong suốt nút" type="range" min="25" max="100" value={layout[selected].opacity} onChange={(e) => patchControl(selected, { opacity: Number(e.target.value) })} className="w-36 accent-fuchsia-400" /><b>{layout[selected].opacity}%</b></label>
+            <label className="flex items-center justify-between gap-3">Kích thước <input aria-label="Kích thước nút" type="range" min="44" max="132" value={layout[selected].size} onChange={(e) => patchControl(selected, { size: Number(e.target.value) })} className="w-36 accent-[#b69a68]" /><b>{layout[selected].size}px</b></label>
+            <label className="flex items-center justify-between gap-3">Độ trong suốt <input aria-label="Độ trong suốt nút" type="range" min="25" max="100" value={layout[selected].opacity} onChange={(e) => patchControl(selected, { opacity: Number(e.target.value) })} className="w-36 accent-[#b69a68]" /><b>{layout[selected].opacity}%</b></label>
           </div>
           <div className="mt-3 flex items-center justify-between">
-            <span className="text-[9px] text-fuchsia-100/50"><Move size={12} className="mr-1 inline" /> Kéo nút, sau đó nhấn Lưu giao diện</span>
-            <button onClick={() => { setLayout(DEFAULTS); setSelected('move') }} className="flex items-center gap-1 text-[10px] text-rose-200"><RotateCcw size={12}/> Đặt lại</button>
+            <span className="text-[9px] text-[#c8c2b7]/65"><Move size={12} className="mr-1 inline" /> Kéo nút, sau đó nhấn Lưu giao diện</span>
+            <button onClick={() => { setLayout(DEFAULTS); setSelected('move') }} className="flex items-center gap-1 text-[10px] text-[#d8c49f]"><RotateCcw size={12}/> Đặt lại</button>
           </div>
         </div>
       )}
@@ -186,14 +186,14 @@ export default function MobileControls({ engineRef, onAttack }) {
         className={`pointer-events-auto absolute grid touch-none place-items-center rounded-full border-0 bg-transparent shadow-[0_5px_16px_rgba(0,0,0,.32)] ${editing && selected === 'move' ? 'ring-2 ring-white' : ''}`}
         style={{ ...posStyle('move'), boxShadow: active ? '0 0 22px rgba(196,173,131,.42)' : undefined }}
         onPointerDownCapture={beginDrag('move')} onPointerMoveCapture={moveDrag} aria-label="Joystick di chuyển">
-        <img src="/images/joystick-midnight-champagne.svg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>
+        <img src="/images/joystick-midnight-champagne.svg" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover" style={{filter:"saturate(.62) sepia(.16) hue-rotate(350deg) brightness(.92)"}}/>
         {(active || editing) && <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-[#e2d4b8]/90 bg-gradient-to-br from-[#e2d4b8]/85 to-[#7e8495]/90 shadow-[0_4px_14px_rgba(196,173,131,.42)]" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}><span className="text-[8px] font-black text-white">{editing?'KÉO':''}</span></div>}
       </div>
 
       {[
-        { key: 'sprint', icon: <Wind size={25}/>, action: startSprint, color: 'from-fuchsia-500/30 to-purple-950/95 border-fuchsia-200/80', size: 'sm' },
-        { key: 'jump', icon: <ArrowUp size={29}/>, action: jump, color: 'from-sky-400/40 to-blue-950/95 border-sky-100/90', size: 'sm' },
-        { key: 'attack', icon: <Swords size={48}/>, action: (e) => { e.preventDefault(); if (!editing) onAttack?.() }, color: 'from-fuchsia-500/85 via-pink-600/90 to-purple-900 border-pink-100', size: 'attack' },
+        { key: 'sprint', icon: <Wind size={25}/>, action: startSprint, color: 'from-[#b69a68]/35 to-[#17212b]/95 border-[#e2d4b8]/80', size: 'sm' },
+        { key: 'jump', icon: <ArrowUp size={29}/>, action: jump, color: 'from-[#8793a3]/35 to-[#17212b]/95 border-[#d9e0e7]/85', size: 'sm' },
+        { key: 'attack', icon: <Swords size={48}/>, action: (e) => { e.preventDefault(); if (!editing) onAttack?.() }, color: 'from-[#d0b27e]/90 via-[#a98b5e]/95 to-[#263342] border-[#f0dfbf]', size: 'attack' },
         ...[
           {imageIndex:0,name:'KN 1'},
           {imageIndex:1,name:'KN 2'},
@@ -204,7 +204,7 @@ export default function MobileControls({ engineRef, onAttack }) {
         <button key={key} type="button" onPointerDown={action} onPointerDownCapture={beginDrag(key)} onPointerMove={moveDrag}
           className={`${buttonClass} ${color} ${editing && selected === key ? 'ring-2 ring-white' : ''} `}
           style={posStyle(key)} aria-label={labels[key]} title={labels[key]}>
-          {key.startsWith('skill') ? <><img src={key === 'skill1' ? '/images/skill-icons.webp' : (key === 'skill4' ? '/images/skill4.svg' : `/images/skill${key.slice(-1)}.webp`)} alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>{key === 'skill1' && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-no-repeat" style={{backgroundImage:'url(/images/skill-icons.webp)',backgroundSize:'400% 100%',backgroundPosition:'0% center'}}/>}<span className="pointer-events-none absolute inset-[3px] rounded-full border border-fuchsia-100/70 shadow-[0_0_9px_rgba(232,121,249,.55)]"/></> : key==='attack' ? <img src="/images/attack-reference.webp" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/> : <>{icon}<span className={'mt-0.5 font-black tracking-wider '+(size==='attack'?'text-[12px]':'text-[9px]')}>{label || labels[key]}</span></>}
+          {key.startsWith('skill') ? <><img src={key === 'skill1' ? '/images/skill-icons.webp' : (key === 'skill4' ? '/images/skill4.svg' : `/images/skill${key.slice(-1)}.webp`)} alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/>{key === 'skill1' && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-no-repeat" style={{backgroundImage:'url(/images/skill-icons.webp)',backgroundSize:'400% 100%',backgroundPosition:'0% center'}}/>}<span className="pointer-events-none absolute inset-[3px] rounded-full border border-[#e2d4b8]/75 shadow-[0_3px_9px_rgba(0,0,0,.28)]"/></> : key==='attack' ? <img src="/images/attack-reference.webp" alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full rounded-full object-cover"/> : <>{icon}<span className={'mt-0.5 font-black tracking-wider '+(size==='attack'?'text-[12px]':'text-[9px]')}>{label || labels[key]}</span></>}
         </button>
       ))}
     </div>
