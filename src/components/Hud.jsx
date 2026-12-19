@@ -94,12 +94,12 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       {/* ---------- Compact ornate MMORPG player status ---------- */}
       <div className="absolute left-2 top-2 h-[104px] w-[344px] origin-top-left scale-50 sm:left-4 sm:top-3">
-        <div aria-hidden="true" className="absolute -inset-1 rounded-[30px] border-2 border-fuchsia-200/80 bg-[radial-gradient(ellipse_at_12%_50%,rgba(217,70,239,.38),transparent_35%),radial-gradient(ellipse_at_88%_8%,rgba(236,72,153,.28),transparent_35%),linear-gradient(110deg,rgba(28,5,43,.96),rgba(52,13,76,.94)_55%,rgba(24,5,39,.97))] shadow-[0_0_18px_rgba(217,70,239,.7),inset_0_0_18px_rgba(216,180,254,.22)]" />
+        <div aria-hidden="true" className="absolute -inset-1 rounded-[30px] border-2 border-[#d8c49f]/85 bg-[radial-gradient(ellipse_at_12%_50%,rgba(182,154,104,.18),transparent_38%),linear-gradient(110deg,rgba(18,27,38,.98),rgba(39,51,66,.96)_55%,rgba(16,24,34,.99))] shadow-[0_5px_18px_rgba(0,0,0,.42),inset_0_0_14px_rgba(226,212,184,.10)]" />
         <div className="relative z-20 flex h-full w-full items-center">
         <div className="relative z-20 h-[76px] w-[76px] shrink-0">
           <button type="button" title="Tải ảnh đại diện" aria-label="Tải ảnh đại diện người chơi"
             onClick={() => onPanel('char')}
-            className="pointer-events-auto group absolute inset-0 overflow-hidden rounded-full border-[3px] border-fuchsia-100 bg-gradient-to-br from-fuchsia-100 via-purple-500 to-[#17051f] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.38),0_0_13px_rgba(232,121,249,1),0_0_25px_rgba(168,85,247,.8)]">
+            className="pointer-events-auto group absolute inset-0 overflow-hidden rounded-full border-[3px] border-[#e2d4b8] bg-gradient-to-br from-[#f0dfbf] via-[#b69a68] to-[#17212b] p-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.22),0_3px_12px_rgba(0,0,0,.45)]">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#160b25]">
               {playerAvatar ? <img src={playerAvatar} alt="Ảnh đại diện" className="h-full w-full rounded-full object-cover" /> : <img src="/images/player-portrait.webp" alt="Ảnh đại diện mặc định" className="h-full w-full rounded-full object-cover" />}
             </span>
@@ -107,22 +107,22 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
           </button>
           <span className="pointer-events-none absolute -bottom-[5px] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-100 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 px-2.5 py-[2px] text-[8px] font-black leading-none text-[#351600] shadow-[0_0_9px_rgba(251,191,36,.75)]">VIP 0</span>
         </div>
-        <div className="relative -ml-3 min-w-0 w-[calc(100%-64px)] max-w-[280px] overflow-hidden rounded-r-[18px] border border-fuchsia-300/80 bg-[radial-gradient(circle_at_92%_8%,rgba(236,72,153,.34),transparent_24%),radial-gradient(circle_at_70%_100%,rgba(168,85,247,.30),transparent_36%),linear-gradient(100deg,rgba(28,5,43,.98),rgba(43,9,63,.95)_55%,rgba(24,5,39,.98))] px-2 py-1.5 pl-3 shadow-[0_0_15px_rgba(217,70,239,.48),inset_0_0_16px_rgba(216,180,254,.15)]">
+        <div className="relative -ml-3 min-w-0 w-[calc(100%-64px)] max-w-[280px] overflow-hidden rounded-r-[18px] border border-[#c6ad7d]/80 bg-[linear-gradient(100deg,rgba(18,27,38,.99),rgba(39,51,66,.97)_55%,rgba(16,24,34,.99))] px-2 py-1.5 pl-3 shadow-[0_5px_16px_rgba(0,0,0,.38),inset_0_0_12px_rgba(226,212,184,.08)]">
           <div className="mb-1 flex min-w-0 items-baseline gap-1">
             <span className="shrink-0 text-[11px] font-black text-white">Lv.{s.level}</span>
             <p className="min-w-0 truncate text-[12px] font-black text-white">{s.name}</p>
-            <span className="shrink-0 truncate text-[10px] font-bold text-fuchsia-300">{cls.name}</span>
+            <span className="shrink-0 truncate text-[10px] font-bold text-[#d8c49f]">{cls.name}</span>
           </div>
-          <div className="relative h-[21px] overflow-hidden border border-rose-100/90 bg-[#16051e] shadow-[0_0_8px_rgba(255,50,120,.55)]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
-            <div className="h-full bg-gradient-to-r from-rose-700 via-rose-500 to-orange-300" style={{width:`${hpPct}%`}}/>
+          <div className="relative h-[21px] overflow-hidden border border-[#d8c49f]/75 bg-[#101923] shadow-[0_2px_7px_rgba(0,0,0,.3)]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
+            <div className="h-full bg-gradient-to-r from-[#8f594f] via-[#b66c55] to-[#d8a66d]" style={{width:`${hpPct}%`}}/>
             <span className="absolute inset-0 text-center text-[12px] font-black leading-[19px] text-white">{Math.ceil(s.hp).toLocaleString('vi-VN')} / {Math.round(s.maxHp).toLocaleString('vi-VN')}</span>
           </div>
-          <div className="relative mt-1 h-[19px] overflow-hidden border border-cyan-100/90 bg-[#06152c] shadow-[0_0_8px_rgba(34,211,238,.45)]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
-            <div className="h-full bg-gradient-to-r from-blue-700 to-cyan-300" style={{width:`${mpPct}%`}}/>
+          <div className="relative mt-1 h-[19px] overflow-hidden border border-[#aab9c7]/70 bg-[#101923] shadow-[0_2px_7px_rgba(0,0,0,.3)]" style={{clipPath:'polygon(0 0,96% 0,100% 50%,96% 100%,0 100%,2% 50%)'}}>
+            <div className="h-full bg-gradient-to-r from-[#52677d] to-[#b8c5d2]" style={{width:`${mpPct}%`}}/>
             <span className="absolute inset-0 text-center text-[11px] font-black leading-[17px] text-white">{Math.ceil(s.mp).toLocaleString('vi-VN')} / {Math.round(s.maxMp).toLocaleString('vi-VN')}</span>
           </div>
-          <div className="mt-1 flex items-center justify-between gap-1 text-[13px] font-black text-amber-200">
-            <span className="whitespace-nowrap" style={{textShadow:'0 0 7px rgba(251,191,36,.7)'}}>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
+          <div className="mt-1 flex items-center justify-between gap-1 text-[13px] font-black text-[#e2d4b8]">
+            <span className="whitespace-nowrap" style={{textShadow:'0 1px 3px rgba(0,0,0,.75)'}}>Lực Chiến: {Math.round(s.atk + s.def * 2 + s.maxHp * .35).toLocaleString('vi-VN')}</span>
             <span className="h-[4px] w-[22%] shrink-0 overflow-hidden rounded-full bg-black/70"><span className="block h-full rounded-full bg-gradient-to-r from-yellow-300 to-amber-500" style={{width:`${Math.min(100,(s.exp/expNeed)*100)}%`}}/></span>
           </div>
         </div>
@@ -130,8 +130,8 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
       </div>
       {/* Game title and clock */}
       <div className="absolute left-1/2 top-1 -translate-x-1/2 text-center">
-        <div className="font-black italic leading-none tracking-tight text-white" style={{fontSize:'clamp(12px,1.8vw,25px)',textShadow:'0 0 8px #d946ef,0 0 22px #9333ea'}}>THE FUTURE<br/>OF THE CITY</div>
-        <div className="mt-1 whitespace-nowrap font-mono text-[10px] font-black text-cyan-100 sm:text-sm" style={{textShadow:'0 0 10px rgba(96,210,255,.8)'}}>{vnTime} <span className="text-[8px] text-fuchsia-200/70">VN · {dayLabel}</span></div>
+        <div className="font-black italic leading-none tracking-tight text-white" style={{fontSize:'clamp(12px,1.8vw,25px)',color:'#f0dfbf',textShadow:'0 2px 5px rgba(0,0,0,.8)',letterSpacing:'.015em'}}>THE FUTURE<br/>OF THE CITY</div>
+        <div className="mt-1 whitespace-nowrap font-mono text-[10px] font-black text-[#e2d4b8] sm:text-sm" style={{textShadow:'0 2px 5px rgba(0,0,0,.8)'}}>{vnTime} <span className="text-[8px] text-[#c8c2b7]/85">VN · {dayLabel}</span></div>
       </div>
 
       {/* Main menu: placed directly below the minimap in two compact rows */}
