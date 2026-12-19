@@ -181,7 +181,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
         <div className="relative overflow-hidden rounded-[3px] border border-[#b8aa91]/55 bg-gradient-to-br from-[#273342]/95 via-[#1b2633]/95 to-[#121b26]/95 shadow-[0_8px_22px_rgba(0,0,0,.32),inset_0_1px_12px_rgba(226,212,184,.08)] backdrop-blur-md">
           <div className="flex h-[24px] border-b border-[#b8aa91]/40 bg-gradient-to-r from-[#344253]/95 to-[#1b2633]/95">
             <button onClick={()=>setQuestTab('quest')} className={`flex-1 rounded-none text-[10px] font-black sm:text-[10px] ${questTab==='quest'?'bg-[#b69a68]/35 text-[#f5ead5] shadow-[inset_0_-2px_0_rgba(226,212,184,.45)]':'text-[#c8c2b7]/75'}`}>Nhiệm Vụ</button>
-            <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-fuchsia-200/35 text-[11px] font-black sm:text-xs ${questTab==='team'?'bg-[#b69a68]/25 text-[#f5ead5]':'text-[#c8c2b7]/75'}`}>Tổ Đội</button>
+            <button onClick={()=>setQuestTab('team')} className={`flex-1 border-l border-[#b8aa91]/35 text-[11px] font-black sm:text-xs ${questTab==='team'?'bg-[#b69a68]/25 text-[#f5ead5]':'text-[#c8c2b7]/75'}`}>Tổ Đội</button>
           </div>
           <div className="px-1.5 py-0.5">
             {questTab==='quest' ? <>
@@ -199,7 +199,7 @@ export default function Hud({ engineRef, onPanel, onAttack, target, fps, region 
                   </div>
                 </div>
               ))}
-            </> : <div className="flex min-h-[96px] items-center gap-2 text-[11px] text-fuchsia-100/80"><Users size={22}/> Chưa có thành viên trong tổ đội <button onClick={()=>onPanel('guild')} className="ml-auto rounded-full border border-fuchsia-300/50 px-3 py-1 text-fuchsia-100">+</button></div>}
+            </> : <div className="flex min-h-[96px] items-center gap-2 text-[11px] text-[#e2d4b8]/85"><Users size={22}/> Chưa có thành viên trong tổ đội <button onClick={()=>onPanel('guild')} className="ml-auto rounded-full border border-[#b8aa91]/55 bg-[#b69a68]/15 px-3 py-1 text-[#e2d4b8]">+</button></div>}
           </div>
         </div>
         <button onClick={()=>onPanel('quest')} aria-label="Mở danh sách nhiệm vụ" className="absolute -right-3 top-[38%] grid h-8 w-6 place-items-center rounded-r-full border border-l-0 border-[#b8aa91]/60 bg-[#24303e]/95 text-2xl text-[#e2d4b8] shadow-[0_4px_12px_rgba(0,0,0,.3)]">›</button>
